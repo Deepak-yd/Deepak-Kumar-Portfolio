@@ -54,10 +54,6 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
     window.setTimeout(() => setCopiedEmail(false), 1800);
   }
 
-  function handleDownloadPdf() {
-    window.print();
-  }
-
   return (
     <AnimatePresence>
       {open && (
@@ -110,13 +106,13 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleDownloadPdf}
+                <a
+                  href="/Deepak_Kumar_Resume.pdf"
+                  download="Deepak_Kumar_Resume.pdf"
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#c2a4ff] px-4 py-1.5 font-mono text-xs font-semibold text-[#0b080c] transition hover:brightness-110"
                 >
                   <Download className="h-3.5 w-3.5" /> Download PDF
-                </button>
+                </a>
 
                 <button
                   type="button"
