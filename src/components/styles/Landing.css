@@ -181,7 +181,7 @@
   letter-spacing: 0.02em;
   font-size: clamp(2.25rem, 3.85vw, 4.45rem);
   line-height: 0.94;
-  font-weight: 800;
+  font-weight: 700;
   font-family: var(--font-display);
 }
 

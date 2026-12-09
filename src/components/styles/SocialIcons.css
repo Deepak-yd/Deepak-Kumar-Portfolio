@@ -7,7 +7,7 @@
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
   pointer-events: none;
@@ -15,37 +15,65 @@
 
 .social-icons {
   display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
-  border-radius: 999px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 6px;
+  border-radius: 16px;
   pointer-events: auto;
+  min-width: 122px;
 }
 
 .coding-profile-pill {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
+  gap: 7px;
+  height: 28px;
   padding: 0 9px;
-  border-radius: 999px;
-  color: rgba(234, 229, 236, 0.88);
-  transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+  border-radius: 10px;
+  color: rgba(234, 229, 236, 0.9);
+  text-decoration: none;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .coding-profile-pill:hover {
   color: #ffffff;
   background-color: rgba(194, 164, 255, 0.16);
-  transform: translateY(-2px);
+  transform: translateX(3px);
+}
+
+.coding-profile-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  opacity: 0.88;
 }
 
 .coding-profile-label {
-  display: none;
-  font-family: var(--font-mono);
+  display: inline-block;
+  flex: 1 1 auto;
+  font-family: var(--font-sans);
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.coding-profile-arrow {
+  font-size: 12px;
+  color: #c2a4ff;
+  opacity: 0.4;
+  flex-shrink: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.coding-profile-pill:hover .coding-profile-arrow {
+  opacity: 1;
+  transform: translate(1px, -1px);
 }
 
 .resume-button {
@@ -78,14 +106,23 @@
   align-items: center;
 }
 
-@media only screen and (min-width: 1180px) {
-  .coding-profile-label {
-    display: inline-block;
+@media only screen and (min-width: 768px) {
+  .social-icons {
+    gap: 4px;
+    padding: 7px;
+    border-radius: 18px;
+    min-width: 146px;
   }
   .coding-profile-pill {
-    padding: 0 11px;
+    height: 31px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .coding-profile-label {
+    font-size: 12px;
   }
 }
+
 @media only screen and (min-width: 900px) {
   .resume-button {
     padding: 9px 18px;

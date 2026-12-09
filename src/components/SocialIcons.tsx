@@ -1,3 +1,4 @@
+import { MdArrowOutward } from 'react-icons/md';
 import { TbFileText } from 'react-icons/tb';
 import { CODING_PROFILES } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
@@ -11,8 +12,12 @@ interface SocialIconsProps {
 const SocialIcons = ({ onOpenResume }: SocialIconsProps) => {
   return (
     <div className="icons-section">
-      {/* Official Coding Platform Profile Links */}
-      <div className="social-icons liquid-glass-pill" id="social">
+      {/* Vertical Coding Platform Profile List */}
+      <nav
+        className="social-icons liquid-glass"
+        id="social"
+        aria-label="Coding platform profiles"
+      >
         {CODING_PROFILES.map((profile) => (
           <a
             key={profile.id}
@@ -23,11 +28,20 @@ const SocialIcons = ({ onOpenResume }: SocialIconsProps) => {
             title={`${profile.name} · ${profile.handle}`}
             className="coding-profile-pill group"
           >
-            <BrandIcon name={profile.id} className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+            <span
+              className="coding-profile-dot"
+              style={{ backgroundColor: profile.accent }}
+              aria-hidden="true"
+            />
+            <BrandIcon
+              name={profile.id}
+              className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110 sm:h-4 sm:w-4"
+            />
             <span className="coding-profile-label">{profile.name}</span>
+            <MdArrowOutward className="coding-profile-arrow" aria-hidden="true" />
           </a>
         ))}
-      </div>
+      </nav>
 
       {/* Interactive Web Resume Button */}
       <button

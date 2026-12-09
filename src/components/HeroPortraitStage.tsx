@@ -136,7 +136,7 @@ function createVectorMedallionTexture(spec: {
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.fillStyle = spec.accent;
-    ctx.font = '800 44px system-ui, sans-serif';
+    ctx.font = '700 44px "Space Grotesk", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('JS', 8, 12);
@@ -147,7 +147,7 @@ function createVectorMedallionTexture(spec: {
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.fillStyle = spec.accent;
-    ctx.font = '800 44px system-ui, sans-serif';
+    ctx.font = '700 44px "Space Grotesk", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('TS', 6, 12);

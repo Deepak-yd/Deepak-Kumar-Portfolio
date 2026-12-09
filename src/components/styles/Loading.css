@@ -128,12 +128,12 @@
 }
 
 .loading-content span {
-  font-weight: 300;
+  font-weight: 500;
   position: absolute;
   top: 50%;
   right: 0;
   transform: translateY(-50%);
-  opacity: 0.7;
+  opacity: 0.85;
 }
 .loading-box {
   position: absolute;

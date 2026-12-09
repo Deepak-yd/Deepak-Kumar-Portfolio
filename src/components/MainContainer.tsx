@@ -7,7 +7,6 @@ import CredentialsSection from './CredentialsSection';
 import Cursor from './Cursor';
 import Landing from './Landing';
 import Navbar from './Navbar';
-import { ScrollTelemetryHUD } from './ScrollTelemetryHUD';
 import SocialIcons from './SocialIcons';
 import { WebResumeModal } from './WebResumeModal';
 import WhatIDo from './WhatIDo';
@@ -58,7 +57,6 @@ const MainContainer = ({ children }: PropsWithChildren) => {
 
   return (
     <div className="container-main">
-      <ScrollTelemetryHUD />
       <Cursor />
       <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
       <SocialIcons onOpenResume={() => setResumeOpen(true)} />
