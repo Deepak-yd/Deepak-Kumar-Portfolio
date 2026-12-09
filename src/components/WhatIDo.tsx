@@ -76,8 +76,8 @@ const WhatIDo = () => {
         scrollTrigger: {
           id: 'whatido-horizon',
           trigger: section,
-          start: 'top 9%',
-          end: () => `+=${Math.max(getTravel() * 1.15, 760)}`,
+          start: 'top top',
+          end: () => `+=${Math.max(getTravel() * 1.15, 720)}`,
           pin: true,
           pinSpacing: true,
           scrub: 0.65,
@@ -125,8 +125,9 @@ const WhatIDo = () => {
 
   return (
     <>
-      <section ref={sectionRef} className="whatIDO section-container" id="what-i-do">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
+      <section ref={sectionRef} className="whatIDO" id="what-i-do">
+        <div className="section-container">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div>
             <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
               <Sparkles className="h-3.5 w-3.5" />
@@ -246,6 +247,7 @@ const WhatIDo = () => {
               style={{ transform: 'scaleX(0.08)' }}
             />
           </div>
+        </div>
         </div>
       </section>
 

@@ -1,8 +1,20 @@
 .whatIDO {
   position: relative;
-  z-index: 20;
+  z-index: 22;
+  isolation: isolate;
+  width: 100%;
   padding: 56px 0;
   height: auto;
+  background-color: #0b080c;
+}
+@media only screen and (min-width: 768px) {
+  .whatIDO {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 82px 0 68px;
+  }
 }
 .whatIDO h2 {
   font-size: clamp(2rem, 4.2vw, 3.4rem);

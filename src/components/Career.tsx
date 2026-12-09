@@ -114,9 +114,9 @@ const Career = () => {
       if (backdropRef.current) {
         gsap.fromTo(
           backdropRef.current,
-          { yPercent: -14 },
+          { yPercent: -8 },
           {
-            yPercent: 18,
+            yPercent: 10,
             ease: 'none',
             scrollTrigger: {
               id: 'career-bg-parallax',
@@ -134,8 +134,9 @@ const Career = () => {
       if (eduColRef.current) {
         gsap.fromTo(
           eduColRef.current,
-          { y: 54, rotateX: 5, scale: 0.96, opacity: 0.38 },
+          { x: -16, y: 22, rotateX: 4, scale: 0.97, opacity: 0.45 },
           {
+            x: 0,
             y: 0,
             rotateX: 0,
             scale: 1,
@@ -144,9 +145,9 @@ const Career = () => {
             scrollTrigger: {
               id: 'career-edu-depth',
               trigger: section,
-              start: 'top 86%',
-              end: 'top 28%',
-              scrub: 0.6,
+              start: 'top 90%',
+              end: 'top 52%',
+              scrub: 0.5,
               refreshPriority: 4,
               invalidateOnRefresh: true,
             },
@@ -157,8 +158,9 @@ const Career = () => {
       if (leadColRef.current) {
         gsap.fromTo(
           leadColRef.current,
-          { y: 92, rotateX: 7, rotateY: -3, scale: 0.94, opacity: 0.3 },
+          { x: 16, y: 28, rotateX: 5, rotateY: -2, scale: 0.96, opacity: 0.4 },
           {
+            x: 0,
             y: 0,
             rotateX: 0,
             rotateY: 0,
@@ -168,9 +170,9 @@ const Career = () => {
             scrollTrigger: {
               id: 'career-lead-depth',
               trigger: section,
-              start: 'top 84%',
-              end: 'top 24%',
-              scrub: 0.65,
+              start: 'top 88%',
+              end: 'top 48%',
+              scrub: 0.55,
               refreshPriority: 4,
               invalidateOnRefresh: true,
             },
@@ -187,11 +189,11 @@ const Career = () => {
 
   return (
     <>
-      <section ref={sectionRef} className="career-section section-container overflow-x-clip" id="journey">
+      <section ref={sectionRef} className="career-section section-container overflow-hidden" id="journey">
         <div
           ref={backdropRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-6 -inset-y-12 z-0 opacity-75 will-change-transform"
+          className="pointer-events-none absolute inset-0 z-0 opacity-75 will-change-transform"
           style={{
             backgroundImage:
               'radial-gradient(rgba(194,164,255,0.22) 1px, transparent 1px), radial-gradient(rgba(56,189,248,0.16) 1px, transparent 1px)',

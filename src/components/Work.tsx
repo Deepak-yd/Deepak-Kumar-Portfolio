@@ -141,8 +141,8 @@ const Work = () => {
         scrollTrigger: {
           id: 'projects-deck',
           trigger: section,
-          start: 'top 8%',
-          end: () => `+=${(cards.length - 1) * 440}`,
+          start: 'top top',
+          end: () => `+=${(cards.length - 1) * 400}`,
           pin: true,
           pinSpacing: true,
           scrub: 0.55,
@@ -179,15 +179,15 @@ const Work = () => {
           tAt
         );
 
-        // Layer all earlier cards upward into the receding background stack
+        // Layer up to 2 earlier cards smoothly behind without colliding into the header above
         for (let prev = 0; prev < step; prev++) {
           const depth = step - prev;
           tl.to(
             cards[prev],
             {
-              y: -depth * 18,
-              scale: Math.max(0.82, 1 - depth * 0.045),
-              opacity: Math.max(0.24, 1 - depth * 0.22),
+              y: -Math.min(depth, 3) * 10,
+              scale: Math.max(0.86, 1 - depth * 0.042),
+              opacity: depth >= 3 ? 0 : Math.max(0.32, 1 - depth * 0.28),
               duration: 1,
               ease: 'power2.out',
             },
@@ -222,8 +222,8 @@ const Work = () => {
 
   return (
     <>
-      <section ref={sectionRef} className="work-section section-container" id="work">
-        <div className="space-y-6">
+      <section ref={sectionRef} className="work-section" id="work">
+        <div className="section-container space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
             <div>
               <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
@@ -251,10 +251,10 @@ const Work = () => {
           </div>
 
           {/* Desktop Stacked Card Deck Stage (Pinned) */}
-          <div className="hidden md:block">
+          <div className="hidden md:block pt-5">
             <div
               style={{ perspective: 1300 }}
-              className="relative mx-auto mt-10 h-[360px] lg:h-[385px] w-full max-w-4xl"
+              className="relative mx-auto mt-6 h-[350px] lg:h-[370px] w-full max-w-4xl"
             >
               {PROJECTS.map((project, index) => {
                 const isTop = index === deckIndex;

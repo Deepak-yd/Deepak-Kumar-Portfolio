@@ -1,4 +1,4 @@
-import { lazy, PropsWithChildren, Suspense, useEffect, useState } from 'react';
+import { PropsWithChildren, useEffect, useState } from 'react';
 import About from './About';
 import Career from './Career';
 import { CommandPalette } from './CommandPalette';
@@ -8,12 +8,11 @@ import Cursor from './Cursor';
 import Landing from './Landing';
 import Navbar from './Navbar';
 import SocialIcons from './SocialIcons';
+import TechStack from './TechStack';
 import { WebResumeModal } from './WebResumeModal';
 import WhatIDo from './WhatIDo';
 import Work from './Work';
 import setSplitText from './utils/splitText';
-
-const TechStack = lazy(() => import('./TechStack'));
 
 const MainContainer = ({ children }: PropsWithChildren) => {
   const [isDesktopView, setIsDesktopView] = useState<boolean>(
@@ -76,9 +75,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <WhatIDo />
             <Career />
             <Work />
-            <Suspense fallback={<div className="py-20 text-center text-xs">Loading 3D Stack...</div>}>
-              <TechStack />
-            </Suspense>
+            <TechStack />
             <CredentialsSection />
             <Contact />
           </div>

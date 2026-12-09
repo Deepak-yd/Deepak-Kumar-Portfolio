@@ -17,10 +17,10 @@ export function setPortraitTimeline() {
         id: 'portrait-tl1',
         trigger: '.landing-section',
         start: 'top top',
-        end: '+=85%',
+        end: '+=65%',
         pin: true,
         pinSpacing: true,
-        scrub: 0.65,
+        scrub: 0.55,
         anticipatePin: 1,
         refreshPriority: 10,
         invalidateOnRefresh: true,
@@ -30,7 +30,7 @@ export function setPortraitTimeline() {
     tl1
       .fromTo(
         '.character-model',
-        { x: 0, y: 0, opacity: 1 },
+        { x: 0 },
         { x: '-25%', duration: 1, ease: 'power2.inOut' },
         0
       )
@@ -42,49 +42,54 @@ export function setPortraitTimeline() {
       )
       .to(
         '.landing-intro',
-        { y: '-38vh', opacity: 0, scale: 0.94, duration: 0.62, ease: 'power2.in' },
+        { y: '-26vh', opacity: 0, scale: 0.94, duration: 0.58, ease: 'power2.in' },
         0
       )
       .to(
         '.landing-info',
-        { x: '12%', y: '-18vh', opacity: 0, duration: 0.55, ease: 'power2.in' },
+        { x: '10%', y: '-14vh', opacity: 0, duration: 0.52, ease: 'power2.in' },
         0.04
       );
 
-    // About Me card glides in cleanly from the right as Hero avatar settles on the left
+    // About Me card glides in horizontally on the right without leaking past #about bounds
     const aboutIn = gsap.fromTo(
       '.about-me',
-      { opacity: 0.15, x: 64, y: 20 },
+      { opacity: 0.12, x: 44 },
       {
         opacity: 1,
         x: 0,
-        y: 0,
         ease: 'power2.out',
         scrollTrigger: {
           id: 'about-morph-in',
           trigger: '.about-section',
           start: 'top 86%',
-          end: 'top 28%',
-          scrub: 0.55,
+          end: 'top 26%',
+          scrub: 0.5,
           refreshPriority: 9,
           invalidateOnRefresh: true,
         },
       }
     );
 
+    // Clear fixed 3D avatar & disperse before #what-i-do reaches the pin stage
     const tl2 = gsap.timeline({
       scrollTrigger: {
         id: 'portrait-tl2',
         trigger: '.about-section',
-        start: 'bottom 68%',
-        end: 'bottom 12%',
-        scrub: 0.55,
+        start: 'bottom 95%',
+        end: 'bottom 38%',
+        scrub: 0.45,
         refreshPriority: 8,
         invalidateOnRefresh: true,
       },
     });
 
-    tl2.to('.character-model', { y: '-95%', opacity: 0, duration: 1, ease: 'power2.in' }, 0);
+    tl2.fromTo(
+      '.character-container',
+      { y: 0, autoAlpha: 1 },
+      { y: '-65%', autoAlpha: 0, duration: 1, ease: 'power2.in', immediateRender: false },
+      0
+    );
 
     return () => {
       tl1.kill();

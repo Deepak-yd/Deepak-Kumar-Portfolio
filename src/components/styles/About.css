@@ -32,8 +32,8 @@
   .about-section {
     width: var(--cWidth);
     justify-content: flex-end;
-    min-height: 78vh;
-    padding: 28px 0;
+    min-height: 100vh;
+    padding: 88px 0 72px;
     opacity: 1;
   }
   .about-me {
