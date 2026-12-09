@@ -1,0 +1,80 @@
+import { lazy, PropsWithChildren, Suspense, useEffect, useState } from 'react';
+import About from './About';
+import Career from './Career';
+import { CommandPalette } from './CommandPalette';
+import Contact from './Contact';
+import CredentialsSection from './CredentialsSection';
+import Cursor from './Cursor';
+import Landing from './Landing';
+import Navbar from './Navbar';
+import { ScrollTelemetryHUD } from './ScrollTelemetryHUD';
+import SocialIcons from './SocialIcons';
+import WhatIDo from './WhatIDo';
+import Work from './Work';
+import setSplitText from './utils/splitText';
+
+const TechStack = lazy(() => import('./TechStack'));
+
+const MainContainer = ({ children }: PropsWithChildren) => {
+  const [isDesktopView, setIsDesktopView] = useState<boolean>(
+    typeof window !== 'undefined' ? window.innerWidth > 1024 : true
+  );
+  const [commandOpen, setCommandOpen] = useState(false);
+
+  useEffect(() => {
+    const resizeHandler = () => {
+      setSplitText();
+      setIsDesktopView(window.innerWidth > 1024);
+    };
+    resizeHandler();
+    window.addEventListener('resize', resizeHandler);
+    return () => {
+      window.removeEventListener('resize', resizeHandler);
+    };
+  }, [isDesktopView]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  return (
+    <div className="container-main">
+      <ScrollTelemetryHUD />
+      <Cursor />
+      <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
+      <SocialIcons />
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        theme="dark"
+        onToggleTheme={() => {}}
+      />
+      {isDesktopView && children}
+      <div id="smooth-wrapper">
+        <div id="smooth-content">
+          <div className="container-main">
+            <Landing>{!isDesktopView && children}</Landing>
+            <About />
+            <WhatIDo />
+            <Career />
+            <Work />
+            <Suspense fallback={<div className="py-20 text-center text-xs">Loading 3D Stack...</div>}>
+              <TechStack />
+            </Suspense>
+            <CredentialsSection />
+            <Contact />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MainContainer;

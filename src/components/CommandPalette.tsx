@@ -1,0 +1,220 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ArrowUpRight,
+  Check,
+  Command,
+  Compass,
+  Copy,
+  FolderGit2,
+  Moon,
+  Search,
+  Sun,
+  X,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { PROFILE, PROJECTS } from '../data/resume';
+import { useSmoothScroll } from './SmoothScrollContext';
+
+interface CommandPaletteProps {
+  open: boolean;
+  onClose: () => void;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
+}
+
+export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandPaletteProps) {
+  const [query, setQuery] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const { scrollTo, pauseScroll, resumeScroll } = useSmoothScroll();
+
+  useEffect(() => {
+    if (open) {
+      pauseScroll();
+      setQuery('');
+    } else {
+      resumeScroll();
+    }
+    return () => resumeScroll();
+  }, [open, pauseScroll, resumeScroll]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && open) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  const commands = useMemo(() => {
+    const sections = [
+      { id: 'sec-top', group: 'Navigation', label: 'Jump to Hero / Landing', hint: '#landingDiv', action: () => scrollTo('#landingDiv') },
+      { id: 'sec-about', group: 'Navigation', label: 'Jump to About Me', hint: '#about', action: () => scrollTo('#about') },
+      { id: 'sec-what', group: 'Navigation', label: 'Jump to What I Do', hint: '#what-i-do', action: () => scrollTo('#what-i-do') },
+      { id: 'sec-journey', group: 'Navigation', label: 'Jump to Career & Experience', hint: '#journey', action: () => scrollTo('#journey') },
+      { id: 'sec-projects', group: 'Navigation', label: 'Jump to My Work / Projects', hint: '#work', action: () => scrollTo('#work') },
+      { id: 'sec-skills', group: 'Navigation', label: 'Jump to 3D Techstack', hint: '#skills', action: () => scrollTo('#skills') },
+      { id: 'sec-credentials', group: 'Navigation', label: 'Jump to Badges & Certifications', hint: '#credentials', action: () => scrollTo('#credentials') },
+      { id: 'sec-contact', group: 'Navigation', label: 'Jump to Contact', hint: '#contact', action: () => scrollTo('#contact') },
+    ];
+
+    const projectItems = PROJECTS.map((p) => ({
+      id: `proj-${p.id}`,
+      group: 'Projects & Repos',
+      label: p.title,
+      hint: p.liveUrl ? 'Live + Repo' : 'GitHub Repo',
+      action: () => window.open(p.liveUrl || p.githubUrl, '_blank', 'noopener,noreferrer'),
+    }));
+
+    const quickActions = [
+      {
+        id: 'act-theme',
+        group: 'Quick Actions',
+        label: `Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Theme`,
+        hint: 'Theme',
+        action: () => onToggleTheme(),
+      },
+      {
+        id: 'act-email',
+        group: 'Quick Actions',
+        label: `Copy Email (${PROFILE.email})`,
+        hint: copiedEmail ? 'Copied!' : 'Copy',
+        action: async () => {
+          await navigator.clipboard.writeText(PROFILE.email).catch(() => {});
+          setCopiedEmail(true);
+          setTimeout(() => setCopiedEmail(false), 1800);
+        },
+      },
+      {
+        id: 'act-github',
+        group: 'Quick Actions',
+        label: 'Open GitHub Profile (Deepak-yd)',
+        hint: 'External',
+        action: () => window.open(PROFILE.githubUrl, '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'act-linkedin',
+        group: 'Quick Actions',
+        label: 'Open LinkedIn Profile',
+        hint: 'External',
+        action: () => window.open(PROFILE.linkedinUrl, '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'act-credly',
+        group: 'Quick Actions',
+        label: 'Open Credly Badge Wallet',
+        hint: 'External',
+        action: () => window.open(PROFILE.credlyUrl, '_blank', 'noopener,noreferrer'),
+      },
+    ];
+
+    const all = [...quickActions, ...sections, ...projectItems];
+    const q = query.trim().toLowerCase();
+    if (!q) return all;
+    return all.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q) ||
+        item.hint.toLowerCase().includes(q)
+    );
+  }, [query, theme, copiedEmail, onToggleTheme, scrollTo]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-20 sm:pt-28 backdrop-blur-md"
+        >
+          <motion.div
+            data-lenis-prevent
+            initial={{ opacity: 0, y: -16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+            onClick={(e) => e.stopPropagation()}
+            className="glass-surface w-full max-w-xl overflow-hidden rounded-2xl shadow-2xl"
+          >
+            <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5">
+              <Search className="h-4 w-4 text-cyan-400 shrink-0" />
+              <input
+                type="text"
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search sections, projects, GitHub repos, or actions..."
+                className="w-full bg-transparent text-sm outline-none placeholder:text-[var(--text-muted)]"
+              />
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close command palette"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] hover:border-cyan-400/50"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="max-h-[60dvh] overflow-y-auto p-2 space-y-1">
+              {commands.length === 0 ? (
+                <p className="py-8 text-center text-xs text-[var(--text-muted)]">
+                  No matching commands found.
+                </p>
+              ) : (
+                commands.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      item.action();
+                      if (item.id !== 'act-email') onClose();
+                    }}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm transition hover:bg-cyan-400/10"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {item.group === 'Navigation' ? (
+                        <Compass className="h-4 w-4 shrink-0 text-cyan-400" />
+                      ) : item.group === 'Projects & Repos' ? (
+                        <FolderGit2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                      ) : item.id === 'act-theme' ? (
+                        theme === 'dark' ? (
+                          <Sun className="h-4 w-4 shrink-0 text-amber-300" />
+                        ) : (
+                          <Moon className="h-4 w-4 shrink-0 text-indigo-500" />
+                        )
+                      ) : item.id === 'act-email' ? (
+                        copiedEmail ? (
+                          <Check className="h-4 w-4 shrink-0 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-4 w-4 shrink-0 text-cyan-400" />
+                        )
+                      ) : (
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-cyan-400" />
+                      )}
+                      <span className="truncate font-medium">{item.label}</span>
+                    </div>
+
+                    <span className="shrink-0 rounded-md border border-[var(--border-subtle)] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                      {item.hint}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+
+            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-2 font-mono text-[10px] text-[var(--text-muted)]">
+              <span className="inline-flex items-center gap-1">
+                <Command className="h-3 w-3" /> Quick Navigator
+              </span>
+              <span>ESC to close</span>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
