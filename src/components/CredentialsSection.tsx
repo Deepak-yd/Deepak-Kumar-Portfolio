@@ -7,7 +7,6 @@ import {
   FolderPlus,
   ImagePlus,
   ShieldCheck,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -55,21 +54,20 @@ const CredentialsSection = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div>
-          <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            06 / Verified Certifications &amp; Coursework
+          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+            Verified Certifications &amp; Coursework
           </span>
-          <h2 className="mt-3 text-3xl sm:text-5xl font-medium tracking-tight">
-            Verified <span className="text-[#c2a4ff]">Certifications</span>
+          <h2 className="mt-2 text-3xl sm:text-5xl font-medium tracking-tight">
+            Certifications <span>&amp; Coursework</span>
           </h2>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/70">
-            Official issuer badges with modular slots in <code className="font-mono text-[#c2a4ff]">public/certificates/</code>—hover or tap to preview.
+          <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
+            Industry-recognized certifications paired with Computer Science &amp; Cloud coursework from KL University.
           </p>
         </div>
 
-        <span className="liquid-glass-pill inline-flex w-fit items-center gap-2 rounded-full px-4 py-1.5 font-mono text-[11px] text-[#eae5ec]/80">
-          <Sparkles className="h-3.5 w-3.5 text-[#c2a4ff]" />
-          {CERTIFICATIONS.length} Verified · {CERT_PLACEHOLDERS.length} Modular Slots
+        <span className="inline-flex w-fit items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+          {CERTIFICATIONS.length} Verified Credentials
         </span>
       </div>
 
@@ -130,10 +128,10 @@ const CredentialsSection = () => {
 
                 <div className="flex items-center justify-between border-t border-white/[0.08] pt-3 font-mono text-[10.5px]">
                   <span className="text-[#c2a4ff]">
-                    {isPlaceholder ? 'Modular Template Slot' : 'Tap to preview badge'}
+                    {isPlaceholder ? 'Add Credential Slot' : 'View Credential'}
                   </span>
                   <span className="text-white/60 group-hover:text-white transition-colors">
-                    Inspect →
+                    Details →
                   </span>
                 </div>
               </div>

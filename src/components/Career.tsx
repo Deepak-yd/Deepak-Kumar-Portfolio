@@ -6,7 +6,6 @@ import {
   Calendar,
   GraduationCap,
   MapPin,
-  Sparkles,
   Trophy,
   X,
 } from 'lucide-react';
@@ -213,15 +212,14 @@ const Career = () => {
         <div className="career-container section-container relative z-10 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/10 pb-6">
             <div>
-              <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
-                <Sparkles className="h-3.5 w-3.5" />
-                03 / Leadership &amp; Education
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+                Academic &amp; Leadership Credentials
               </span>
-              <h2 className="mt-3 text-left">
-                Leadership <span>&amp;</span> Education
+              <h2 className="mt-2 text-left">
+                Education <span>&amp;</span> Leadership
               </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/70">
-                Hover for quick overview or click any card for cleanly structured academic &amp; leadership fields.
+              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
+                Degree progression and campus leadership roles—click any milestone to view structured details.
               </p>
             </div>
 
@@ -285,10 +283,10 @@ const Career = () => {
                       </div>
                       <div>
                         <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
-                          Education Track
+                          Education
                         </h3>
                         <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
-                          University &amp; School Credentials
+                          Academic Background
                         </p>
                       </div>
                     </div>
@@ -323,10 +321,10 @@ const Career = () => {
                       </div>
                       <div>
                         <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
-                          Leadership Track
+                          Leadership Experience
                         </h3>
                         <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
-                          eSports Strategy &amp; Campus Coordination
+                          Team Management &amp; Event Coordination
                         </p>
                       </div>
                     </div>

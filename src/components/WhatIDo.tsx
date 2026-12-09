@@ -8,7 +8,6 @@ import {
   Cloud,
   Code2,
   Server,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -28,7 +27,6 @@ const ROLE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
 };
 
 const ROLE_TONES: SpatialTone[] = ['violet', 'cyan', 'emerald', 'violet'];
-const BENTO_SPANS = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7'];
 
 const WhatIDo = () => {
   const [selectedRole, setSelectedRole] = useState<RoleCapability | null>(null);
@@ -104,27 +102,26 @@ const WhatIDo = () => {
     <>
       <section ref={sectionRef} className="whatIDO overflow-x-clip" id="what-i-do">
         <div className="section-container space-y-6">
-          {/* Header + Spring Filter Dock */}
+          {/* Clean Executive Header + Domain Filter */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
             <div>
-              <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
-                <Sparkles className="h-3.5 w-3.5" />
-                02 / Architectural Bento
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+                Core Engineering Competencies
               </span>
-              <h2 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-white">
+              <h2 className="mt-2 text-3xl sm:text-5xl font-semibold tracking-tight text-white">
                 Engineering <span className="text-[#c2a4ff]">Focus</span>
               </h2>
               <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
-                CSE &amp; Cloud Engineering capabilities—move across panels for spotlight borders or click for full stack modal.
+                Software engineering capabilities aligned with Computer Science &amp; Cloud Infrastructure training.
               </p>
             </div>
 
             <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
               {[
-                { id: 'all', label: 'All (4)' },
-                ...WHAT_I_DO_ROLES.map((r, i) => ({
+                { id: 'all', label: 'All Domains (4)' },
+                ...WHAT_I_DO_ROLES.map((r) => ({
                   id: r.id,
-                  label: `0${i + 1} · ${r.shortTitle}`,
+                  label: r.shortTitle,
                 })),
               ].map((tab) => {
                 const active = activeFilter === tab.id;
@@ -134,17 +131,17 @@ const WhatIDo = () => {
                     type="button"
                     onClick={() => setActiveFilter(tab.id)}
                     data-cursor="disable"
-                    className={`relative shrink-0 rounded-full px-3.5 py-1.5 font-mono text-[11px] transition ${
+                    className={`relative shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${
                       active
                         ? 'text-[#0b080c]'
-                        : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]/65'
+                        : 'border border-white/12 bg-white/[0.03] text-[#eae5ec]/80 hover:border-white/25'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="whatido-filter-pill"
                         transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                        className="absolute inset-0 rounded-full bg-[#c2a4ff] shadow-[0_0_16px_-3px_rgba(194,164,255,0.65)]"
+                        className="absolute inset-0 rounded-lg bg-[#c2a4ff]"
                       />
                     )}
                     <span className={`relative z-10 ${active ? 'font-semibold' : ''}`}>
@@ -156,22 +153,18 @@ const WhatIDo = () => {
             </div>
           </div>
 
-          {/* Asymmetric 7/5 + 5/7 Bento Grid */}
+          {/* Clean Structured 2x2 Engineering Competency Grid */}
           <div
             className={`grid gap-5 ${
               visibleRoles.length === 1
                 ? 'grid-cols-1 max-w-2xl mx-auto w-full'
-                : 'grid-cols-1 md:grid-cols-12'
+                : 'grid-cols-1 md:grid-cols-2'
             }`}
           >
             {visibleRoles.map((role, idx) => {
               const Icon = ROLE_ICONS[role.id] || Code2;
               const roleIndex = WHAT_I_DO_ROLES.findIndex((r) => r.id === role.id);
               const tone = ROLE_TONES[roleIndex % ROLE_TONES.length];
-              const spanClass =
-                visibleRoles.length === 1
-                  ? 'col-span-1'
-                  : BENTO_SPANS[roleIndex % BENTO_SPANS.length];
 
               return (
                 <SpotlightCard
@@ -181,18 +174,18 @@ const WhatIDo = () => {
                   }}
                   tone={tone}
                   onClick={() => setSelectedRole(role)}
-                  className={`${spanClass} hover:-translate-y-1`}
+                  className="hover:-translate-y-0.5"
                   innerClassName="flex flex-col justify-between p-5 sm:p-6"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3.5">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.04] text-[#c2a4ff] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] group-hover:border-[#38bdf8]/50 group-hover:text-[#38bdf8] transition-colors">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-[#c2a4ff] group-hover:text-[#38bdf8] transition-colors">
                           <Icon className="h-5 w-5" />
                         </span>
                         <div>
-                          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#38bdf8]">
-                            Pillar 0{roleIndex + 1} · {role.shortTitle}
+                          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#38bdf8]">
+                            {role.shortTitle}
                           </span>
                           <h3 className="mt-0.5 text-lg sm:text-xl font-semibold text-white leading-snug group-hover:text-[#c2a4ff] transition-colors">
                             {role.title}
@@ -200,29 +193,26 @@ const WhatIDo = () => {
                         </div>
                       </div>
 
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/60 group-hover:border-[#c2a4ff] group-hover:text-[#c2a4ff] transition-colors">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-black/30 text-white/55 group-hover:border-[#c2a4ff]/50 group-hover:text-[#c2a4ff] transition-colors">
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
                     </div>
 
-                    <p className="mt-4 text-xs sm:text-sm text-[#eae5ec]/80 leading-relaxed">
+                    <p className="mt-3.5 text-xs sm:text-sm text-[#eae5ec]/80 leading-relaxed">
                       {role.summary}
                     </p>
                   </div>
 
-                  {/* Recessed Technology Matrix Strip */}
-                  <div className="mt-5 rounded-2xl border border-white/[0.07] bg-black/40 p-3">
-                    <div className="flex flex-wrap gap-1.5">
-                      {role.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10.5px] text-[#eae5ec]/90"
-                        >
-                          <BrandIcon name={tag} className="h-3 w-3 shrink-0" />
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="mt-5 flex flex-wrap gap-1.5 border-t border-white/[0.07] pt-3.5">
+                    {role.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-black/35 px-2.5 py-1 font-mono text-[11px] text-[#eae5ec]/90"
+                      >
+                        <BrandIcon name={tag} className="h-3.5 w-3.5 shrink-0" />
+                        {tag}
+                      </span>
+                    ))}
                   </div>
                 </SpotlightCard>
               );

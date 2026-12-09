@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, Mail, Phone, Send, Sparkles, X } from 'lucide-react';
+import { Check, Copy, Mail, Phone, Send, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { MdArrowOutward, MdCopyright } from 'react-icons/md';
 import { PROFILE } from '../data/resume';
@@ -64,24 +64,24 @@ const Contact = () => {
         <SpatialChassis tone="violet" innerClassName="sm:p-8">
           <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/[0.1] pb-6">
             <div>
-              <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
-                07 / Comms Console
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+                Recruiter &amp; Hiring Inquiries
               </span>
-              <h3 className="mt-2">Let&apos;s Connect</h3>
+              <h3 className="mt-2">Get in Touch</h3>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/90">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/90">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
                 {PROFILE.availability}
               </span>
               <button
                 type="button"
                 onClick={() => setComposerOpen(true)}
                 data-cursor="disable"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#c2a4ff] px-4 py-1.5 text-xs font-semibold text-[#0b080c] transition hover:brightness-110"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#c2a4ff] px-4 py-1.5 text-xs font-semibold text-[#0b080c] transition hover:brightness-110"
               >
-                <Sparkles className="h-3.5 w-3.5" /> Quick Message Pop-Up
+                <Mail className="h-3.5 w-3.5" /> Direct Inquiry Modal
               </button>
             </div>
           </div>

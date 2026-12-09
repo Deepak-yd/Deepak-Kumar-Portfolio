@@ -3,18 +3,9 @@
   z-index: 22;
   isolation: isolate;
   width: 100%;
-  padding: 56px 0;
+  padding: 64px 0;
   height: auto;
   background-color: #0b080c;
-}
-@media only screen and (min-width: 768px) {
-  .work-section {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 68px 0 54px;
-  }
 }
 .work-section h2 {
   margin-top: 0;
@@ -25,8 +16,8 @@
 .work-section h2 > span {
   color: var(--accentColor);
 }
-@media only screen and (max-width: 768px) {
+@media only screen and (min-width: 768px) {
   .work-section {
-    padding: 36px 0;
+    padding: 84px 0;
   }
 }

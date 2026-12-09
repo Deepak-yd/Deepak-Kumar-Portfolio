@@ -1,6 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,18 +9,15 @@ import {
   ExternalLink,
   Layers,
   ShieldCheck,
-  Sparkles,
   UserCheck,
   X,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PROJECTS, ProjectItem } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
 import WorkImage from './WorkImage';
 import './styles/Work.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 type ModalTab = 'overview' | 'role-demo' | 'api-docs';
 type ErpRole = 'Student' | 'Faculty' | 'Admin';
@@ -72,17 +67,10 @@ const ERP_API_ENDPOINTS = [
 
 const Work = () => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [deckIndex, setDeckIndex] = useState(0);
-  const deckIndexRef = useRef(0);
   const [modalTab, setModalTab] = useState<ModalTab>('overview');
   const [erpRole, setErpRole] = useState<ErpRole>('Student');
 
-  const sectionRef = useRef<HTMLElement>(null);
-  const deckCardsRef = useRef<(HTMLDivElement | null)[]>([]);
-  const deckTriggerRef = useRef<ScrollTrigger | null>(null);
-
-  const shouldReduceMotion = useReducedMotion();
-  const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
+  const { pauseScroll, resumeScroll } = useSmoothScroll();
 
   const activeProject: ProjectItem | null =
     activeIndex !== null ? PROJECTS[activeIndex] ?? null : null;
@@ -116,240 +104,63 @@ const Work = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeIndex]);
 
-  // Pinned Interactive Project Stacking Deck on Desktop (>= 768px)
-  useEffect(() => {
-    const section = sectionRef.current;
-    const cards = deckCardsRef.current.filter((el): el is HTMLDivElement => Boolean(el));
-    if (!section || cards.length < 2 || shouldReduceMotion) return;
-
-    const mm = gsap.matchMedia();
-
-    mm.add('(min-width: 768px)', () => {
-      // Base resting stack state: Card 0 prominent in front, 1..4 off-stage below
-      cards.forEach((card, i) => {
-        gsap.set(card, {
-          yPercent: i === 0 ? 0 : 118,
-          y: 0,
-          scale: i === 0 ? 1 : 0.96,
-          opacity: i === 0 ? 1 : 0,
-          zIndex: 10 + i,
-          force3D: true,
-        });
-      });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          id: 'projects-deck',
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${(cards.length - 1) * 400}`,
-          pin: true,
-          pinSpacing: true,
-          scrub: 0.55,
-          anticipatePin: 1,
-          refreshPriority: 2,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const nextIdx = Math.min(
-              cards.length - 1,
-              Math.round(self.progress * (cards.length - 1))
-            );
-            if (nextIdx !== deckIndexRef.current) {
-              deckIndexRef.current = nextIdx;
-              setDeckIndex(nextIdx);
-            }
-          },
-        },
-      });
-
-      deckTriggerRef.current = tl.scrollTrigger ?? null;
-
-      for (let step = 1; step < cards.length; step++) {
-        const tAt = step - 1;
-        tl.to(
-          cards[step],
-          {
-            yPercent: 0,
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 1,
-            ease: 'power2.out',
-          },
-          tAt
-        );
-
-        // Layer up to 2 earlier cards smoothly behind without colliding into header
-        for (let prev = 0; prev < step; prev++) {
-          const depth = step - prev;
-          tl.to(
-            cards[prev],
-            {
-              y: -Math.min(depth, 2) * 9,
-              scale: Math.max(0.88, 1 - depth * 0.042),
-              opacity: depth >= 3 ? 0 : Math.max(0.36, 1 - depth * 0.28),
-              duration: 1,
-              ease: 'power2.out',
-            },
-            tAt
-          );
-        }
-      }
-
-      return () => {
-        deckTriggerRef.current = null;
-        tl.scrollTrigger?.kill();
-        tl.kill();
-        cards.forEach((card) => gsap.set(card, { clearProps: 'all' }));
-      };
-    });
-
-    return () => {
-      mm.revert();
-    };
-  }, [shouldReduceMotion]);
-
-  const jumpToDeckCard = (idx: number) => {
-    const st = deckTriggerRef.current;
-    if (!st) {
-      setDeckIndex(idx);
-      return;
-    }
-    const ratio = idx / Math.max(PROJECTS.length - 1, 1);
-    const targetY = st.start + (st.end - st.start) * ratio;
-    scrollTo(targetY);
-  };
+  // Put Flagship & Enterprise RAG leads first on top row, followed by 3 supporting builds below
+  const orderedIndices = [1, 2, 3, 4, 0];
 
   return (
     <>
-      <section ref={sectionRef} className="work-section" id="work">
-        <div className="section-container space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-3.5">
+      <section className="work-section" id="work">
+        <div className="section-container space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
             <div>
-              <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
-                <Layers className="h-3.5 w-3.5" />
-                04 / Featured Projects
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+                Software &amp; Systems Portfolio
               </span>
-              <h2 className="!mt-3">
+              <h2 className="!mt-2">
                 Featured <span>Projects</span>
               </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/70">
-                Scroll to stack through all {PROJECTS.length} builds—click the active deck card or pill for architecture &amp; links.
+              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
+                Production-minded full-stack web apps, AI/RAG pipelines, and hardware builds—click any card for problem-solution breakdown.
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <span className="liquid-glass-pill hidden md:inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-mono text-[11px] text-[#38bdf8]">
-                0{deckIndex + 1} / 0{PROJECTS.length} ·{' '}
-                <strong className="text-white">{PROJECTS[deckIndex]?.title}</strong>
-              </span>
-              <span className="liquid-glass-pill inline-flex md:hidden w-fit items-center gap-2 rounded-full px-4 py-1.5 font-mono text-[11px] text-[#eae5ec]/80">
-                <Sparkles className="h-3.5 w-3.5 text-[#c2a4ff]" />
-                {PROJECTS.length} Selected Builds
-              </span>
-            </div>
+            <span className="inline-flex w-fit items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85">
+              <Layers className="h-3.5 w-3.5 text-[#c2a4ff]" />
+              {PROJECTS.length} Engineering Builds
+            </span>
           </div>
 
-          {/* Desktop Stacked Card Deck Stage (Pinned) */}
-          <div className="hidden md:block pt-5">
-            <div
-              style={{ perspective: 1300 }}
-              className="relative mx-auto mt-3 h-[340px] lg:h-[355px] w-full max-w-4xl"
-            >
-              {PROJECTS.map((project, index) => {
-                const isTop = index === deckIndex;
-                return (
-                  <div
-                    key={project.id}
-                    ref={(el) => {
-                      deckCardsRef.current[index] = el;
-                    }}
-                    className={`absolute inset-0 origin-top will-change-transform ${
-                      isTop ? 'pointer-events-auto' : 'pointer-events-none'
-                    }`}
-                  >
-                    <WorkImage
-                      index={index}
-                      title={project.title}
-                      subtitle={project.subtitle}
-                      category={project.category}
-                      badge={project.badge}
-                      isFlagship={project.isFlagship}
-                      isDeckActive={isTop}
-                      summary={project.summary}
-                      stack={project.stack}
-                      link={project.liveUrl || project.githubUrl}
-                      accentFrom={project.accentFrom}
-                      accentTo={project.accentTo}
-                      onInspect={() => setActiveIndex(index)}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Interactive Deck Selector Rail */}
-            <div className="mx-auto mt-4 flex max-w-4xl flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                {PROJECTS.map((proj, idx) => {
-                  const active = idx === deckIndex;
-                  return (
-                    <button
-                      key={proj.id}
-                      type="button"
-                      onClick={() => jumpToDeckCard(idx)}
-                      data-cursor="disable"
-                      className={`rounded-full px-3.5 py-1.5 font-mono text-[11px] transition ${
-                        active
-                          ? 'bg-[#c2a4ff] font-semibold text-[#0b080c] shadow-[0_0_20px_-4px_rgba(194,164,255,0.75)]'
-                          : 'liquid-glass-pill text-[#eae5ec]/75 hover:border-[#c2a4ff]/65'
-                      }`}
-                    >
-                      0{idx + 1} · {proj.title.split(' ')[0]}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setActiveIndex(deckIndex)}
-                data-cursor="disable"
-                className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full border-[#38bdf8]/40 px-4 py-1.5 font-mono text-[11px] text-[#38bdf8] transition hover:border-[#38bdf8] hover:text-white"
-              >
-                Inspect Active Card <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile Responsive Cards Stack (< 768px) */}
-          <div className="grid grid-cols-1 gap-5 md:hidden">
-            {PROJECTS.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-                className="flex"
-              >
-                <WorkImage
-                  index={index}
-                  title={project.title}
-                  subtitle={project.subtitle}
-                  category={project.category}
-                  badge={project.badge}
-                  isFlagship={project.isFlagship}
-                  isDeckActive={true}
-                  summary={project.summary}
-                  stack={project.stack}
-                  link={project.liveUrl || project.githubUrl}
-                  accentFrom={project.accentFrom}
-                  accentTo={project.accentTo}
-                  onInspect={() => setActiveIndex(index)}
-                />
-              </motion.div>
-            ))}
+          {/* Scannable Executive Grid: 2 Flagship/System Cards on top, 3 Builds below */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6">
+            {orderedIndices.map((projIdx, pos) => {
+              const project = PROJECTS[projIdx];
+              const isTopRow = pos < 2;
+              return (
+                <motion.div
+                  key={project.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{ duration: 0.4, delay: pos * 0.05 }}
+                  className={isTopRow ? 'lg:col-span-3' : 'lg:col-span-2'}
+                >
+                  <WorkImage
+                    index={projIdx}
+                    title={project.title}
+                    subtitle={project.subtitle}
+                    category={project.category}
+                    badge={project.badge}
+                    isFlagship={project.isFlagship}
+                    featured={isTopRow}
+                    summary={project.summary}
+                    stack={project.stack}
+                    githubUrl={project.githubUrl}
+                    liveUrl={project.liveUrl}
+                    onInspect={() => setActiveIndex(projIdx)}
+                  />
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>

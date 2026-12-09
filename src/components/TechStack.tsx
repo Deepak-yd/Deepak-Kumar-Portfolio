@@ -8,7 +8,6 @@ import {
   Gamepad2,
   Magnet,
   RotateCcw,
-  Sparkles,
   Target,
   X,
   Zap,
@@ -75,6 +74,7 @@ const TechStack = () => {
   const [bubbleFilter, setBubbleFilter] = useState<BubbleFilter>('all');
   const [hoveredSkill, setHoveredSkill] = useState<{ label: string; group: string } | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const [skillsTab, setSkillsTab] = useState<'matrix' | 'playground'>('matrix');
 
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
@@ -134,8 +134,9 @@ const TechStack = () => {
     };
   }, [selectedSkill]);
 
-  // 60FPS Cursor Physics + Particle Canvas Engine driving official SVG language tokens
+  // 60FPS Cursor Physics + Particle Canvas Engine (runs cleanly when Playground tab is active)
   useEffect(() => {
+    if (skillsTab !== 'playground') return;
     const arena = arenaRef.current;
     const canvas = canvasRef.current;
     if (!arena || !canvas) return;
@@ -251,9 +252,12 @@ const TechStack = () => {
     const visObserver = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (!entry) return;
-        isVisible = entry.isIntersecting;
-        if (entry.intersectionRatio >= 0.68 && !dropStarted) {
+        if (!entry || !entry.isIntersecting) {
+          isVisible = false;
+          return;
+        }
+        isVisible = true;
+        if (!dropStarted) {
           triggerGravityDrop(false);
         }
       },
@@ -495,7 +499,7 @@ const TechStack = () => {
       arena.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('resize', resize);
     };
-  }, [shouldReduceMotion]);
+  }, [shouldReduceMotion, skillsTab]);
 
   const targetLang = GAME_LANGUAGE_TOKENS[targetIndex];
   const visibleGroups =
@@ -504,165 +508,41 @@ const TechStack = () => {
       : SKILL_GROUPS.filter((g) => g.id === bubbleFilter);
 
   return (
-    <section id="skills" className="section-container py-16 sm:py-24 space-y-8 overflow-x-clip">
-      {/* PART 1: Interactive Cursor Arena (Mini-Game with Official Logos) */}
-      <SpatialChassis tone="violet" innerClassName="space-y-5">
+    <section id="skills" className="section-container py-16 sm:py-24 space-y-6 overflow-x-clip">
+      <SpatialChassis tone="violet" innerClassName="space-y-6">
+        {/* Clean Recruiter Header + Mode Switcher */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div>
-            <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
-              <Gamepad2 className="h-3.5 w-3.5" />
-              05 / Interactive Skill Playground
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+              Technical Capabilities &amp; Stack
             </span>
-            <h2 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-white">
+            <h2 className="mt-2 text-3xl sm:text-5xl font-semibold tracking-tight text-white">
               Technical <span className="text-[#c2a4ff]">Skills</span>
             </h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/70">
-              Sweep your cursor across the arena to catch, attract, or bounce official language logos—click any token to inspect projects.
+            <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
+              Organized competency matrix across languages, frameworks, cloud, and tooling—click any skill to inspect matching project evidence.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {ARENA_MODES.map((m) => {
-              const Icon = m.icon;
-              const active = arenaMode === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setArenaMode(m.id)}
-                  data-cursor="disable"
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] transition ${
-                    active
-                      ? 'bg-[#c2a4ff] font-semibold text-[#0b080c] shadow-[0_0_20px_-4px_rgba(194,164,255,0.65)]'
-                      : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]/65'
-                  }`}
-                >
-                  <Icon className="h-3 w-3" />
-                  {m.label}
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={() => {
-                resetPulseRef.current += 1;
-              }}
-              data-cursor="disable"
-              className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] text-[#38bdf8] transition hover:border-[#38bdf8]"
-            >
-              <RotateCcw className="h-3 w-3" /> Gravity Drop
-            </button>
-          </div>
-        </div>
-
-        {/* Game Score / Quest Telemetry Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/35 px-4 py-2.5 font-mono text-[11px]">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="text-[#eae5ec]/80">
-              SCORE <strong className="ml-1 text-[#c2a4ff] text-xs">{score}</strong>
-            </span>
-            <span className="text-[#eae5ec]/80">
-              COMBO <strong className="ml-1 text-[#38bdf8] text-xs">{combo}x</strong>
-            </span>
-            <span className="text-[#eae5ec]/80">
-              STACK{' '}
-              <strong className="ml-1 text-emerald-300 text-xs">
-                {caughtIds.length}/{GAME_LANGUAGE_TOKENS.length}
-              </strong>
-            </span>
-          </div>
-
-          {arenaMode === 'collect' && targetLang && (
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1">
-              <Sparkles className="h-3 w-3 text-[#c2a4ff]" />
-              <span className="text-[#eae5ec]/75">Catch Quest:</span>
-              <BrandIcon name={targetLang.label} className="h-3.5 w-3.5" />
-              <span className="font-semibold text-white">{targetLang.label} (+25)</span>
-            </div>
-          )}
-        </div>
-
-        {/* Interactive Cursor Playground Canvas + Crisp SVG Official Logo Tokens */}
-        <div
-          ref={arenaRef}
-          className="relative h-[320px] sm:h-[380px] w-full overflow-hidden rounded-2xl border border-white/12 bg-[radial-gradient(ellipse_at_center,rgba(127,64,255,0.14)_0%,rgba(11,8,14,0.92)_74%)] select-none"
-        >
-          <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />
-
-          {GAME_LANGUAGE_TOKENS.map((tk, idx) => {
-            const isTarget = arenaMode === 'collect' && idx === targetIndex;
-            const isCaught = caughtIds.includes(tk.id);
-            return (
-              <button
-                key={tk.id}
-                ref={(el) => {
-                  tokenRefs.current[tk.id] = el;
-                }}
-                type="button"
-                onClick={() => setSelectedSkill(tk.label)}
-                data-cursor="disable"
-                title={`Click to view ${tk.label} projects`}
-                style={{
-                  borderColor: isTarget ? tk.accent : `${tk.accent}66`,
-                  boxShadow: isTarget
-                    ? `0 0 28px ${tk.accent}88, inset 0 1px 0 rgba(255,255,255,0.35)`
-                    : `0 10px 24px -8px rgba(0,0,0,0.8), 0 0 16px -4px ${tk.accent}44`,
-                }}
-                className="liquid-glass-pill group absolute top-0 left-0 flex h-[62px] w-[62px] sm:h-[76px] sm:w-[76px] flex-col items-center justify-center gap-1 rounded-full transition-shadow duration-200 hover:z-20 hover:scale-110"
-              >
-                {isTarget && (
-                  <span
-                    className="pointer-events-none absolute inset-[-5px] rounded-full border-2 border-dashed animate-spin"
-                    style={{ borderColor: tk.accent, animationDuration: '6s' }}
-                  />
-                )}
-                <BrandIcon name={tk.label} className="h-6 w-6 sm:h-7 sm:w-7 shrink-0" />
-                <span className="font-mono text-[9px] sm:text-[10px] font-semibold text-white">
-                  {tk.label}
-                </span>
-                {isCaught && (
-                  <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0b080c]" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </SpatialChassis>
-
-      {/* PART 2: Interactive Floating Skill Bubble Cluster (Categorized with Official Logos) */}
-      <SpatialChassis tone="cyan" innerClassName="space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4">
-          <div>
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-[#c2a4ff]">
-              Learned Skills &amp; Developer Tools
-            </p>
-            <h3 className="mt-1 text-xl sm:text-2xl font-semibold text-white">
-              Categorized Skill Bubbles
-            </h3>
-          </div>
-
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex items-center gap-2 rounded-xl border border-white/12 bg-black/35 p-1 w-fit">
             {[
-              { id: 'all' as const, label: 'All Categories' },
-              { id: 'languages' as const, label: 'Languages' },
-              { id: 'frameworks' as const, label: 'Frameworks & Web' },
-              { id: 'db-cloud' as const, label: 'Databases & Cloud' },
-              { id: 'tools' as const, label: 'Developer Tools' },
+              { id: 'matrix' as const, label: 'Skills Matrix' },
+              { id: 'playground' as const, label: 'Interactive Arena' },
             ].map((tab) => {
-              const active = bubbleFilter === tab.id;
+              const active = skillsTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setBubbleFilter(tab.id)}
+                  onClick={() => setSkillsTab(tab.id)}
                   data-cursor="disable"
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 font-mono text-[11px] transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${
                     active
                       ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                      : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]'
+                      : 'text-[#eae5ec]/75 hover:text-white'
                   }`}
                 >
+                  {tab.id === 'playground' && <Gamepad2 className="h-3.5 w-3.5" />}
                   {tab.label}
                 </button>
               );
@@ -670,73 +550,187 @@ const TechStack = () => {
           </div>
         </div>
 
-        {/* Live Hover Context Banner */}
-        <AnimatePresence>
-          {hoveredSkill && (
-            <motion.div
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 4 }}
-              className="liquid-glass-pill mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-1.5 font-mono text-[11px] text-[#eae5ec]"
-            >
-              <BrandIcon name={hoveredSkill.label} className="h-3.5 w-3.5" />
-              <span className="font-semibold text-[#c2a4ff]">{hoveredSkill.label}</span>
-              <span className="text-white/45">·</span>
-              <span className="text-white/75">{hoveredSkill.group}</span>
-              <span className="text-[#38bdf8]">(Click for details)</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {skillsTab === 'matrix' ? (
+          <div className="space-y-5">
+            {/* Core Summary Filter Strip */}
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+              {[
+                { id: 'all' as const, label: 'All Domains' },
+                { id: 'languages' as const, label: 'Languages' },
+                { id: 'frameworks' as const, label: 'Frameworks & Web' },
+                { id: 'db-cloud' as const, label: 'Databases & Cloud' },
+                { id: 'tools' as const, label: 'Developer Tools' },
+              ].map((tab) => {
+                const active = bubbleFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setBubbleFilter(tab.id)}
+                    data-cursor="disable"
+                    className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${
+                      active
+                        ? 'border border-[#c2a4ff]/60 bg-[#c2a4ff]/15 font-semibold text-[#c2a4ff]'
+                        : 'border border-white/12 bg-white/[0.03] text-[#eae5ec]/75 hover:border-white/25'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {visibleGroups.map((group, gIdx) => {
-            const tones: SpatialTone[] = ['violet', 'cyan', 'emerald', 'amber'];
-            const tone = tones[gIdx % tones.length];
-            return (
-              <SpotlightCard
-                key={group.id}
-                tone={tone}
-                innerClassName="p-5 space-y-4"
-              >
-                <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-                  <p className="font-mono text-xs uppercase tracking-wider text-[#c2a4ff]">
-                    {group.label}
-                  </p>
-                  <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#eae5ec]/65">
-                    {group.items.length} Tools
-                  </span>
-                </div>
+            {hoveredSkill && (
+              <div className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-black/45 px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]">
+                <BrandIcon name={hoveredSkill.label} className="h-3.5 w-3.5" />
+                <span className="font-semibold text-[#c2a4ff]">{hoveredSkill.label}</span>
+                <span className="text-white/40">·</span>
+                <span className="text-white/75">{hoveredSkill.group}</span>
+                <span className="text-[#38bdf8]">(Click for project evidence)</span>
+              </div>
+            )}
 
-                <div className="flex flex-wrap gap-2">
-                  {group.items.map((item, itemIdx) => (
-                    <motion.button
-                      key={item}
+            <div className="grid gap-4 md:grid-cols-2">
+              {visibleGroups.map((group, gIdx) => {
+                const tones: SpatialTone[] = ['violet', 'cyan', 'emerald', 'amber'];
+                const tone = tones[gIdx % tones.length];
+                return (
+                  <SpotlightCard key={group.id} tone={tone} innerClassName="p-5 space-y-4">
+                    <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                      <p className="font-mono text-xs font-semibold uppercase tracking-wider text-white">
+                        {group.label}
+                      </p>
+                      <span className="font-mono text-[10.5px] text-[#eae5ec]/60">
+                        {group.items.length} Skills
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {group.items.map((item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
+                          onMouseLeave={() => setHoveredSkill(null)}
+                          onClick={() => setSelectedSkill(item)}
+                          data-cursor="disable"
+                          className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-black/40 px-3 py-1.5 text-xs font-medium text-[#eae5ec] transition hover:-translate-y-0.5 hover:border-[#c2a4ff]/60 hover:text-white"
+                        >
+                          <BrandIcon name={item} className="h-4 w-4 shrink-0" />
+                          <span>{item}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </SpotlightCard>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {ARENA_MODES.map((m) => {
+                  const Icon = m.icon;
+                  const active = arenaMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
                       type="button"
-                      initial={shouldReduceMotion ? false : { opacity: 0, y: -22, scale: 0.88 }}
-                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                      viewport={{ once: true, amount: 0.25 }}
-                      onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
-                      onMouseLeave={() => setHoveredSkill(null)}
-                      onClick={() => setSelectedSkill(item)}
-                      whileHover={shouldReduceMotion ? undefined : { scale: 1.06, y: -3 }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 280,
-                        damping: 17,
-                        delay: Math.min(itemIdx * 0.025, 0.2),
-                      }}
+                      onClick={() => setArenaMode(m.id)}
                       data-cursor="disable"
-                      className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-2 text-xs font-medium text-[#eae5ec] transition-colors hover:border-[#c2a4ff] hover:text-white"
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${
+                        active
+                          ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
+                          : 'border border-white/15 bg-black/35 text-[#eae5ec]/80 hover:border-[#c2a4ff]/65'
+                      }`}
                     >
-                      <BrandIcon name={item} className="h-4 w-4 shrink-0" />
-                      <span>{item}</span>
-                    </motion.button>
-                  ))}
-                </div>
-              </SpotlightCard>
-            );
-          })}
-        </div>
+                      <Icon className="h-3 w-3" />
+                      {m.label}
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetPulseRef.current += 1;
+                  }}
+                  data-cursor="disable"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/35 px-3.5 py-1.5 font-mono text-[11px] text-[#38bdf8] transition hover:border-[#38bdf8]"
+                >
+                  <RotateCcw className="h-3 w-3" /> Gravity Drop
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
+                <span className="text-[#eae5ec]/80">
+                  SCORE <strong className="ml-1 text-[#c2a4ff] text-xs">{score}</strong>
+                </span>
+                <span className="text-[#eae5ec]/80">
+                  COMBO <strong className="ml-1 text-[#38bdf8] text-xs">{combo}x</strong>
+                </span>
+                <span className="text-[#eae5ec]/80">
+                  CAUGHT{' '}
+                  <strong className="ml-1 text-emerald-300 text-xs">
+                    {caughtIds.length}/{GAME_LANGUAGE_TOKENS.length}
+                  </strong>
+                </span>
+                {arenaMode === 'collect' && targetLang && (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.05] px-2.5 py-1">
+                    Target: <BrandIcon name={targetLang.label} className="h-3.5 w-3.5" />
+                    <strong className="text-white">{targetLang.label}</strong>
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div
+              ref={arenaRef}
+              className="relative h-[320px] sm:h-[360px] w-full overflow-hidden rounded-2xl border border-white/12 bg-[radial-gradient(ellipse_at_center,rgba(127,64,255,0.12)_0%,rgba(11,8,14,0.94)_74%)] select-none"
+            >
+              <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />
+
+              {GAME_LANGUAGE_TOKENS.map((tk, idx) => {
+                const isTarget = arenaMode === 'collect' && idx === targetIndex;
+                const isCaught = caughtIds.includes(tk.id);
+                return (
+                  <button
+                    key={tk.id}
+                    ref={(el) => {
+                      tokenRefs.current[tk.id] = el;
+                    }}
+                    type="button"
+                    onClick={() => setSelectedSkill(tk.label)}
+                    data-cursor="disable"
+                    title={`Click to view ${tk.label} projects`}
+                    style={{
+                      borderColor: isTarget ? tk.accent : `${tk.accent}66`,
+                      boxShadow: isTarget
+                        ? `0 0 28px ${tk.accent}88, inset 0 1px 0 rgba(255,255,255,0.35)`
+                        : `0 10px 24px -8px rgba(0,0,0,0.8), 0 0 16px -4px ${tk.accent}44`,
+                    }}
+                    className="liquid-glass-pill group absolute top-0 left-0 flex h-[62px] w-[62px] sm:h-[76px] sm:w-[76px] flex-col items-center justify-center gap-1 rounded-full transition-shadow duration-200 hover:z-20 hover:scale-110"
+                  >
+                    {isTarget && (
+                      <span
+                        className="pointer-events-none absolute inset-[-5px] rounded-full border-2 border-dashed animate-spin"
+                        style={{ borderColor: tk.accent, animationDuration: '6s' }}
+                      />
+                    )}
+                    <BrandIcon name={tk.label} className="h-6 w-6 sm:h-7 sm:w-7 shrink-0" />
+                    <span className="font-mono text-[9px] sm:text-[10px] font-semibold text-white">
+                      {tk.label}
+                    </span>
+                    {isCaught && (
+                      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0b080c]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </SpatialChassis>
 
       {/* Interactive Skill Pop-Up Modal */}

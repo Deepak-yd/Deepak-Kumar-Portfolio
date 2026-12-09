@@ -3,11 +3,11 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Cloud,
+  Download,
   GraduationCap,
   Layers,
   MapPin,
   School,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -118,30 +118,30 @@ const About = () => {
         <div className="about-me">
           <SpatialChassis tone="violet">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
-              <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#c2a4ff]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
-                01 / Profile Dossier
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                Candidate Overview
               </span>
 
-              <button
-                type="button"
-                onClick={() => setDossierTopic('University · 2024–2028')}
+              <a
+                href="/Deepak_Kumar_Resume.pdf"
+                download="Deepak_Kumar_Resume.pdf"
                 data-cursor="disable"
-                className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-semibold text-[#eae5ec] transition hover:border-[#c2a4ff] hover:text-[#c2a4ff]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] px-3 py-1.5 font-mono text-[11px] font-semibold text-white transition hover:border-[#c2a4ff]/60 hover:bg-[#c2a4ff]/15"
               >
-                <Sparkles className="h-3 w-3 text-[#c2a4ff]" />
-                Inspect Dossier
-              </button>
+                <Download className="h-3.5 w-3.5 text-[#c2a4ff]" />
+                Resume PDF
+              </a>
             </div>
 
             <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="title !m-0">About Me</h3>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#38bdf8]">
-                CSE Cloud · 2024–2028
+              <span className="font-mono text-[11px] text-[#eae5ec]/70">
+                Open to SWE Internships &amp; New Grad Roles
               </span>
             </div>
 
-            <div className="mt-3.5 rounded-2xl border border-white/[0.07] bg-black/35 p-4">
+            <div className="mt-3.5 rounded-xl border border-white/[0.07] bg-black/30 p-4">
               <p className="about-lead font-medium text-[#eae5ec]">
                 {shouldReduceMotion
                   ? PROFILE.summary
@@ -183,7 +183,7 @@ const About = () => {
                     className="hover:-translate-y-0.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#c2a4ff]">
+                      <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#c2a4ff]">
                         {item.label}
                       </span>
                       <Icon className="h-3.5 w-3.5 text-[#c2a4ff]/80 group-hover:text-[#38bdf8] transition-colors" />
