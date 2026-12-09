@@ -432,6 +432,7 @@ const PIXEL_VERTEX_SHADER = `
   attribute float aDelay;
 
   uniform float uProgress;
+  uniform float uDisperse;
   uniform float uTime;
   uniform float uPointSize;
   uniform vec2 uPointer;
@@ -458,9 +459,16 @@ const PIXEL_VERTEX_SHADER = `
     pos.x += cos(angle) * swirl * 0.35;
     pos.z += sin(uTime * 2.2 + aDelay * 12.0) * (1.0 - smoothP) * 0.7;
 
+    // Pin-and-Morph Scroll Dispersal: float portrait particles outward toward star-field edges
+    float edgeMask = smoothstep(0.18, 0.92, aDelay + length(position.xy) * 0.14);
+    float morphAmt = uDisperse * (0.35 + edgeMask * 0.95);
+    vec3 radialOut = normalize(vec3(position.xy + vec2(0.001, 0.002), 0.18));
+    vec3 starTarget = pos + radialOut * (2.6 + aDelay * 6.4) + aScatterPos * 0.32;
+    pos = mix(pos, starTarget, clamp(morphAmt, 0.0, 1.0));
+
     // Gentle cursor ripple repulsion once assembled
     float distToPointer = distance(pos.xy, uPointer);
-    float repulse = smoothstep(1.25, 0.0, distToPointer) * smoothP;
+    float repulse = smoothstep(1.25, 0.0, distToPointer) * smoothP * (1.0 - uDisperse * 0.75);
     vec2 dir = normalize(pos.xy - uPointer + vec2(0.0001));
     pos.xy += dir * repulse * 0.38;
     pos.z += repulse * 0.55;
@@ -468,12 +476,13 @@ const PIXEL_VERTEX_SHADER = `
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    // Larger cosmic motes while assembling, crisp tight pixels when locked
-    float sizeMix = mix(uPointSize * 1.9, uPointSize, smoothP);
+    // Larger cosmic motes while assembling or dispersing into star backdrop
+    float sizeMix = mix(uPointSize * 1.9, uPointSize, smoothP) * (1.0 + uDisperse * 0.55);
     gl_PointSize = sizeMix * (10.0 / max(-mvPosition.z, 1.0));
 
     vColor = mix(vec3(0.76, 0.64, 1.0), aColor, clamp(localP * 1.2, 0.0, 1.0));
-    vAlpha = clamp(localP * 1.8, 0.25, 1.0);
+    vColor = mix(vColor, vec3(0.55, 0.78, 1.0), uDisperse * edgeMask * 0.5);
+    vAlpha = clamp(localP * 1.8, 0.25, 1.0) * (1.0 - uDisperse * 0.68);
   }
 `;
 
@@ -713,6 +722,7 @@ const HeroPortraitStage = () => {
         depthWrite: false,
         uniforms: {
           uProgress: { value: shouldReduceMotion ? 1.0 : 0.0 },
+          uDisperse: { value: 0.0 },
           uTime: { value: 0 },
           uPointSize: { value: isMobile ? 3.2 : 3.4 },
           uPointer: { value: new THREE.Vector2(99, 99) },
@@ -883,7 +893,7 @@ const HeroPortraitStage = () => {
 
     const tick = () => {
       rafId = window.requestAnimationFrame(tick);
-      if (document.hidden || window.scrollY > window.innerHeight * 1.4) {
+      if (document.hidden || window.scrollY > window.innerHeight * 2.45) {
         return;
       }
       const dt = Math.min(clock.getDelta(), 0.05);
@@ -902,15 +912,16 @@ const HeroPortraitStage = () => {
         orbitAccum += dt * (1 + scrollWarp * 1.4);
 
         const scrollDisperse = THREE.MathUtils.clamp(
-          window.scrollY / Math.max(window.innerHeight * 0.9, 500),
+          window.scrollY / Math.max(window.innerHeight * 1.15, 560),
           0,
           1
         );
 
-        // Animate 3D Pixel-Assemble Portrait Cloud (0 -> 1 over 2.1s)
+        // Animate 3D Pixel-Assemble Portrait Cloud (0 -> 1 over 2.1s) + scroll star-field morph
         const pixelProgress = THREE.MathUtils.clamp(assembleElapsed / 2.1, 0, 1);
         if (pixelMat && pixelPoints) {
           pixelMat.uniforms.uProgress.value = pixelProgress;
+          pixelMat.uniforms.uDisperse.value = scrollDisperse;
           pixelMat.uniforms.uTime.value = t;
           pixelPoints.rotation.y = targetX * 0.18;
           pixelPoints.rotation.x = -targetY * 0.14;
@@ -923,18 +934,25 @@ const HeroPortraitStage = () => {
           setHdRevealOpacity(nextHdOpacity);
         }
 
-        starField.rotation.y = t * 0.02 + targetX * 0.18;
+        starField.rotation.y = t * 0.02 + targetX * 0.18 + scrollDisperse * 0.24;
         starField.rotation.x = targetY * 0.14;
-        starField.scale.z = 1 + scrollWarp * 0.45;
+        starField.scale.set(
+          1 + scrollDisperse * 0.35,
+          1 + scrollDisperse * 0.28,
+          1 + scrollWarp * 0.45 + scrollDisperse * 0.4
+        );
 
         ring1.rotation.z = t * 0.14 + scrollWarp * 0.15;
+        ring1.scale.setScalar(1 + scrollDisperse * 0.38);
         ring2.rotation.z = -t * 0.18 - scrollWarp * 0.15;
+        ring2.scale.setScalar(1 + scrollDisperse * 0.48);
         auraWire.rotation.y = t * 0.08 + scrollWarp * 0.12;
         auraWire.rotation.x = Math.sin(t * 0.3) * 0.12;
+        auraWire.scale.setScalar(1 + scrollDisperse * 0.32);
 
         medallions.forEach((item) => {
           const a = item.angle + orbitAccum * item.orbitSpeed;
-          const expand = 1 + scrollDisperse * 0.55;
+          const expand = 1 + scrollDisperse * 0.75;
           const targetPosX = Math.cos(a) * item.radiusX * expand;
           const targetPosY =
             (item.baseY + Math.sin(a * 0.85 + item.bobPhase) * item.radiusY * 0.42) * expand;

@@ -1,9 +1,13 @@
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { splitElementChars } from './splitText';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function initialFX(resumeLenis?: () => void) {
   document.body.style.overflowY = 'auto';
   resumeLenis?.();
+  window.setTimeout(() => ScrollTrigger.refresh(), 140);
 
   const mainEl = document.getElementsByTagName('main')[0];
   if (mainEl) {

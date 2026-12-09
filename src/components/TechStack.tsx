@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowUpRight,
   Award,
@@ -35,6 +36,8 @@ interface PhysicsToken {
   vy: number;
   r: number;
   cooldown: number;
+  dropDelay: number;
+  bounced: boolean;
 }
 
 interface BurstParticle {
@@ -157,17 +160,22 @@ const TechStack = () => {
     const tokenRadius = isMobile ? 31 : 38;
 
     const tokens: PhysicsToken[] = GAME_LANGUAGE_TOKENS.map((t, i) => {
-      const angle = (i / GAME_LANGUAGE_TOKENS.length) * Math.PI * 2;
-      const spreadX = Math.max(width * 0.28, 110);
-      const spreadY = Math.max(height * 0.28, 80);
+      const cols = GAME_LANGUAGE_TOKENS.length;
+      const colX = ((i + 0.8) / (cols + 0.6)) * width;
       return {
         ...t,
-        x: width / 2 + Math.cos(angle) * spreadX,
-        y: height / 2 + Math.sin(angle) * spreadY,
-        vx: (Math.random() - 0.5) * 2.2,
-        vy: (Math.random() - 0.5) * 2.2,
+        x: shouldReduceMotion
+          ? width / 2 + Math.cos((i / cols) * Math.PI * 2) * Math.max(width * 0.26, 100)
+          : colX,
+        y: shouldReduceMotion
+          ? height / 2 + Math.sin((i / cols) * Math.PI * 2) * Math.max(height * 0.26, 75)
+          : -tokenRadius * 2.1 - (i % 3) * 28,
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: 0,
         r: tokenRadius,
         cooldown: 0,
+        dropDelay: i * 5,
+        bounced: false,
       };
     });
 
@@ -175,6 +183,24 @@ const TechStack = () => {
     const pointer = { x: -999, y: -999, prevX: -999, prevY: -999, active: false };
     let lastReset = resetPulseRef.current;
     let comboResetTimer = 0;
+    let dropStarted = shouldReduceMotion;
+    let dropElapsed = shouldReduceMotion ? 999 : 0;
+
+    const triggerGravityDrop = (spread = false) => {
+      dropStarted = true;
+      dropElapsed = 0;
+      tokens.forEach((tk, i) => {
+        const cols = tokens.length;
+        if (spread) {
+          tk.x = ((i + 0.75) / (cols + 0.5)) * width;
+        }
+        tk.y = -tk.r * 2.1 - (i % 3) * 28;
+        tk.vx = (Math.random() - 0.5) * 3.4;
+        tk.vy = 0.5;
+        tk.cooldown = 0;
+        tk.bounced = false;
+      });
+    };
 
     const spawnBurst = (x: number, y: number, color: string, count = 16) => {
       for (let i = 0; i < count; i++) {
@@ -223,9 +249,14 @@ const TechStack = () => {
     let isVisible = false;
     const visObserver = new IntersectionObserver(
       (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? false;
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (entry.intersectionRatio >= 0.68 && !dropStarted) {
+          triggerGravityDrop(false);
+        }
       },
-      { threshold: 0.02 }
+      { threshold: [0.02, 0.7] }
     );
     visObserver.observe(arena);
 
@@ -236,13 +267,19 @@ const TechStack = () => {
 
       if (resetPulseRef.current !== lastReset) {
         lastReset = resetPulseRef.current;
-        tokens.forEach((tk) => {
-          tk.vx = (Math.random() - 0.5) * 8;
-          tk.vy = (Math.random() - 0.5) * 8;
-          tk.cooldown = 0;
-        });
-        spawnBurst(width / 2, height / 2, '#c2a4ff', 22);
+        triggerGravityDrop(true);
+        spawnBurst(width / 2, 24, '#c2a4ff', 22);
       }
+
+      if (dropStarted && dropElapsed < 165) {
+        dropElapsed += 1;
+      }
+      const inGravityPhase = dropStarted && dropElapsed < 155;
+      const gravityStrength = inGravityPhase
+        ? dropElapsed < 95
+          ? 0.54
+          : Math.max(0, (155 - dropElapsed) / 60) * 0.54
+        : 0;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -293,8 +330,26 @@ const TechStack = () => {
         const tk = tokens[i];
         if (tk.cooldown > 0) tk.cooldown -= 1;
 
-        if (!shouldReduceMotion) {
-          // Gentle ambient orbital drift
+        if (!dropStarted) {
+          const domEl = tokenRefs.current[tk.id];
+          if (domEl) {
+            domEl.style.transform = `translate3d(${tk.x - tk.r}px, ${tk.y - tk.r}px, 0)`;
+          }
+          continue;
+        }
+
+        if (gravityStrength > 0) {
+          if (dropElapsed >= tk.dropDelay) {
+            tk.vy += gravityStrength;
+          } else {
+            const domEl = tokenRefs.current[tk.id];
+            if (domEl) {
+              domEl.style.transform = `translate3d(${tk.x - tk.r}px, ${tk.y - tk.r}px, 0)`;
+            }
+            continue;
+          }
+        } else if (!shouldReduceMotion) {
+          // Gentle ambient orbital drift after gravity drop settles
           const cx = width / 2 - tk.x;
           const cy = height / 2 - tk.y;
           tk.vx += cx * 0.00028 + (-cy * 0.00018);
@@ -364,32 +419,38 @@ const TechStack = () => {
         }
 
         // Damping & max speed cap
-        tk.vx *= 0.968;
-        tk.vy *= 0.968;
+        tk.vx *= gravityStrength > 0 ? 0.992 : 0.968;
+        tk.vy *= gravityStrength > 0 ? 0.992 : 0.968;
+        const maxSpd = gravityStrength > 0 ? 14.5 : 6.5;
         const spd = Math.hypot(tk.vx, tk.vy);
-        if (spd > 6.5) {
-          tk.vx = (tk.vx / spd) * 6.5;
-          tk.vy = (tk.vy / spd) * 6.5;
+        if (spd > maxSpd) {
+          tk.vx = (tk.vx / spd) * maxSpd;
+          tk.vy = (tk.vy / spd) * maxSpd;
         }
 
         tk.x += tk.vx;
         tk.y += tk.vy;
 
-        // Soft arena walls
+        // Soft arena walls + bouncy floor restitution during gravity drop
         const pad = tk.r + 10;
         if (tk.x < pad) {
           tk.x = pad;
-          tk.vx = Math.abs(tk.vx) * 0.85;
+          tk.vx = Math.abs(tk.vx) * 0.82;
         } else if (tk.x > width - pad) {
           tk.x = width - pad;
-          tk.vx = -Math.abs(tk.vx) * 0.85;
+          tk.vx = -Math.abs(tk.vx) * 0.82;
         }
-        if (tk.y < pad) {
+        if (tk.y < pad && gravityStrength === 0) {
           tk.y = pad;
           tk.vy = Math.abs(tk.vy) * 0.85;
         } else if (tk.y > height - pad) {
           tk.y = height - pad;
-          tk.vy = -Math.abs(tk.vy) * 0.85;
+          const bounce = gravityStrength > 0 ? 0.62 : 0.85;
+          if (!tk.bounced && tk.vy > 2.2) {
+            tk.bounced = true;
+            spawnBurst(tk.x, height - 14, tk.accent, 14);
+          }
+          tk.vy = -Math.abs(tk.vy) * bounce;
         }
 
         const domEl = tokenRefs.current[tk.id];
@@ -422,7 +483,10 @@ const TechStack = () => {
 
     rafId = window.requestAnimationFrame(step);
 
+    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+
     return () => {
+      window.clearTimeout(refreshTimer);
       window.cancelAnimationFrame(rafId);
       visObserver.disconnect();
       window.clearTimeout(comboResetTimer);
@@ -486,7 +550,7 @@ const TechStack = () => {
               data-cursor="disable"
               className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] text-[#38bdf8] transition hover:border-[#38bdf8]"
             >
-              <RotateCcw className="h-3 w-3" /> Scatter
+              <RotateCcw className="h-3 w-3" /> Gravity Drop
             </button>
           </div>
         </div>
@@ -636,17 +700,25 @@ const TechStack = () => {
               </div>
 
               <div className="relative z-10 flex flex-wrap gap-2.5">
-                {group.items.map((item) => (
+                {group.items.map((item, itemIdx) => (
                   <motion.button
                     key={item}
                     type="button"
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: -22, scale: 0.88 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true, amount: 0.25 }}
                     onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
                     onMouseLeave={() => setHoveredSkill(null)}
                     onClick={() => setSelectedSkill(item)}
                     whileHover={shouldReduceMotion ? undefined : { scale: 1.06, y: -3 }}
-                    transition={{ duration: 0.18 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 280,
+                      damping: 17,
+                      delay: Math.min(itemIdx * 0.025, 0.2),
+                    }}
                     data-cursor="disable"
-                    className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-[#eae5ec] transition hover:border-[#c2a4ff] hover:text-white"
+                    className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-[#eae5ec] transition-colors hover:border-[#c2a4ff] hover:text-white"
                   >
                     <BrandIcon name={item} className="h-4 w-4 shrink-0" />
                     <span>{item}</span>

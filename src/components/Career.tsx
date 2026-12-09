@@ -1,4 +1,6 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowUpRight,
   Calendar,
@@ -8,10 +10,12 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CareerEntry, EDUCATION_ITEMS, LEADERSHIP_ITEMS } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
 import './styles/Career.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 type CareerView = 'split' | 'leadership' | 'education';
 
@@ -76,6 +80,12 @@ function CompactCareerCard({
 const Career = () => {
   const [view, setView] = useState<CareerView>('split');
   const [activeItem, setActiveItem] = useState<CareerEntry | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const eduColRef = useRef<HTMLDivElement>(null);
+  const leadColRef = useRef<HTMLDivElement>(null);
+
+  const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll } = useSmoothScroll();
 
   useEffect(() => {
@@ -95,13 +105,103 @@ const Career = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Slow-Parallax Backdrop Grid (speed 0.2x) + Dual-Depth 3D Magnetic Column Cascade
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || shouldReduceMotion) return;
+
+    const ctx = gsap.context(() => {
+      if (backdropRef.current) {
+        gsap.fromTo(
+          backdropRef.current,
+          { yPercent: -14 },
+          {
+            yPercent: 18,
+            ease: 'none',
+            scrollTrigger: {
+              id: 'career-bg-parallax',
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+              refreshPriority: 4,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
+      if (eduColRef.current) {
+        gsap.fromTo(
+          eduColRef.current,
+          { y: 54, rotateX: 5, scale: 0.96, opacity: 0.38 },
+          {
+            y: 0,
+            rotateX: 0,
+            scale: 1,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              id: 'career-edu-depth',
+              trigger: section,
+              start: 'top 86%',
+              end: 'top 28%',
+              scrub: 0.6,
+              refreshPriority: 4,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
+      if (leadColRef.current) {
+        gsap.fromTo(
+          leadColRef.current,
+          { y: 92, rotateX: 7, rotateY: -3, scale: 0.94, opacity: 0.3 },
+          {
+            y: 0,
+            rotateX: 0,
+            rotateY: 0,
+            scale: 1,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              id: 'career-lead-depth',
+              trigger: section,
+              start: 'top 84%',
+              end: 'top 24%',
+              scrub: 0.65,
+              refreshPriority: 4,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+    }, section);
+
+    return () => ctx.revert();
+  }, [view, shouldReduceMotion]);
+
   const showLeadership = view === 'split' || view === 'leadership';
   const showEducation = view === 'split' || view === 'education';
 
   return (
     <>
-      <section className="career-section section-container" id="journey">
-        <div className="career-container space-y-8">
+      <section ref={sectionRef} className="career-section section-container overflow-x-clip" id="journey">
+        <div
+          ref={backdropRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-6 -inset-y-12 z-0 opacity-75 will-change-transform"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(194,164,255,0.22) 1px, transparent 1px), radial-gradient(rgba(56,189,248,0.16) 1px, transparent 1px)',
+            backgroundSize: '36px 36px, 56px 56px',
+            backgroundPosition: '0 0, 18px 24px',
+            maskImage: 'radial-gradient(ellipse at center, black 44%, transparent 82%)',
+            WebkitMaskImage: 'radial-gradient(ellipse at center, black 44%, transparent 82%)',
+          }}
+        />
+        <div className="career-container relative z-10 space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/10 pb-6">
             <div>
               <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
@@ -158,13 +258,15 @@ const Career = () => {
           </div>
 
           <div
+            style={{ perspective: 1150 }}
             className={`grid gap-6 ${
               view === 'split' ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1'
             }`}
           >
             {showEducation && (
               <div
-                className={`liquid-glass rounded-3xl p-5 sm:p-7 space-y-4 ${
+                ref={eduColRef}
+                className={`liquid-glass rounded-3xl p-5 sm:p-7 space-y-4 will-change-transform ${
                   view === 'split' ? 'lg:col-span-7' : ''
                 }`}
               >
@@ -201,7 +303,8 @@ const Career = () => {
 
             {showLeadership && (
               <div
-                className={`liquid-glass rounded-3xl p-5 sm:p-7 space-y-4 ${
+                ref={leadColRef}
+                className={`liquid-glass rounded-3xl p-5 sm:p-7 space-y-4 will-change-transform ${
                   view === 'split' ? 'lg:col-span-5' : ''
                 }`}
               >

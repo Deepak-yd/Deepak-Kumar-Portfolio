@@ -54,18 +54,11 @@ const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
   const pausedRef = useRef(false);
-  const transitionLockUntilRef = useRef(0);
-  const lastDirRef = useRef<1 | -1 | 0>(0);
 
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const activeIdxRef = useRef(0);
 
-  const [autoSnapEnabled, setAutoSnapEnabled] = useState(true);
-  const autoSnapRef = useRef(true);
-
-  useEffect(() => {
-    autoSnapRef.current = autoSnapEnabled;
-  }, [autoSnapEnabled]);
+  const [autoSnapEnabled, setAutoSnapEnabled] = useState(false);
 
   useEffect(() => {
     activeIdxRef.current = activeSectionIndex;
@@ -75,7 +68,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     if (lenisRef.current) {
       lenisRef.current.scrollTo(target, {
         offset,
-        duration: 0.68,
+        duration: 1.05,
         easing: easeOutQuart,
       });
       return;
@@ -123,14 +116,13 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       const el = document.getElementById(sec.id);
       if (!el) return;
 
-      transitionLockUntilRef.current = performance.now() + 520;
       setActiveSectionIndex(clamped);
       activeIdxRef.current = clamped;
 
       if (clamped === 0) {
         scrollWithTransition(0, 0);
       } else {
-        scrollWithTransition(el, -56);
+        scrollWithTransition(el, -48);
       }
     },
     [scrollWithTransition]
@@ -152,10 +144,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     }
 
     const lenis = new Lenis({
-      lerp: 0.14,
+      lerp: 0.1,
       smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.25,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.2,
     });
 
     lenisRef.current = lenis;
@@ -168,7 +160,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    // Lightweight async IntersectionObserver for active section HUD (no forced reflow per scroll frame)
+    // Sync active section index cleanly without forced reflows during scroll
     const sectionEls = getSectionElements();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -186,7 +178,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     );
     sectionEls.forEach((el) => observer.observe(el));
 
-    // Intercept local hash links
+    // Intercept local hash links so Lenis glides accurately even past pinned ScrollTriggers
     const handleAnchorClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
@@ -202,129 +194,25 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       const el = document.querySelector(href);
       if (el) {
         e.preventDefault();
-        scrollWithTransition(el as HTMLElement, -28);
+        scrollWithTransition(el as HTMLElement, -32);
       }
     };
 
-    const handleDirectionalStep = (dir: 1 | -1): boolean => {
-      const els = getSectionElements();
-      const idx = computeClosestSectionIndex();
-      const currentEl = els[idx];
-      if (!currentEl) return false;
-
-      const rect = currentEl.getBoundingClientRect();
-      const vh = window.innerHeight;
-
-      if (dir === 1) {
-        const overflowBottom = rect.bottom - vh;
-        if (overflowBottom > 110) {
-          const stepPx = Math.min(overflowBottom + 32, vh * 0.72);
-          transitionLockUntilRef.current = performance.now() + 460;
-          scrollWithTransition(window.scrollY + stepPx, 0);
-          return true;
-        }
-        if (idx < els.length - 1) {
-          goToSection(idx + 1);
-          return true;
-        }
-        return false;
-      } else {
-        const overflowTop = -rect.top;
-        if (idx > 0 && overflowTop > 115) {
-          const stepPx = Math.min(overflowTop + 56, vh * 0.72);
-          transitionLockUntilRef.current = performance.now() + 460;
-          scrollWithTransition(Math.max(0, window.scrollY - stepPx), 0);
-          return true;
-        }
-        if (idx > 0) {
-          goToSection(idx - 1);
-          return true;
-        }
-        return false;
-      }
-    };
-
-    const handleWheel = (e: WheelEvent) => {
-      if (!autoSnapRef.current || pausedRef.current) return;
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('[data-lenis-prevent], input, textarea, select')) return;
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-
-      e.preventDefault();
-
-      if (Math.abs(e.deltaY) < 8) return;
-      const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
-      const now = performance.now();
-
-      // Allow instant reversal; throttle repeated momentum ticks in same direction
-      if (dir === lastDirRef.current && now < transitionLockUntilRef.current) {
-        return;
-      }
-
-      lastDirRef.current = dir;
-      handleDirectionalStep(dir);
-    };
-
-    let touchStartY = 0;
-    const onTouchStart = (e: TouchEvent) => {
-      if (!autoSnapRef.current || pausedRef.current) return;
-      touchStartY = e.touches[0]?.clientY ?? 0;
-    };
-
-    const onTouchEnd = (e: TouchEvent) => {
-      if (!autoSnapRef.current || pausedRef.current) return;
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('[data-lenis-prevent]')) return;
-      const endY = e.changedTouches[0]?.clientY ?? touchStartY;
-      const diff = touchStartY - endY;
-      if (Math.abs(diff) < 50) return;
-
-      const els = getSectionElements();
-      const idx = computeClosestSectionIndex();
-      const currentEl = els[idx];
-      if (!currentEl) return;
-
-      const rect = currentEl.getBoundingClientRect();
-      const vh = window.innerHeight;
-      if (diff > 50 && rect.bottom <= vh + 95 && idx < els.length - 1) {
-        goToSection(idx + 1);
-      } else if (diff < -50 && rect.top >= -85 && idx > 0) {
-        goToSection(idx - 1);
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!autoSnapRef.current || pausedRef.current) return;
-      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        e.preventDefault();
-        handleDirectionalStep(1);
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault();
-        handleDirectionalStep(-1);
-      }
-    };
+    const refreshId = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 350);
 
     document.addEventListener('click', handleAnchorClick);
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      window.clearTimeout(refreshId);
       observer.disconnect();
       document.removeEventListener('click', handleAnchorClick);
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchend', onTouchEnd);
-      window.removeEventListener('keydown', handleKeyDown);
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [computeClosestSectionIndex, getSectionElements, goToSection, scrollWithTransition]);
+  }, [getSectionElements, goToSection, scrollWithTransition]);
 
   const scrollTo = useCallback(
     (target: string | number) => {
@@ -335,7 +223,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
           return;
         }
       }
-      scrollWithTransition(target, -28);
+      scrollWithTransition(target, -32);
     },
     [goToSection, scrollWithTransition]
   );
