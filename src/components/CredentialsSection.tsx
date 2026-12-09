@@ -10,7 +10,20 @@ import {
 } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Award, BookOpen, CheckCircle2, Cloud, Database, ExternalLink, Shield, ShieldCheck, Sparkles, X } from 'lucide-react';
+import {
+  Award,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Cloud,
+  Copy,
+  Database,
+  ExternalLink,
+  Shield,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BADGE_WALLET,
@@ -104,10 +117,16 @@ function HolographicBadgeCard({
   const foilY = useMotionValue(50);
   const [hovered, setHovered] = useState(false);
 
-  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [14, -14]), { stiffness: 220, damping: 20 });
-  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-14, 14]), { stiffness: 220, damping: 20 });
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [14, -14]), {
+    stiffness: 220,
+    damping: 20,
+  });
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-14, 14]), {
+    stiffness: 220,
+    damping: 20,
+  });
 
-  const foilBg = useMotionTemplate`radial-gradient(240px circle at ${foilX}% ${foilY}%, rgba(194, 164, 255, 0.32), rgba(34, 211, 238, 0.14) 38%, transparent 72%)`;
+  const foilBg = useMotionTemplate`radial-gradient(240px circle at ${foilX}% ${foilY}%, rgba(194, 164, 255, 0.34), rgba(34, 211, 238, 0.16) 38%, transparent 72%)`;
 
   function onMove(e: React.PointerEvent<HTMLDivElement>) {
     if (shouldReduceMotion || e.pointerType === 'touch' || !cardRef.current) return;
@@ -137,9 +156,11 @@ function HolographicBadgeCard({
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') onSelect();
         }}
-        style={shouldReduceMotion ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        style={
+          shouldReduceMotion ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }
+        }
         data-cursor="disable"
-        className="group relative flex h-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border border-[#363636] bg-[#120d16]/85 p-4 text-center transition-colors duration-300 hover:border-[#c2a4ff]/70"
+        className="liquid-glass-card group relative flex h-full cursor-pointer flex-col items-center justify-between rounded-2xl p-4 text-center"
       >
         <motion.div
           aria-hidden="true"
@@ -148,26 +169,31 @@ function HolographicBadgeCard({
         />
 
         <div
-          style={{ transform: hovered && !shouldReduceMotion ? 'translateZ(34px) scale(1.06)' : 'translateZ(0px)' }}
-          className="relative z-10 flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-white/[0.06] to-white/[0.02] border border-white/10 p-2.5 transition-transform duration-300"
+          style={{
+            transform:
+              hovered && !shouldReduceMotion ? 'translateZ(34px) scale(1.06)' : 'translateZ(0px)',
+          }}
+          className="relative z-10 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.04] p-2.5 transition-transform duration-300"
         >
           <BadgeVisual badge={badge} />
         </div>
 
         <div
-          style={{ transform: hovered && !shouldReduceMotion ? 'translateZ(18px)' : 'translateZ(0px)' }}
+          style={{
+            transform: hovered && !shouldReduceMotion ? 'translateZ(18px)' : 'translateZ(0px)',
+          }}
           className="relative z-10 mt-3 space-y-1 transition-transform duration-300"
         >
           <p className="text-xs font-semibold leading-snug line-clamp-2 text-[#eae5ec]">
             {badge.title}
           </p>
-          <p className="font-mono text-[10px] text-[#eae5ec]/55">{badge.issuer}</p>
+          <p className="font-mono text-[10px] text-[#eae5ec]/60">{badge.issuer}</p>
         </div>
 
-        <span className="relative z-10 mt-3 inline-flex items-center gap-1 rounded-full border border-[#c2a4ff]/30 bg-[#c2a4ff]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#c2a4ff]">
+        <span className="liquid-glass-pill relative z-10 mt-3 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#c2a4ff]">
           {badge.verifyUrl ? (
             <>
-              Verify <ExternalLink className="h-2.5 w-2.5" />
+              Inspect <ExternalLink className="h-2.5 w-2.5" />
             </>
           ) : (
             badge.subtitle
@@ -183,6 +209,8 @@ const CredentialsSection = () => {
   const [showAllCourses, setShowAllCourses] = useState(false);
   const [activeBadge, setActiveBadge] = useState<VisualBadgeItem | null>(null);
   const [activeCert, setActiveCert] = useState<CertificationItem | null>(null);
+  const [awsModalOpen, setAwsModalOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const badgeGridRef = useRef<HTMLDivElement>(null);
   const { pauseScroll, resumeScroll } = useSmoothScroll();
@@ -200,44 +228,45 @@ const CredentialsSection = () => {
       : CERTIFICATIONS.filter((c) => c.category === certCategory);
 
   const displayedCourses = showAllCourses ? COURSEWORK : COURSEWORK.slice(0, 9);
+  const anyModalOpen = Boolean(activeBadge || activeCert || awsModalOpen);
 
   useEffect(() => {
-    if (activeBadge || activeCert) {
+    if (anyModalOpen) {
       pauseScroll();
     } else {
       resumeScroll();
     }
     return () => resumeScroll();
-  }, [activeBadge, activeCert, pauseScroll, resumeScroll]);
+  }, [anyModalOpen, pauseScroll, resumeScroll]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveBadge(null);
         setActiveCert(null);
+        setAwsModalOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // GSAP ScrollTrigger 3D wave reveal on Digital Badge Wallet
   useEffect(() => {
     if (shouldReduceMotion || !badgeGridRef.current) return;
     const ctx = gsap.context(() => {
       gsap.fromTo(
         '.badge-wave-item',
-        { opacity: 0, y: 40, scale: 0.92 },
+        { opacity: 0, y: 36, scale: 0.94 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.65,
-          stagger: 0.08,
+          duration: 0.6,
+          stagger: 0.07,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: badgeGridRef.current,
-            start: 'top 80%',
+            start: 'top 82%',
             once: true,
           },
         }
@@ -247,6 +276,12 @@ const CredentialsSection = () => {
     return () => ctx.revert();
   }, [shouldReduceMotion]);
 
+  async function copyCredentialId(text: string) {
+    await navigator.clipboard.writeText(text).catch(() => {});
+    setCopiedId(true);
+    window.setTimeout(() => setCopiedId(false), 1800);
+  }
+
   const circumference = 2 * Math.PI * 52;
   const scoreStrokeOffset = circumference * (1 - 981 / 1000);
 
@@ -254,17 +289,20 @@ const CredentialsSection = () => {
     <section
       ref={sectionRef}
       id="credentials"
-      className="section-container relative py-20 sm:py-28 space-y-12 overflow-hidden"
+      className="section-container relative py-16 sm:py-24 space-y-10 overflow-x-clip"
     >
       {/* Scroll-Linked Kinetic Issuer Ribbon */}
-      <div className="overflow-hidden border-y border-[#363636]/70 py-3">
+      <div className="liquid-glass-pill overflow-hidden rounded-full py-2.5 px-4">
         <motion.div
           style={shouldReduceMotion ? undefined : { x: ribbonX }}
-          className="flex w-max items-center gap-8 font-mono text-xs uppercase tracking-[0.22em] text-[#eae5ec]/55"
+          className="flex w-max items-center gap-8 font-mono text-[11px] uppercase tracking-[0.22em] text-[#eae5ec]/70"
         >
           {[...ISSUERS, ...ISSUERS].map((issuer, idx) => (
-            <span key={`${issuer}-${idx}`} className="inline-flex items-center gap-3 whitespace-nowrap">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#c2a4ff]" />
+            <span
+              key={`${issuer}-${idx}`}
+              className="inline-flex items-center gap-3 whitespace-nowrap"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
               {issuer}
             </span>
           ))}
@@ -272,12 +310,12 @@ const CredentialsSection = () => {
       </div>
 
       {/* Header + Filter Pills */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#363636] pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-white/10 pb-6">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-[#c2a4ff]">
+          <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
             06 / Verified Credentials &amp; Digital Badges
-          </p>
-          <h2 className="mt-2 text-3xl sm:text-5xl font-medium tracking-tight">
+          </span>
+          <h2 className="mt-3 text-3xl sm:text-5xl font-medium tracking-tight">
             Certifications <span className="text-[#c2a4ff]">&amp;</span> Badges
           </h2>
         </div>
@@ -292,7 +330,9 @@ const CredentialsSection = () => {
                 onClick={() => setCertCategory(category)}
                 data-cursor="disable"
                 className={`relative shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition ${
-                  active ? 'text-[#0b080c]' : 'border border-[#363636] text-[#eae5ec]/75 hover:border-[#c2a4ff]/60'
+                  active
+                    ? 'text-[#0b080c]'
+                    : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]/60'
                 }`}
               >
                 {active && (
@@ -311,25 +351,24 @@ const CredentialsSection = () => {
         </div>
       </div>
 
-      {/* AWS 981 / 1000 Animated Scroll Spotlight */}
+      {/* Liquid-Glass AWS 981 / 1000 Animated Scroll Spotlight */}
       <motion.div
-        initial={{ opacity: 0, y: 28 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-        className="relative overflow-hidden rounded-3xl border border-[#c2a4ff]/35 bg-gradient-to-br from-[#191124] via-[#0f0b14] to-[#0b080c] p-6 sm:p-8 shadow-[0_20px_60px_-20px_rgba(127,64,255,0.45)]"
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="liquid-glass rounded-3xl p-5 sm:p-8"
       >
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="flex flex-col sm:flex-row items-center gap-6 lg:col-span-6">
-            {/* Animated Circular Score Gauge */}
-            <div className="relative flex h-32 w-32 shrink-0 items-center justify-center">
-              <svg className="h-32 w-32 -rotate-90" viewBox="0 0 120 120">
+            <div className="relative flex h-28 w-28 sm:h-32 sm:w-32 shrink-0 items-center justify-center">
+              <svg className="h-full w-full -rotate-90" viewBox="0 0 120 120">
                 <circle
                   cx="60"
                   cy="60"
                   r="52"
                   fill="none"
-                  stroke="rgba(194, 164, 255, 0.14)"
+                  stroke="rgba(255, 255, 255, 0.1)"
                   strokeWidth="8"
                 />
                 <motion.circle
@@ -353,41 +392,51 @@ const CredentialsSection = () => {
               </div>
             </div>
 
-            <div className="text-center sm:text-left space-y-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c2a4ff]/40 bg-[#c2a4ff]/10 px-3 py-1 font-mono text-[11px] text-[#c2a4ff]">
+            <div className="text-center sm:text-left space-y-2.5">
+              <span className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] text-[#c2a4ff]">
                 <Sparkles className="h-3.5 w-3.5" />
                 AWS Certified · CLF-C02 · PASS
               </span>
               <h3 className="text-xl sm:text-2xl font-semibold text-[#eae5ec]">
                 AWS Certified Cloud Practitioner
               </h3>
-              <p className="font-mono text-xs text-[#eae5ec]/65">
-                Validation: 1107932495d947ffb1a727b049e3423d · Valid Jul 2026 – Jul 2029
+              <p className="font-mono text-[11px] text-[#eae5ec]/65 break-all sm:break-normal">
+                ID: 1107932495d947ffb1a727b049e3423d · Valid Jul 2026 – Jul 2029
               </p>
-              <a
-                href="https://aws.amazon.com/verification"
-                target="_blank"
-                rel="noreferrer"
-                data-cursor="disable"
-                className="inline-flex items-center gap-1.5 pt-1 font-mono text-xs font-semibold text-[#c2a4ff] hover:underline"
-              >
-                Verify Official AWS Record <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setAwsModalOpen(true)}
+                  data-cursor="disable"
+                  className="rounded-full bg-[#c2a4ff] px-4 py-1.5 font-mono text-xs font-semibold text-[#0b080c] transition hover:brightness-110"
+                >
+                  Open Score Pop-Up
+                </button>
+                <a
+                  href="https://aws.amazon.com/verification"
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="disable"
+                  className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs text-[#eae5ec] hover:border-[#c2a4ff]"
+                >
+                  Verify <ExternalLink className="h-3 w-3 text-[#c2a4ff]" />
+                </a>
+              </div>
             </div>
           </div>
 
           {/* Animated Domain Competency Bars */}
           <div className="space-y-3 lg:col-span-6">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[#eae5ec]/60">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#eae5ec]/65">
               Exam Breakdown · Meets Competencies Across All 4 Domains
             </p>
             {AWS_DOMAINS.map((domain, idx) => (
               <div key={domain.label} className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#eae5ec]/85">{domain.label}</span>
+                  <span className="text-[#eae5ec]/90">{domain.label}</span>
                   <span className="font-mono text-[#c2a4ff]">{domain.pct}% Weight</span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
                   <motion.div
                     initial={{ width: 0 }}
                     whileInView={{ width: `${Math.min(domain.pct * 2.7, 100)}%` }}
@@ -403,16 +452,11 @@ const CredentialsSection = () => {
       </motion.div>
 
       {/* 3D Holographic Digital Badge Wallet */}
-      <div
-        ref={badgeGridRef}
-        className="rounded-3xl border border-[#363636] bg-white/[0.02] p-5 sm:p-7"
-      >
+      <div ref={badgeGridRef} className="liquid-glass rounded-3xl p-5 sm:p-7">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="h-5 w-5 text-[#c2a4ff]" />
-            <h3 className="text-lg sm:text-xl font-medium">
-              3D Credly Digital Badge Wallet
-            </h3>
+            <h3 className="text-lg sm:text-xl font-medium">3D Credly Digital Badge Wallet</h3>
           </div>
           <a
             href={PROFILE.credlyUrl}
@@ -421,7 +465,7 @@ const CredentialsSection = () => {
             data-cursor="disable"
             className="inline-flex items-center gap-1.5 font-mono text-xs text-[#c2a4ff] hover:underline"
           >
-            Credly Profile · Hover or Tap Badges <ExternalLink className="h-3.5 w-3.5" />
+            Credly Profile · Tap Badges for Pop-Up <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
 
@@ -436,14 +480,14 @@ const CredentialsSection = () => {
         </div>
       </div>
 
-      {/* Scroll-Choreographed 16 Certifications Grid */}
-      <motion.div layout className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Liquid-Glass Certifications Grid */}
+      <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {visibleCerts.map((cert, idx) => (
             <motion.div
               key={cert.id}
               layout
-              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               viewport={{ once: true, amount: 0.1 }}
@@ -456,30 +500,30 @@ const CredentialsSection = () => {
                 if (e.key === 'Enter' || e.key === ' ') setActiveCert(cert);
               }}
               data-cursor="disable"
-              className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[#363636] bg-[#100c14]/80 p-5 transition hover:border-[#c2a4ff]/70 hover:shadow-[0_14px_34px_-18px_rgba(194,164,255,0.45)]"
+              className="liquid-glass-card group flex cursor-pointer flex-col justify-between rounded-2xl p-5"
             >
-              <div>
+              <div className="relative z-10">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#c2a4ff]/30 bg-[#c2a4ff]/10 text-[#c2a4ff] transition-transform duration-300 group-hover:scale-110">
+                  <div className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-[#c2a4ff] transition-transform duration-300 group-hover:scale-110">
                     <Award className="h-4 w-4" />
                   </div>
-                  <span className="rounded-full border border-[#c2a4ff]/35 bg-[#c2a4ff]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#c2a4ff]">
+                  <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#c2a4ff]">
                     {cert.tag}
                   </span>
                 </div>
                 <h3 className="mt-3.5 text-base font-semibold leading-snug group-hover:text-[#c2a4ff] transition-colors">
                   {cert.title}
                 </h3>
-                <p className="mt-1 text-xs text-[#eae5ec]/70">{cert.issuer}</p>
-                <p className="mt-2 font-mono text-[11px] text-[#eae5ec]/50">
+                <p className="mt-1 text-xs text-[#eae5ec]/75">{cert.issuer}</p>
+                <p className="mt-2 font-mono text-[11px] text-[#eae5ec]/55">
                   Issued {cert.issued}
                   {cert.expires ? ` · Expires ${cert.expires}` : ''}
                 </p>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
-                <span className="font-mono text-[10px] text-[#eae5ec]/45">
-                  {cert.credentialId ? `ID: ${cert.credentialId}` : 'Verified Certificate'}
+              <div className="relative z-10 mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                <span className="font-mono text-[10px] text-[#eae5ec]/55 truncate max-w-[175px]">
+                  {cert.credentialId ? `ID: ${cert.credentialId}` : 'Tap for Pop-Up Details'}
                 </span>
                 {cert.verifyUrl && (
                   <a
@@ -487,7 +531,7 @@ const CredentialsSection = () => {
                     target="_blank"
                     rel="noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#c2a4ff] hover:underline"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#38bdf8] hover:underline shrink-0"
                   >
                     Verify <ExternalLink className="h-3 w-3" />
                   </a>
@@ -499,13 +543,13 @@ const CredentialsSection = () => {
       </motion.div>
 
       {/* Relevant Coursework */}
-      <div className="rounded-3xl border border-[#363636] bg-white/[0.02] p-6 sm:p-8">
+      <div className="liquid-glass rounded-3xl p-5 sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2.5">
             <BookOpen className="h-5 w-5 text-[#c2a4ff]" />
             <h3 className="text-lg sm:text-xl font-medium">Relevant Coursework</h3>
           </div>
-          <span className="font-mono text-xs text-[#eae5ec]/55">
+          <span className="font-mono text-xs text-[#eae5ec]/60">
             {COURSEWORK.length} Core CS &amp; Engineering Subjects
           </span>
         </div>
@@ -517,7 +561,7 @@ const CredentialsSection = () => {
               layout
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="rounded-full border border-[#363636] bg-white/[0.02] px-3.5 py-1.5 text-xs sm:text-sm text-[#eae5ec]/85"
+              className="liquid-glass-pill rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-[#eae5ec]/90"
             >
               {course}
             </motion.span>
@@ -528,15 +572,15 @@ const CredentialsSection = () => {
           type="button"
           onClick={() => setShowAllCourses((prev) => !prev)}
           data-cursor="disable"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#c2a4ff]/40 bg-[#c2a4ff]/10 px-4 py-1.5 text-xs font-medium text-[#c2a4ff] hover:bg-[#c2a4ff]/20"
+          className="liquid-glass-pill mt-5 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium text-[#c2a4ff] hover:border-[#c2a4ff]"
         >
           {showAllCourses ? 'Show Fewer' : `Show All ${COURSEWORK.length} Subjects`}
         </button>
       </div>
 
-      {/* Interactive Badge & Certificate Spotlight Modal */}
+      {/* Interactive Liquid-Glass Badge / Certificate / AWS Score Pop-Up Modal */}
       <AnimatePresence>
-        {(activeBadge || activeCert) && (
+        {anyModalOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -544,42 +588,100 @@ const CredentialsSection = () => {
             onClick={() => {
               setActiveBadge(null);
               setActiveCert(null);
+              setAwsModalOpen(false);
             }}
-            className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4 backdrop-blur-md"
           >
             <motion.div
               data-lenis-prevent
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={{ opacity: 0, scale: 0.92, y: 28 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 16 }}
+              exit={{ opacity: 0, scale: 0.94, y: 20 }}
               transition={{ type: 'spring', stiffness: 320, damping: 26 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md rounded-3xl border border-[#c2a4ff]/45 bg-[#0b080c] p-6 sm:p-7 shadow-[0_25px_80px_-15px_rgba(127,64,255,0.55)]"
+              className="liquid-glass-modal relative w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-6 sm:p-7"
             >
               <button
                 type="button"
                 onClick={() => {
                   setActiveBadge(null);
                   setActiveCert(null);
+                  setAwsModalOpen(false);
                 }}
                 aria-label="Close credential spotlight"
-                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl border border-[#363636] hover:border-[#c2a4ff]"
+                className="liquid-glass-pill absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl hover:border-[#c2a4ff]"
               >
                 <X className="h-4 w-4" />
               </button>
 
+              {awsModalOpen && (
+                <div className="space-y-4">
+                  <span className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] text-[#c2a4ff]">
+                    <Sparkles className="h-3.5 w-3.5" /> Official AWS Score Report
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-semibold text-[#eae5ec]">
+                      AWS Certified Cloud Practitioner
+                    </h3>
+                    <p className="mt-1 font-mono text-xs text-[#38bdf8]">
+                      Scaled Score: 981 / 1000 (Passing: 700)
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5 rounded-2xl border border-white/12 bg-white/[0.03] p-4">
+                    {AWS_DOMAINS.map((domain) => (
+                      <div key={domain.label} className="space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-[#eae5ec]/85">{domain.label}</span>
+                          <span className="font-mono text-[#c2a4ff]">{domain.pct}%</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                          <div
+                            style={{ width: `${Math.min(domain.pct * 2.7, 100)}%` }}
+                            className={`h-full rounded-full bg-gradient-to-r ${domain.color}`}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 font-mono text-[11px]">
+                    <span className="truncate text-[#eae5ec]/75">
+                      1107932495d947ffb1a727b049e3423d
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => copyCredentialId('1107932495d947ffb1a727b049e3423d')}
+                      className="inline-flex shrink-0 items-center gap-1 text-[#c2a4ff] hover:underline"
+                    >
+                      {copiedId ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedId ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+
+                  <a
+                    href="https://aws.amazon.com/verification"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#c2a4ff] px-5 py-3 text-sm font-semibold text-[#0b080c]"
+                  >
+                    Verify on AWS Portal <ExternalLink className="h-4 w-4" />
+                  </a>
+                </div>
+              )}
+
               {activeBadge && (
                 <div className="flex flex-col items-center text-center">
-                  <div className="flex h-40 w-40 items-center justify-center rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+                  <div className="liquid-glass-card flex h-36 w-36 items-center justify-center rounded-2xl p-4">
                     <BadgeVisual badge={activeBadge} large />
                   </div>
-                  <span className="mt-4 rounded-full border border-[#c2a4ff]/40 bg-[#c2a4ff]/10 px-3 py-1 font-mono text-[11px] text-[#c2a4ff]">
+                  <span className="liquid-glass-pill mt-4 rounded-full px-3 py-1 font-mono text-[11px] text-[#c2a4ff]">
                     {activeBadge.subtitle}
                   </span>
                   <h3 className="mt-3 text-xl font-semibold text-[#eae5ec]">
                     {activeBadge.title}
                   </h3>
-                  <p className="mt-1 text-sm text-[#eae5ec]/70">
+                  <p className="mt-1 text-sm text-[#eae5ec]/75">
                     {activeBadge.issuer} · Issued {activeBadge.issued}
                   </p>
                   {activeBadge.verifyUrl && (
@@ -598,10 +700,10 @@ const CredentialsSection = () => {
               {activeCert && (
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#c2a4ff]/40 bg-[#c2a4ff]/10 text-[#c2a4ff]">
+                    <div className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-xl text-[#c2a4ff]">
                       <CheckCircle2 className="h-5 w-5" />
                     </div>
-                    <span className="rounded-full border border-[#c2a4ff]/40 bg-[#c2a4ff]/10 px-3 py-1 font-mono text-[11px] text-[#c2a4ff]">
+                    <span className="liquid-glass-pill rounded-full px-3 py-1 font-mono text-[11px] text-[#c2a4ff]">
                       {activeCert.tag}
                     </span>
                   </div>
@@ -611,18 +713,32 @@ const CredentialsSection = () => {
                     <p className="mt-1 text-sm text-[#eae5ec]/75">{activeCert.issuer}</p>
                   </div>
 
-                  <div className="space-y-2 rounded-2xl border border-[#363636] bg-white/[0.02] p-4 font-mono text-xs">
-                    <p className="text-[#eae5ec]/80">Issued: {activeCert.issued}</p>
+                  <div className="space-y-2 rounded-2xl border border-white/12 bg-white/[0.03] p-4 font-mono text-xs">
+                    <p className="text-[#eae5ec]/85">Issued: {activeCert.issued}</p>
                     {activeCert.expires && (
-                      <p className="text-[#eae5ec]/80">Expires: {activeCert.expires}</p>
+                      <p className="text-[#eae5ec]/85">Expires: {activeCert.expires}</p>
                     )}
                     {activeCert.scoreBadge && (
-                      <p className="text-[#c2a4ff] font-semibold">{activeCert.scoreBadge}</p>
+                      <p className="text-[#38bdf8] font-semibold">{activeCert.scoreBadge}</p>
                     )}
                     {activeCert.credentialId && (
-                      <p className="break-all text-[#eae5ec]/65">
-                        Credential ID: {activeCert.credentialId}
-                      </p>
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="break-all text-[#eae5ec]/70">
+                          ID: {activeCert.credentialId}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyCredentialId(activeCert.credentialId!)}
+                          className="inline-flex shrink-0 items-center gap-1 text-[#c2a4ff] hover:underline"
+                        >
+                          {copiedId ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          {copiedId ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
                     )}
                   </div>
 

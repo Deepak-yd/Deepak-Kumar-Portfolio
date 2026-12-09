@@ -19,7 +19,7 @@ const Career = () => {
 
           {TIMELINE.map((item) => (
             <div
-              className="career-info-box rounded-2xl border border-[#363636]/75 bg-[#120d16]/65 p-5 sm:p-6 backdrop-blur-md transition-all duration-300 hover:border-[#c2a4ff]/55 hover:bg-[#17101d]/85 hover:shadow-[0_16px_40px_-20px_rgba(194,164,255,0.4)]"
+              className="career-info-box liquid-glass-card rounded-2xl p-5 sm:p-6"
               key={item.id}
             >
               <div className="career-info-in">

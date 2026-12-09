@@ -1,7 +1,8 @@
 .work-section h2 {
-  margin-top: 100px;
-  font-size: 70px;
+  margin-top: 0;
+  font-size: clamp(2.1rem, 4.8vw, 4.2rem);
   font-weight: 500;
+  line-height: 1.05;
 }
 .work-section h2 > span {
   color: var(--accentColor);
@@ -11,6 +12,7 @@
   height: 100vh;
   box-sizing: border-box;
   will-change: transform;
+  overflow-x: clip;
 }
 .work-container {
   margin: auto;
@@ -28,62 +30,47 @@
   position: relative;
 }
 .work-box {
-  padding: 48px 52px;
+  padding: 28px 32px;
   display: flex;
   flex-direction: column;
-  width: 540px;
+  width: 520px;
   box-sizing: border-box;
-  border-right: 1px solid #363636;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
   flex-shrink: 0;
-  gap: 36px;
-  justify-content: space-between;
+  gap: 20px;
+  justify-content: center;
 }
 .work-flex .work-box:nth-child(even) {
   flex-direction: column-reverse;
 }
-.work-flex::before,
-.work-flex::after {
-  content: "";
-  width: calc(50000vw);
-  height: 1px;
-  background-color: #363636;
-  position: absolute;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%);
-}
-.work-flex::after {
-  top: 100%;
-}
 .work-title {
   justify-content: space-between;
   display: flex;
+  align-items: flex-start;
+  gap: 12px;
   width: 100%;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 .work-title > div {
   text-align: right;
 }
 .work-title h3 {
-  font-size: 50px;
-  line-height: 50px;
+  font-size: 40px;
+  line-height: 40px;
   margin: 0;
   font-weight: 600;
+  color: var(--accentColor);
 }
-
 .work-info h4 {
-  font-size: 18px;
-  font-weight: 400;
+  font-size: 16px;
+  font-weight: 600;
   margin: 0;
+  color: #ffffff;
 }
 .work-info p {
-  font-weight: 200;
-  color: #adacac;
-  margin: 0;
-  margin-top: 3px;
-}
-.work-info > p {
-  width: 90%;
+  font-weight: 400;
+  color: rgba(234, 229, 236, 0.72);
+  margin: 4px 0 0;
 }
 .work-image {
   display: flex;
@@ -97,103 +84,35 @@
   position: absolute;
   bottom: 10px;
   right: 10px;
-  background-color: var(--backgroundColor);
-  width: 50px;
-  border-radius: 50px;
-  height: 50px;
+  background: rgba(11, 8, 12, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  width: 44px;
+  border-radius: 50%;
+  height: 44px;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 25px;
-  box-shadow: 0px 0px 10px 0px rgba(255, 255, 255, 0.5),
-    inset 0px 0px 10px 0px #393939;
-  transition: 0.3s;
-  opacity: 0;
+  font-size: 20px;
+  transition: 0.25s;
 }
-.work-image a:hover {
-  color: inherit;
-}
-.work-image a:hover .work-link {
-  opacity: 1;
-}
-.work-image video {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  background-color: #000;
-  object-fit: cover;
-}
-.work-image img {
-  max-width: 100%;
-  max-height: 350px;
-}
-@media only screen and (max-height: 900px) {
-  .work-image img {
-    max-height: 250px;
-  }
-  .work-box {
-    padding-top: 40px;
-    padding-bottom: 40px;
-  }
-  .work-section h2 {
-    font-size: 60px;
-    margin-bottom: 30px;
-    margin-top: 70px;
-  }
-}
+
 @media only screen and (max-width: 1400px) {
   .work-title h3 {
-    font-size: 36px;
-  }
-  .work-info p {
-    font-size: 13px;
-  }
-  .work-info h4 {
-    font-size: 15px;
+    font-size: 32px;
   }
   .work-box {
     width: 430px;
-    padding: 36px;
+    padding: 24px;
   }
   .work-flex {
-    margin-left: 0;
     padding-right: 60px;
-  }
-  .work-section h2 {
-    font-size: 50px;
   }
 }
 
-@media only screen and (max-height: 650px) {
-  .work-image img {
-    max-height: 200px;
-  }
-  .work-section h2 {
-    font-size: 40px;
-    margin-bottom: 20px;
-  }
-  .work-box {
-    gap: 20px;
-  }
-}
-/* @media only screen and (max-width: 900px) {
-  .work-image img {
-    max-height: 200px;
-  }
-  .work-section h2 {
-    font-size: 40px;
-    margin-bottom: 20px;
-  }
-  .work-box {
-    gap: 20px;
-  }
-} */
-@media only screen and (max-width: 1025px) {
+@media only screen and (max-width: 1024px) {
   .work-section {
     height: auto;
-    padding: 40px 0 60px;
+    padding: 24px 0 56px;
   }
   .work-container {
     align-content: normal;
@@ -203,20 +122,18 @@
     height: auto;
     margin-left: 0;
     padding-right: 0;
-    gap: 0;
-  }
-  .work-flex::before,
-  .work-flex::after {
-    width: 100%;
+    gap: 20px;
   }
   .work-box {
     width: 100%;
     border-right: none;
-    border-bottom: 1px solid #363636;
-    padding: 28px 12px;
-    gap: 24px;
+    padding: 0;
+    gap: 14px;
   }
   .work-flex .work-box:nth-child(even) {
     flex-direction: column;
+  }
+  .work-title > div {
+    text-align: right;
   }
 }

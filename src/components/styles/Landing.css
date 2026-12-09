@@ -313,7 +313,29 @@ h2.landing-info-h2 {
     justify-content: center;
   }
   .character-model {
-    min-height: 360px;
+    min-height: 320px;
+    height: 380px;
+  }
+}
+@media screen and (max-width: 639px) {
+  .landing-section {
+    padding-top: 82px;
+    padding-bottom: 24px;
+    gap: 16px;
+  }
+  .landing-intro h1,
+  .hero-name-title {
+    font-size: clamp(2.45rem, 11vw, 3.6rem);
+  }
+  h2.landing-info-h2 {
+    font-size: clamp(1.9rem, 8.5vw, 2.5rem);
+  }
+  .landing-info h2 {
+    font-size: clamp(1.65rem, 7.5vw, 2.1rem);
+  }
+  .character-model {
+    min-height: 290px;
+    height: 340px;
   }
 }
 

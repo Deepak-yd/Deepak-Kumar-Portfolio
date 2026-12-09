@@ -40,7 +40,7 @@ const WhatIDo = () => {
         </h2>
       </div>
       <div className="what-box">
-        <div className="what-box-in rounded-2xl bg-[#120d16]/75 backdrop-blur-xl shadow-[0_24px_70px_-24px_rgba(127,64,255,0.3)]">
+        <div className="what-box-in liquid-glass rounded-2xl">
           <div className="what-border2">
             <svg width="100%">
               <line

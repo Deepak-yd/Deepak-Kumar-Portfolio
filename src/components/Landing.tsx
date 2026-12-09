@@ -10,7 +10,7 @@ const Landing = ({ children }: PropsWithChildren) => {
           <a
             href="#credentials"
             data-cursor="disable"
-            className="group mb-4 inline-flex items-center gap-2.5 rounded-full border border-[#c2a4ff]/45 bg-gradient-to-r from-[#1c1229]/90 via-[#130d1d]/90 to-[#0f1622]/90 px-4 py-1.5 backdrop-blur-xl shadow-[0_0_25px_-6px_rgba(194,164,255,0.55)] transition hover:border-[#c2a4ff]"
+            className="liquid-glass-pill group mb-4 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 shadow-[0_0_25px_-6px_rgba(194,164,255,0.55)] transition hover:border-[#c2a4ff]"
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -59,7 +59,7 @@ const Landing = ({ children }: PropsWithChildren) => {
             <a
               href="#credentials"
               data-cursor="disable"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#363636] bg-[#120d16]/80 px-4 py-2.5 text-xs font-medium text-[#eae5ec] backdrop-blur-md transition hover:border-[#c2a4ff]"
+              className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-medium text-[#eae5ec] transition hover:border-[#c2a4ff]"
             >
               Certifications <MdArrowOutward className="text-[#c2a4ff]" />
             </a>
@@ -67,7 +67,7 @@ const Landing = ({ children }: PropsWithChildren) => {
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('deepak:reassemble'))}
               data-cursor="disable"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#c2a4ff]/40 bg-[#c2a4ff]/10 px-4 py-2.5 text-xs font-medium text-[#c2a4ff] backdrop-blur-md transition hover:bg-[#c2a4ff]/20"
+              className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full border-[#c2a4ff]/40 px-4 py-2.5 text-xs font-medium text-[#c2a4ff] transition hover:bg-[#c2a4ff]/20"
             >
               <MdAutoAwesome /> Assemble 3D
             </button>
