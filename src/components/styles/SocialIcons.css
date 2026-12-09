@@ -2,49 +2,57 @@
   position: fixed;
   max-width: var(--cMaxWidth);
   width: var(--cWidth);
-  bottom: 18px;
+  bottom: 14px;
   z-index: 99;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   pointer-events: none;
 }
 
 .social-icons {
-  display: none;
+  display: inline-flex;
   flex-direction: row;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
+  gap: 4px;
+  padding: 5px 8px;
   border-radius: 999px;
   pointer-events: auto;
 }
 
-.social-icons a {
+.coding-profile-pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font-size: 16px;
-  color: rgba(234, 229, 236, 0.85);
-  transition: transform 0.22s ease, color 0.22s ease, background-color 0.22s ease;
+  gap: 6px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 999px;
+  color: rgba(234, 229, 236, 0.88);
+  transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease;
 }
 
-.social-icons a:hover {
-  color: #38bdf8;
-  background-color: rgba(194, 164, 255, 0.14);
+.coding-profile-pill:hover {
+  color: #ffffff;
+  background-color: rgba(194, 164, 255, 0.16);
   transform: translateY(-2px);
 }
 
-.resume-button {
+.coding-profile-label {
   display: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.resume-button {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
+  gap: 7px;
+  padding: 8px 14px;
   border-radius: 999px;
   letter-spacing: 0.14em;
   font-family: var(--font-mono);
@@ -53,12 +61,13 @@
   color: #eae5ec;
   cursor: pointer;
   pointer-events: auto;
-  transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .resume-button:hover {
   color: #c2a4ff;
-  border-color: rgba(194, 164, 255, 0.55);
+  border-color: rgba(194, 164, 255, 0.65);
+  box-shadow: 0 0 22px -6px rgba(194, 164, 255, 0.55);
   transform: translateY(-2px);
 }
 
@@ -69,9 +78,14 @@
   align-items: center;
 }
 
-@media only screen and (min-width: 768px) {
-  .social-icons,
+@media only screen and (min-width: 900px) {
+  .coding-profile-label {
+    display: inline-block;
+  }
+  .coding-profile-pill {
+    padding: 0 11px;
+  }
   .resume-button {
-    display: inline-flex;
+    padding: 9px 18px;
   }
 }

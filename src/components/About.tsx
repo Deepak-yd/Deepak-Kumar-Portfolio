@@ -2,11 +2,11 @@ import { AnimatePresence, motion, MotionValue, useReducedMotion, useScroll, useT
 import {
   ArrowUpRight,
   CheckCircle2,
-  Cpu,
-  GitBranch,
+  Cloud,
   GraduationCap,
   Layers,
   MapPin,
+  School,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -15,47 +15,46 @@ import { COURSEWORK, EDUCATION_ITEMS, HIGHLIGHTS, PROFILE } from '../data/resume
 import { useSmoothScroll } from './SmoothScrollContext';
 import './styles/About.css';
 
-const ICONS = [GraduationCap, Layers, Cpu, GitBranch];
+const ICONS = [GraduationCap, Layers, School, Cloud];
 
 const DOSSIER_SECTIONS: Record<
   string,
   { headline: string; points: string[]; ctaLabel: string; ctaHref: string }
 > = {
-  Education: {
+  'University · 2024–2028': {
     headline: `${PROFILE.degree} · ${PROFILE.university} (${PROFILE.degreePeriod})`,
     points: EDUCATION_ITEMS.map(
       (ed) =>
-        `${ed.title} — ${ed.organization}${ed.location ? `, ${ed.location}` : ''} (${ed.period})`
+        `${ed.title} — ${ed.institution} (${ed.fields.location}, ${ed.duration})`
     ),
-    ctaLabel: 'Jump to Education',
+    ctaLabel: 'Jump to Leadership & Education',
     ctaHref: '#journey',
   },
-  'Full-Stack Core': {
-    headline: 'Java, Spring Boot, React.js & PostgreSQL Architecture',
+  'Primary Engineering Stack': {
+    headline: 'Full-Stack Engineering, Distributed Backends & AI Systems',
     points: [
-      'REST API design with Spring Boot, Spring Security, and JWT stateless authentication.',
-      'Relational data modeling and CRUD persistence across PostgreSQL and MySQL.',
-      'Responsive single-page web interfaces crafted with React.js, HTML5, CSS3, and Tailwind CSS.',
+      'REST APIs and microservices using Java, Spring Boot, Spring Security, JWT, and PostgreSQL.',
+      'Responsive interfaces built in React.js, JavaScript, TypeScript, and Tailwind CSS.',
+      'Cloud deployment & ML pipelines with AWS, Docker, Linux, and Python (FastAPI).',
     ],
-    ctaLabel: 'Inspect Projects',
+    ctaLabel: 'Explore Featured Projects',
     ctaHref: '#work',
   },
-  'Focus Areas': {
-    headline: 'Backend Engineering, Cloud & AI-Powered Software Systems',
+  'Schooling Foundation': {
+    headline: 'CBSE Secondary & Senior Secondary Education · Dhanbad',
     points: [
-      'Strong core CS base: Data Structures, Algorithms, DBMS, Operating Systems, and Computer Networks.',
-      'Cloud & systems tooling across AWS, Docker, Linux, Git, Maven, and Postman.',
-      'Multi-modal AI claim analysis workflow and IoT embedded systems exploration.',
+      'CBSE Class XII (Science & Mathematics) — Delhi Public School, Dhanbad (2024).',
+      'CBSE Class X — Kids Garden Secondary School, Dhanbad (2022).',
     ],
-    ctaLabel: 'Explore Tech Skills',
-    ctaHref: '#skills',
+    ctaLabel: 'View Education Details',
+    ctaHref: '#journey',
   },
-  Availability: {
-    headline: 'Seeking Software Engineering Internship & New Graduate Opportunities',
+  'Role Focus': {
+    headline: PROFILE.availability,
     points: [
-      `Direct Email: ${PROFILE.email}`,
-      `Direct Phone: ${PROFILE.phone}`,
-      `GitHub: ${PROFILE.githubHandle} · LinkedIn: ${PROFILE.linkedinHandle}`,
+      `Email: ${PROFILE.email} · Phone: ${PROFILE.phone}`,
+      `GitHub: ${PROFILE.githubHandle}`,
+      `LinkedIn: ${PROFILE.linkedinHandle}`,
     ],
     ctaLabel: 'Open Contact Section',
     ctaHref: '#contact',
@@ -71,9 +70,9 @@ function ScrubWord({
   range: [number, number];
   progress: MotionValue<number>;
 }) {
-  const opacity = useTransform(progress, range, [0.72, 1]);
+  const opacity = useTransform(progress, range, [0.76, 1]);
   return (
-    <motion.span style={{ opacity }} className="inline-block mr-[0.28em]">
+    <motion.span style={{ opacity }} className="inline-block mr-[0.26em]">
       {word}
     </motion.span>
   );
@@ -90,7 +89,7 @@ const About = () => {
     offset: ['start 90%', 'start 38%'],
   });
 
-  const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
+  const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.1, 1]);
   const words = PROFILE.summary.split(' ');
 
   useEffect(() => {
@@ -115,27 +114,27 @@ const About = () => {
   return (
     <>
       <section ref={sectionRef} className="about-section" id="about">
-        <div className="about-me liquid-glass rounded-3xl p-5 sm:p-8 lg:p-10">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#c2a4ff]">
+        <div className="about-me liquid-glass rounded-3xl p-5 sm:p-6 lg:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#c2a4ff]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
-              01 / Professional Summary
+              01 / About Me
             </span>
 
             <button
               type="button"
-              onClick={() => setDossierTopic('Education')}
+              onClick={() => setDossierTopic('University · 2024–2028')}
               data-cursor="disable"
               className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-semibold text-[#eae5ec] transition hover:border-[#c2a4ff] hover:text-[#c2a4ff]"
             >
               <Sparkles className="h-3 w-3 text-[#c2a4ff]" />
-              Quick Summary Modal
+              Profile Pop-Up
             </button>
           </div>
 
-          <h3 className="title !mt-4">About Me</h3>
+          <h3 className="title !mt-3">About Me</h3>
 
-          <p className="about-lead mt-4 font-semibold text-[#eae5ec]">
+          <p className="about-lead mt-2.5 font-medium text-[#eae5ec]">
             {shouldReduceMotion
               ? PROFILE.summary
               : words.map((word, idx) => {
@@ -152,13 +151,17 @@ const About = () => {
                 })}
           </p>
 
+          <p className="mt-2.5 text-xs sm:text-[13px] text-[#c2a4ff]/90 leading-relaxed">
+            {PROFILE.schoolSummary}
+          </p>
+
           <motion.div
             aria-hidden="true"
             style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX }}
-            className="mt-6 h-[2px] w-full origin-left rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-transparent"
+            className="mt-4 h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-transparent"
           />
 
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {HIGHLIGHTS.map((item, idx) => {
               const Icon = ICONS[idx % ICONS.length];
               return (
@@ -166,29 +169,25 @@ const About = () => {
                   key={item.label}
                   type="button"
                   onClick={() => setDossierTopic(item.label)}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 12 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: idx * 0.05 }}
+                  transition={{ duration: 0.35, delay: idx * 0.04 }}
                   data-cursor="disable"
-                  className="liquid-glass-card group text-left rounded-2xl px-4 py-3.5 hover:-translate-y-0.5"
+                  className="liquid-glass-card group text-left rounded-xl px-3.5 py-2.5 hover:-translate-y-0.5"
                 >
                   <div className="relative z-10 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#c2a4ff]">
                       {item.label}
                     </span>
                     <Icon className="h-3.5 w-3.5 text-[#c2a4ff]/75 group-hover:text-[#38bdf8] transition-colors" />
                   </div>
-                  <div className="relative z-10 mt-1.5 flex items-center justify-between gap-2">
-                    <span className="text-xs sm:text-sm font-semibold text-[#eae5ec]">
+                  <div className="relative z-10 mt-1 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#eae5ec] truncate">
                       {item.value}
                     </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/40 group-hover:text-[#c2a4ff] transition-colors" />
+                    <ArrowUpRight className="h-3 w-3 shrink-0 text-white/40 group-hover:text-[#c2a4ff] transition-colors" />
                   </div>
-                  {/* Hover Progressive Preview */}
-                  <p className="relative z-10 mt-0 max-h-0 overflow-hidden font-mono text-[10px] text-[#38bdf8] opacity-0 transition-all duration-300 group-hover:mt-1.5 group-hover:max-h-8 group-hover:opacity-100">
-                    {item.hint} · Click for details
-                  </p>
                 </motion.button>
               );
             })}
@@ -196,7 +195,7 @@ const About = () => {
         </div>
       </section>
 
-      {/* Progressive Disclosure Summary Pop-Up Modal */}
+      {/* Progressive Disclosure About Pop-Up Modal */}
       <AnimatePresence>
         {dossierTopic && activeDossier && (
           <motion.div
@@ -208,9 +207,9 @@ const About = () => {
           >
             <motion.div
               data-lenis-prevent
-              initial={{ y: 40, opacity: 0, scale: 0.96 }}
+              initial={{ y: 36, opacity: 0, scale: 0.96 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 36, opacity: 0, scale: 0.96 }}
+              exit={{ y: 30, opacity: 0, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 340, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
               className="liquid-glass-modal max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl sm:rounded-3xl p-6 sm:p-8"
@@ -228,7 +227,7 @@ const About = () => {
                 <button
                   type="button"
                   onClick={() => setDossierTopic(null)}
-                  aria-label="Close summary modal"
+                  aria-label="Close dossier modal"
                   className="liquid-glass-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#eae5ec] hover:border-[#c2a4ff]"
                 >
                   <X className="h-4 w-4" />
@@ -255,7 +254,7 @@ const About = () => {
                 })}
               </div>
 
-              <ul className="mt-5 space-y-3">
+              <ul className="mt-5 space-y-2.5">
                 {activeDossier.points.map((point) => (
                   <li
                     key={point}

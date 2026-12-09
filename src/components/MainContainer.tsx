@@ -9,6 +9,7 @@ import Landing from './Landing';
 import Navbar from './Navbar';
 import { ScrollTelemetryHUD } from './ScrollTelemetryHUD';
 import SocialIcons from './SocialIcons';
+import { WebResumeModal } from './WebResumeModal';
 import WhatIDo from './WhatIDo';
 import Work from './Work';
 import setSplitText from './utils/splitText';
@@ -20,6 +21,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
     typeof window !== 'undefined' ? window.innerWidth > 1024 : true
   );
   const [commandOpen, setCommandOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
 
   useEffect(() => {
     const resizeHandler = () => {
@@ -49,7 +51,8 @@ const MainContainer = ({ children }: PropsWithChildren) => {
       <ScrollTelemetryHUD />
       <Cursor />
       <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
-      <SocialIcons />
+      <SocialIcons onOpenResume={() => setResumeOpen(true)} />
+      <WebResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
       <CommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}

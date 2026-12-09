@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Code2,
   Database,
+  ExternalLink,
   Layers,
   ShieldCheck,
   Sparkles,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PROJECTS, ProjectItem } from '../data/resume';
+import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
 import WorkImage from './WorkImage';
 import './styles/Work.css';
@@ -28,31 +30,31 @@ const ERP_ROLES: Record<
   Student: {
     scope: 'Academic Portal · Read & Submit Workflows',
     tokenClaim: 'ROLE_STUDENT · JWT Bearer',
-    permissions: ['View Enrolled Courses', 'Track Attendance & Grades', 'Access Timetable & Notices'],
+    permissions: ['View Enrolled Courses', 'Track Attendance & Marks', 'Access Notices'],
     previewRows: [
-      ['CS301 · DBMS', 'Present · Grade A'],
-      ['CS304 · OS', 'Present · Active'],
-      ['CS312 · Full-Stack ERP', 'Project Submitted'],
+      ['CS301 · DBMS', 'Attendance 94% · Grade A'],
+      ['CS304 · OS', 'Attendance 91% · Active'],
+      ['CS312 · Full-Stack ERP', 'Module Submitted'],
     ],
   },
   Faculty: {
     scope: 'Course Instruction & Record Management',
     tokenClaim: 'ROLE_FACULTY · JWT Bearer',
-    permissions: ['Update Attendance Records', 'Publish Assessment Marks', 'Manage Section Rosters'],
+    permissions: ['Mark Attendance', 'Publish Internal Marks', 'Manage Section Rosters'],
     previewRows: [
       ['Section A · 64 Students', 'Attendance Logged'],
-      ['Internal Assessments', 'Marks Synced (PostgreSQL)'],
-      ['Course Curriculum', 'Published via REST API'],
+      ['Internal Assessments', 'PostgreSQL Updated'],
+      ['Academic Schedule', 'Published via REST API'],
     ],
   },
   Admin: {
     scope: 'Full Institutional CRUD & RBAC Control',
     tokenClaim: 'ROLE_ADMIN · JWT Bearer',
-    permissions: ['Provision Student/Faculty Accounts', 'Configure Departments & Terms', 'Audit Record CRUD Logs'],
+    permissions: ['Provision Accounts', 'Assign Faculty Roles', 'Audit Record CRUD Logs'],
     previewRows: [
-      ['User Provisioning', 'Spring Security RBAC Active'],
+      ['RBAC Security Filter', 'Spring Security Active'],
       ['PostgreSQL Cluster', 'Schema Validated · CRUD Ready'],
-      ['API Gateway', 'All Endpoints Healthy'],
+      ['REST API Gateway', 'All Endpoints Healthy'],
     ],
   },
 };
@@ -110,19 +112,19 @@ const Work = () => {
             <div>
               <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
                 <Layers className="h-3.5 w-3.5" />
-                04 / Technical Projects
+                04 / Featured Projects
               </span>
               <h2 className="!mt-3">
                 Featured <span>Projects</span>
               </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/65">
-                Hover any project card for a quick preview or click to open its full architecture modal.
+              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/70">
+                Hover for summary preview or click any card for full architecture, problem-solution breakdown, and links.
               </p>
             </div>
 
             <span className="liquid-glass-pill inline-flex w-fit items-center gap-2 rounded-full px-4 py-1.5 font-mono text-[11px] text-[#eae5ec]/80">
               <Sparkles className="h-3.5 w-3.5 text-[#c2a4ff]" />
-              {PROJECTS.length} Projects · Progressive Details
+              {PROJECTS.length} Selected Builds
             </span>
           </div>
 
@@ -133,18 +135,19 @@ const Work = () => {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: index * 0.08 }}
-                className="flex"
+                transition={{ duration: 0.45, delay: index * 0.06 }}
+                className={`flex ${index === 1 ? 'md:col-span-2 lg:col-span-1' : ''}`}
               >
                 <WorkImage
                   index={index}
                   title={project.title}
+                  subtitle={project.subtitle}
                   category={project.category}
                   badge={project.badge}
                   isFlagship={project.isFlagship}
                   summary={project.summary}
                   stack={project.stack}
-                  link={project.githubUrl}
+                  link={project.liveUrl || project.githubUrl}
                   accentFrom={project.accentFrom}
                   accentTo={project.accentTo}
                   onInspect={() => setActiveIndex(index)}
@@ -190,19 +193,18 @@ const Work = () => {
                 <button
                   type="button"
                   onClick={() => setActiveIndex(null)}
-                  aria-label="Close modal"
+                  aria-label="Close project modal"
                   className="liquid-glass-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-xl hover:border-[#c2a4ff]"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              {/* Flagship Interactive Switcher Tabs */}
               {activeProject.isFlagship && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {[
-                    { id: 'overview' as const, label: 'Overview & Highlights', icon: Layers },
-                    { id: 'role-demo' as const, label: 'Live Demo · Role-Switcher', icon: UserCheck },
+                    { id: 'overview' as const, label: 'Architecture & Highlights', icon: Layers },
+                    { id: 'role-demo' as const, label: 'Role-Switcher Demo', icon: UserCheck },
                     { id: 'api-docs' as const, label: 'API Docs', icon: Code2 },
                   ].map((tab) => {
                     const Icon = tab.icon;
@@ -226,14 +228,34 @@ const Work = () => {
                 </div>
               )}
 
-              <div className="mt-5 space-y-6">
+              <div className="mt-5 space-y-5">
                 {modalTab === 'overview' && (
                   <>
+                    {/* Problem -> Solution Breakdown */}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-rose-300">
+                          Problem Statement
+                        </p>
+                        <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/85 leading-relaxed">
+                          {activeProject.problem}
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+                          Engineered Solution
+                        </p>
+                        <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/85 leading-relaxed">
+                          {activeProject.solution}
+                        </p>
+                      </div>
+                    </div>
+
                     <div>
                       <h4 className="font-mono text-xs uppercase tracking-wider text-[#c2a4ff] mb-2.5">
-                        Key Implementation Highlights
+                        Key Features &amp; Execution
                       </h4>
-                      <ul className="space-y-2.5">
+                      <ul className="space-y-2">
                         {activeProject.highlights.map((item) => (
                           <li
                             key={item}
@@ -326,7 +348,7 @@ const Work = () => {
                   <div className="space-y-3 rounded-2xl border border-white/12 bg-white/[0.03] p-4 sm:p-5">
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#c2a4ff]">
-                        <Database className="h-3.5 w-3.5" /> Spring Boot REST API Specification
+                        <Database className="h-3.5 w-3.5" /> Spring Boot REST API Endpoints
                       </span>
                       <span className="font-mono text-[10px] text-emerald-300">PostgreSQL + JWT</span>
                     </div>
@@ -357,8 +379,9 @@ const Work = () => {
                   {activeProject.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-xs text-[#c2a4ff]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-xs text-[#c2a4ff]"
                     >
+                      <BrandIcon name={tech} className="h-3.5 w-3.5" />
                       {tech}
                     </span>
                   ))}
@@ -369,19 +392,20 @@ const Work = () => {
                     href={activeProject.githubUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex flex-1 min-w-[160px] items-center justify-center gap-2 rounded-xl bg-[#c2a4ff] px-5 py-3 text-xs sm:text-sm font-semibold text-[#0b080c] transition hover:brightness-110"
+                    className="inline-flex flex-1 min-w-[150px] items-center justify-center gap-2 rounded-xl bg-[#c2a4ff] px-5 py-3 text-xs sm:text-sm font-semibold text-[#0b080c] transition hover:brightness-110"
                   >
                     GitHub Repository
                     <ArrowUpRight className="h-4 w-4" />
                   </a>
-                  {activeProject.isFlagship && modalTab === 'overview' && (
-                    <button
-                      type="button"
-                      onClick={() => setModalTab('role-demo')}
+                  {activeProject.liveUrl && (
+                    <a
+                      href={activeProject.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
                       className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs sm:text-sm font-semibold text-[#38bdf8]"
                     >
-                      Interactive Demo &amp; API Docs
-                    </button>
+                      Live Demo <ExternalLink className="h-4 w-4" />
+                    </a>
                   )}
                 </div>
 

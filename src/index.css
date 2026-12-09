@@ -275,7 +275,46 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loading-marquee-track {
+  .loading-marquee-track,
+  .loading-marquee-track-reverse {
     animation: none;
+  }
+}
+
+/* Print / Save-as-PDF Styles for Interactive Web Resume Modal */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    overflow: visible !important;
+  }
+  #smooth-wrapper,
+  .header,
+  .icons-section,
+  .cursor-aura,
+  .cursor-ring,
+  .cursor-dot,
+  .print-hidden {
+    display: none !important;
+  }
+  .resume-modal-backdrop {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+  .resume-modal-dialog {
+    max-height: none !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #111111 !important;
+  }
+  .print-resume-sheet,
+  .print-resume-sheet * {
+    color: #111111 !important;
+    border-color: #d4d4d8 !important;
+    background: transparent !important;
+    box-shadow: none !important;
   }
 }

@@ -1,8 +1,10 @@
 import { ArrowUpRight } from 'lucide-react';
+import { BrandIcon } from './BrandIcon';
 
 interface WorkImageProps {
   index: number;
   title: string;
+  subtitle: string;
   category: string;
   badge: string;
   isFlagship?: boolean;
@@ -17,6 +19,7 @@ interface WorkImageProps {
 const WorkImage = ({
   index,
   title,
+  subtitle,
   category,
   badge,
   isFlagship,
@@ -53,16 +56,18 @@ const WorkImage = ({
           </span>
         </div>
 
-        <h3 className="mt-4 text-xl sm:text-2xl font-semibold text-white leading-snug group-hover:text-[#c2a4ff] transition-colors">
+        <h3 className="mt-4 text-xl font-semibold text-white leading-snug group-hover:text-[#c2a4ff] transition-colors">
           {title}
         </h3>
+        <p className="mt-1 font-mono text-[11px] text-[#eae5ec]/60">{subtitle}</p>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
           {stack.map((tech) => (
             <span
               key={tech}
-              className="rounded-full border border-white/15 bg-black/30 px-2.5 py-0.5 font-mono text-[10.5px] text-white/85"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/30 px-2.5 py-0.5 font-mono text-[10.5px] text-white/90"
             >
+              <BrandIcon name={tech} className="h-3 w-3 shrink-0" />
               {tech}
             </span>
           ))}
@@ -71,15 +76,15 @@ const WorkImage = ({
 
       {/* Hover Tooltip / Progressive Disclosure Bar */}
       <div className="relative z-10 mt-5 space-y-3">
-        <div className="max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:max-h-24 group-hover:opacity-100">
-          <p className="rounded-xl border border-white/12 bg-black/45 px-3 py-2 text-xs text-[#eae5ec]/85 leading-relaxed">
+        <div className="max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:max-h-28 group-hover:opacity-100">
+          <p className="rounded-xl border border-white/12 bg-black/50 px-3 py-2 text-xs text-[#eae5ec]/85 leading-relaxed line-clamp-3">
             {summary}
           </p>
         </div>
 
         <div className="flex items-center justify-between border-t border-white/10 pt-3.5 text-xs">
           <span className="liquid-glass-pill rounded-full px-3 py-1 font-mono text-[10.5px] text-[#c2a4ff] group-hover:border-[#c2a4ff]">
-            Hover preview · Click details
+            Hover preview · Click architecture
           </span>
           <a
             href={link}

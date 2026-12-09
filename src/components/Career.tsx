@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
   Calendar,
-  CheckCircle2,
   GraduationCap,
   MapPin,
   Sparkles,
@@ -10,17 +9,17 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { EDUCATION_ITEMS, LEADERSHIP_ITEMS, TimelineItem } from '../data/resume';
+import { CareerEntry, EDUCATION_ITEMS, LEADERSHIP_ITEMS } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
 import './styles/Career.css';
 
 type CareerView = 'split' | 'leadership' | 'education';
 
-function CompactTrackCard({
+function CompactCareerCard({
   item,
   onSelect,
 }: {
-  item: TimelineItem;
+  item: CareerEntry;
   onSelect: () => void;
 }) {
   const isEdu = item.type === 'Education';
@@ -44,12 +43,12 @@ function CompactTrackCard({
           }`}
         >
           {isEdu ? <GraduationCap className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
-          {item.badge || item.type}
+          {item.type}
         </span>
 
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#eae5ec]/70">
+        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#eae5ec]/75">
           <Calendar className="h-3 w-3 text-[#c2a4ff]" />
-          {item.period}
+          {item.duration}
         </span>
       </div>
 
@@ -58,17 +57,16 @@ function CompactTrackCard({
       </h4>
 
       <div className="relative z-10 mt-1 flex items-center justify-between gap-2">
-        <p className="text-xs sm:text-sm font-medium text-[#eae5ec]/75">
-          {item.organization}
-          {item.location ? ` · ${item.location}` : ''}
+        <p className="text-xs sm:text-sm font-medium text-[#eae5ec]/80">
+          {item.institution}
         </p>
         <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#c2a4ff]/65 group-hover:text-[#38bdf8] transition-colors" />
       </div>
 
-      {/* Hover Tooltip / Progressive Disclosure Bar */}
+      {/* Hover Quick Preview */}
       <div className="relative z-10 mt-0 max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-14 group-hover:opacity-100">
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-[10.5px] text-[#38bdf8]">
-          {item.hoverHint} · Click for full details
+        <div className="rounded-xl border border-white/12 bg-black/40 px-3 py-1.5 font-mono text-[10.5px] text-[#38bdf8]">
+          {item.hoverHint} · Click for structured details
         </div>
       </div>
     </motion.button>
@@ -77,7 +75,7 @@ function CompactTrackCard({
 
 const Career = () => {
   const [view, setView] = useState<CareerView>('split');
-  const [activeItem, setActiveItem] = useState<TimelineItem | null>(null);
+  const [activeItem, setActiveItem] = useState<CareerEntry | null>(null);
   const { pauseScroll, resumeScroll } = useSmoothScroll();
 
   useEffect(() => {
@@ -108,13 +106,13 @@ const Career = () => {
             <div>
               <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
                 <Sparkles className="h-3.5 w-3.5" />
-                03 / Leadership &amp; Academics
+                03 / Leadership &amp; Education
               </span>
               <h2 className="mt-3 text-left">
                 Leadership <span>&amp;</span> Education
               </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/65">
-                Compact overview—hover to preview or click any card for full details.
+              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/70">
+                Hover for quick overview or click any card for cleanly structured academic &amp; leadership fields.
               </p>
             </div>
 
@@ -122,12 +120,12 @@ const Career = () => {
               {[
                 { key: 'split' as const, label: 'Split View' },
                 {
-                  key: 'leadership' as const,
-                  label: `Leadership (${LEADERSHIP_ITEMS.length})`,
-                },
-                {
                   key: 'education' as const,
                   label: `Education (${EDUCATION_ITEMS.length})`,
+                },
+                {
+                  key: 'leadership' as const,
+                  label: `Leadership (${LEADERSHIP_ITEMS.length})`,
                 },
               ].map((tab) => {
                 const active = view === tab.key;
@@ -164,43 +162,6 @@ const Career = () => {
               view === 'split' ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1'
             }`}
           >
-            {showLeadership && (
-              <div
-                className={`liquid-glass rounded-3xl p-5 sm:p-7 space-y-4 ${
-                  view === 'split' ? 'lg:col-span-5' : ''
-                }`}
-              >
-                <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-[#c2a4ff]">
-                      <Trophy className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
-                        Leadership Experience
-                      </h3>
-                      <p className="font-mono text-[10.5px] text-[#eae5ec]/55">
-                        Clubs &amp; Cultural Coordination
-                      </p>
-                    </div>
-                  </div>
-                  <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#c2a4ff]">
-                    {LEADERSHIP_ITEMS.length} Roles
-                  </span>
-                </div>
-
-                <div className="space-y-3.5">
-                  {LEADERSHIP_ITEMS.map((item) => (
-                    <CompactTrackCard
-                      key={item.id}
-                      item={item}
-                      onSelect={() => setActiveItem(item)}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
             {showEducation && (
               <div
                 className={`liquid-glass rounded-3xl p-5 sm:p-7 space-y-4 ${
@@ -216,7 +177,7 @@ const Career = () => {
                       <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
                         Education
                       </h3>
-                      <p className="font-mono text-[10.5px] text-[#eae5ec]/55">
+                      <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
                         University &amp; School Credentials
                       </p>
                     </div>
@@ -228,7 +189,44 @@ const Career = () => {
 
                 <div className="space-y-3.5">
                   {EDUCATION_ITEMS.map((item) => (
-                    <CompactTrackCard
+                    <CompactCareerCard
+                      key={item.id}
+                      item={item}
+                      onSelect={() => setActiveItem(item)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {showLeadership && (
+              <div
+                className={`liquid-glass rounded-3xl p-5 sm:p-7 space-y-4 ${
+                  view === 'split' ? 'lg:col-span-5' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-[#c2a4ff]">
+                      <Trophy className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
+                        Leadership Experience
+                      </h3>
+                      <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
+                        eSports Strategy &amp; Campus Coordination
+                      </p>
+                    </div>
+                  </div>
+                  <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#c2a4ff]">
+                    {LEADERSHIP_ITEMS.length} Roles
+                  </span>
+                </div>
+
+                <div className="space-y-3.5">
+                  {LEADERSHIP_ITEMS.map((item) => (
+                    <CompactCareerCard
                       key={item.id}
                       item={item}
                       onSelect={() => setActiveItem(item)}
@@ -241,7 +239,7 @@ const Career = () => {
         </div>
       </section>
 
-      {/* Progressive Pop-Up Modal */}
+      {/* Strictly Separated Structured Pop-Up Details */}
       <AnimatePresence>
         {activeItem && (
           <motion.div
@@ -258,44 +256,138 @@ const Career = () => {
               exit={{ y: 28, opacity: 0, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 330, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="liquid-glass-modal max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl sm:rounded-3xl p-6 sm:p-7"
+              className="liquid-glass-modal max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl sm:rounded-3xl p-6 sm:p-7"
             >
               <div className="flex items-start justify-between gap-4 border-b border-white/12 pb-4">
                 <div>
                   <span className="liquid-glass-pill rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
-                    {activeItem.type} · {activeItem.period}
+                    {activeItem.type} · {activeItem.duration}
                   </span>
                   <h3 className="mt-3 text-xl font-semibold text-white">
                     {activeItem.title}
                   </h3>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm text-[#c2a4ff]">
-                    <MapPin className="h-3.5 w-3.5 shrink-0" />
-                    {activeItem.organization}
-                    {activeItem.location ? ` · ${activeItem.location}` : ''}
-                  </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setActiveItem(null)}
-                  aria-label="Close detail popup"
+                  aria-label="Close details modal"
                   className="liquid-glass-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-xl hover:border-[#c2a4ff]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <ul className="mt-5 space-y-3">
-                {activeItem.details.map((line) => (
-                  <li
-                    key={line}
-                    className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs sm:text-sm text-[#eae5ec]/85"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#38bdf8]" />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
+              {activeItem.type === 'Education' ? (
+                <div className="mt-5 grid gap-3">
+                  {activeItem.fields.university && (
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                        University
+                      </p>
+                      <p className="mt-1 text-sm font-medium text-white">
+                        {activeItem.fields.university}
+                      </p>
+                    </div>
+                  )}
+                  {activeItem.fields.school && (
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                        School
+                      </p>
+                      <p className="mt-1 text-sm font-medium text-white">
+                        {activeItem.fields.school}
+                      </p>
+                    </div>
+                  )}
+                  {activeItem.fields.department && (
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                        Department
+                      </p>
+                      <p className="mt-1 text-sm text-[#eae5ec]/90">
+                        {activeItem.fields.department}
+                      </p>
+                    </div>
+                  )}
+                  {activeItem.fields.stream && (
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                        Stream
+                      </p>
+                      <p className="mt-1 text-sm text-[#eae5ec]/90">
+                        {activeItem.fields.stream}
+                      </p>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                        Location
+                      </p>
+                      <p className="mt-1 flex items-center gap-1.5 text-sm text-[#eae5ec]/90">
+                        <MapPin className="h-3.5 w-3.5 text-[#38bdf8]" />
+                        {activeItem.fields.location}
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                        Year
+                      </p>
+                      <p className="mt-1 font-mono text-sm font-semibold text-[#38bdf8]">
+                        {activeItem.fields.year}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-5 grid gap-3">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                      Organization
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-white">
+                      {activeItem.fields.organization}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                        Role
+                      </p>
+                      <p className="mt-1 text-sm text-[#eae5ec]/90">{activeItem.fields.role}</p>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                        Duration
+                      </p>
+                      <p className="mt-1 font-mono text-sm font-semibold text-[#38bdf8]">
+                        {activeItem.fields.duration}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                      Location
+                    </p>
+                    <p className="mt-1 flex items-center gap-1.5 text-sm text-[#eae5ec]/90">
+                      <MapPin className="h-3.5 w-3.5 text-[#38bdf8]" />
+                      {activeItem.fields.location}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
+                      Responsibilities
+                    </p>
+                    <p className="mt-1 text-sm text-[#eae5ec]/90 leading-relaxed">
+                      {activeItem.fields.responsibilities}
+                    </p>
+                  </div>
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

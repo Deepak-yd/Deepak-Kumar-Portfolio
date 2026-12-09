@@ -102,7 +102,38 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
       },
     ];
 
-    const all = [...quickActions, ...sections, ...projectItems];
+    const codingItems = [
+      {
+        id: 'cp-leetcode',
+        group: 'Quick Actions',
+        label: 'Open LeetCode Profile (klu2400031114)',
+        hint: 'LeetCode',
+        action: () => window.open('https://leetcode.com/u/klu2400031114/', '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'cp-codechef',
+        group: 'Quick Actions',
+        label: 'Open CodeChef Profile (kl2400031114)',
+        hint: 'CodeChef',
+        action: () => window.open('https://www.codechef.com/users/kl2400031114', '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'cp-codeforces',
+        group: 'Quick Actions',
+        label: 'Open Codeforces Profile (_Deepak_kr_yadav)',
+        hint: 'Codeforces',
+        action: () => window.open('https://codeforces.com/profile/_Deepak_kr_yadav', '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'cp-hackerrank',
+        group: 'Quick Actions',
+        label: 'Open HackerRank Profile (h2400031114)',
+        hint: 'HackerRank',
+        action: () => window.open('https://www.hackerrank.com/profile/h2400031114', '_blank', 'noopener,noreferrer'),
+      },
+    ];
+
+    const all = [...quickActions, ...codingItems, ...sections, ...projectItems];
     const q = query.trim().toLowerCase();
     if (!q) return all;
     return all.filter(
