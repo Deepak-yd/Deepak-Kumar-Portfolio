@@ -6,7 +6,7 @@ import { PROFILE } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
 import './styles/Contact.css';
 
-const TOPICS = ['SWE Internship', 'Full-Stack Project', 'Cloud & AI Role', 'Say Hello'] as const;
+const TOPICS = ['SWE Internship', 'New Graduate Role', 'Backend / Cloud Project', 'Say Hello'] as const;
 
 const Contact = () => {
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
@@ -61,13 +61,12 @@ const Contact = () => {
     <>
       <footer className="contact-section section-container" id="contact">
         <div className="liquid-glass rounded-3xl p-5 sm:p-10">
-          {/* Header Row */}
           <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/12 pb-6">
             <div>
               <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
-                07 / Let&apos;s Connect
+                07 / Contact &amp; Links
               </span>
-              <h3 className="mt-2">Let&apos;s Build Together</h3>
+              <h3 className="mt-2">Let&apos;s Connect</h3>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
@@ -87,7 +86,7 @@ const Contact = () => {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-12">
-            {/* Direct Channels */}
+            {/* Exact Resume Contact Channels */}
             <div className="space-y-4 lg:col-span-5">
               <div className="liquid-glass-card rounded-2xl p-4 sm:p-5 space-y-4">
                 <div className="relative z-10">
@@ -120,7 +119,7 @@ const Contact = () => {
 
                 <div className="relative z-10 border-t border-white/10 pt-3.5">
                   <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff] flex items-center gap-1.5">
-                    <Phone className="h-3 w-3" /> Direct Phone
+                    <Phone className="h-3 w-3" /> Phone Number
                   </p>
                   <div className="mt-1.5 flex items-center justify-between gap-2">
                     <a
@@ -147,13 +146,13 @@ const Contact = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-2 gap-2.5">
                 <a
                   href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noreferrer"
                   data-cursor="disable"
-                  className="liquid-glass-card flex items-center justify-between rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium"
+                  className="liquid-glass-card flex items-center justify-between rounded-xl px-4 py-3 text-xs sm:text-sm font-medium"
                 >
                   <span className="relative z-10">GitHub</span>
                   <MdArrowOutward className="relative z-10 text-[#c2a4ff]" />
@@ -163,19 +162,9 @@ const Contact = () => {
                   target="_blank"
                   rel="noreferrer"
                   data-cursor="disable"
-                  className="liquid-glass-card flex items-center justify-between rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium"
+                  className="liquid-glass-card flex items-center justify-between rounded-xl px-4 py-3 text-xs sm:text-sm font-medium"
                 >
                   <span className="relative z-10">LinkedIn</span>
-                  <MdArrowOutward className="relative z-10 text-[#c2a4ff]" />
-                </a>
-                <a
-                  href={PROFILE.credlyUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-cursor="disable"
-                  className="liquid-glass-card flex items-center justify-between rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium"
-                >
-                  <span className="relative z-10">Credly</span>
                   <MdArrowOutward className="relative z-10 text-[#c2a4ff]" />
                 </a>
               </div>

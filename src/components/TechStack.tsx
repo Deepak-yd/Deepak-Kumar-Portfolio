@@ -20,7 +20,7 @@ import {
 } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
 
-type OrbitCategory = 'All' | 'Frontend' | 'Backend' | 'Cloud' | 'Data & AI';
+type OrbitCategory = 'All' | 'Languages' | 'Frontend' | 'Backend' | 'Cloud & DB';
 
 interface TechNodeSpec {
   id: string;
@@ -32,25 +32,27 @@ interface TechNodeSpec {
 }
 
 const TECH_NODES: TechNodeSpec[] = [
+  { id: 'java', label: 'Java', short: 'Java', accent: '#fb923c', category: 'Languages', queryMatch: ['java'] },
+  { id: 'python', label: 'Python', short: 'Python', accent: '#fde047', category: 'Languages', queryMatch: ['python', 'ai/ml'] },
+  { id: 'c', label: 'C', short: 'C', accent: '#60a5fa', category: 'Languages', queryMatch: ['c', 'iot'] },
+  { id: 'cpp', label: 'C++', short: 'C++', accent: '#38bdf8', category: 'Languages', queryMatch: ['c++'] },
+  { id: 'js', label: 'JavaScript', short: 'JS', accent: '#facc15', category: 'Languages', queryMatch: ['javascript', 'web'] },
   { id: 'react', label: 'React.js', short: 'React', accent: '#38bdf8', category: 'Frontend', queryMatch: ['react'] },
-  { id: 'next', label: 'Next.js', short: 'Next.js', accent: '#f3eff8', category: 'Frontend', queryMatch: ['next'] },
-  { id: 'ts', label: 'Tailwind & UI', short: 'UI/TW', accent: '#c2a4ff', category: 'Frontend', queryMatch: ['tailwind', 'front-end', 'vite'] },
-  { id: 'js', label: 'JavaScript', short: 'JS', accent: '#facc15', category: 'Frontend', queryMatch: ['javascript', 'react'] },
-  { id: 'java', label: 'Java 17', short: 'Java', accent: '#fb923c', category: 'Backend', queryMatch: ['java'] },
-  { id: 'spring', label: 'Spring Boot 3', short: 'Spring', accent: '#4ade80', category: 'Backend', queryMatch: ['spring'] },
-  { id: 'node', label: 'Node & Express', short: 'Node', accent: '#22c55e', category: 'Backend', queryMatch: ['node', 'express', 'socket'] },
-  { id: 'jwt', label: 'Spring Security / JWT', short: 'JWT', accent: '#f472b6', category: 'Backend', queryMatch: ['jwt', 'security'] },
-  { id: 'postgres', label: 'PostgreSQL', short: 'PGSQL', accent: '#60a5fa', category: 'Backend', queryMatch: ['postgresql'] },
-  { id: 'mongo', label: 'MongoDB', short: 'Mongo', accent: '#34d399', category: 'Backend', queryMatch: ['mongo'] },
-  { id: 'mysql', label: 'MySQL 8', short: 'MySQL', accent: '#38bdf8', category: 'Backend', queryMatch: ['mysql'] },
-  { id: 'aws', label: 'AWS Certified', short: 'AWS', accent: '#ff9900', category: 'Cloud', queryMatch: ['aws', 'cloud'] },
-  { id: 'azure', label: 'Microsoft Azure', short: 'Azure', accent: '#38bdf8', category: 'Cloud', queryMatch: ['azure'] },
-  { id: 'docker', label: 'Docker & K8s', short: 'Docker', accent: '#0ea5e9', category: 'Cloud', queryMatch: ['docker', 'kubernetes', 'terraform'] },
-  { id: 'python', label: 'Python & AI', short: 'Python', accent: '#fde047', category: 'Data & AI', queryMatch: ['python', 'ai', 'agent', 'review'] },
-  { id: 'cyber', label: 'Cyber & Analytics', short: 'Cyber', accent: '#c2a4ff', category: 'Data & AI', queryMatch: ['cyber', 'data', 'power bi'] },
+  { id: 'html', label: 'HTML5', short: 'HTML5', accent: '#f97316', category: 'Frontend', queryMatch: ['html', 'front-end', 'web'] },
+  { id: 'css', label: 'CSS3', short: 'CSS3', accent: '#60a5fa', category: 'Frontend', queryMatch: ['css', 'front-end', 'web'] },
+  { id: 'tailwind', label: 'Tailwind CSS', short: 'TWCSS', accent: '#22d3ee', category: 'Frontend', queryMatch: ['tailwind', 'react'] },
+  { id: 'spring', label: 'Spring Boot', short: 'Spring', accent: '#4ade80', category: 'Backend', queryMatch: ['spring boot'] },
+  { id: 'rest', label: 'REST APIs', short: 'REST', accent: '#c2a4ff', category: 'Backend', queryMatch: ['rest', 'spring boot'] },
+  { id: 'sec', label: 'Spring Security', short: 'Sec', accent: '#f472b6', category: 'Backend', queryMatch: ['spring security', 'ethical hacking'] },
+  { id: 'jwt', label: 'JWT Authentication', short: 'JWT', accent: '#fb7185', category: 'Backend', queryMatch: ['jwt', 'spring security'] },
+  { id: 'postgres', label: 'PostgreSQL', short: 'PGSQL', accent: '#60a5fa', category: 'Cloud & DB', queryMatch: ['postgresql'] },
+  { id: 'mysql', label: 'MySQL', short: 'MySQL', accent: '#38bdf8', category: 'Cloud & DB', queryMatch: ['mysql'] },
+  { id: 'aws', label: 'AWS', short: 'AWS', accent: '#ff9900', category: 'Cloud & DB', queryMatch: ['aws'] },
+  { id: 'docker', label: 'Docker', short: 'Docker', accent: '#0ea5e9', category: 'Cloud & DB', queryMatch: ['docker'] },
+  { id: 'linux', label: 'Linux', short: 'Linux', accent: '#e2e8f0', category: 'Cloud & DB', queryMatch: ['linux', 'ethical hacking'] },
 ];
 
-const CATEGORIES: OrbitCategory[] = ['All', 'Frontend', 'Backend', 'Cloud', 'Data & AI'];
+const CATEGORIES: OrbitCategory[] = ['All', 'Languages', 'Frontend', 'Backend', 'Cloud & DB'];
 
 function createOrbTexture(spec: TechNodeSpec): THREE.CanvasTexture {
   const size = 256;
@@ -58,13 +60,11 @@ function createOrbTexture(spec: TechNodeSpec): THREE.CanvasTexture {
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
-
   const cx = size / 2;
   const cy = size / 2;
 
   ctx.clearRect(0, 0, size, size);
 
-  // Outer glowing aura ring
   const glowGrad = ctx.createRadialGradient(cx, cy, 46, cx, cy, 122);
   glowGrad.addColorStop(0, `${spec.accent}44`);
   glowGrad.addColorStop(0.65, `${spec.accent}22`);
@@ -74,7 +74,6 @@ function createOrbTexture(spec: TechNodeSpec): THREE.CanvasTexture {
   ctx.arc(cx, cy, 122, 0, Math.PI * 2);
   ctx.fill();
 
-  // Translucent Obsidian Glass Medallion Disk
   const bgGrad = ctx.createLinearGradient(28, 28, 228, 228);
   bgGrad.addColorStop(0, '#1e162c');
   bgGrad.addColorStop(0.55, '#0f0b17');
@@ -84,7 +83,6 @@ function createOrbTexture(spec: TechNodeSpec): THREE.CanvasTexture {
   ctx.arc(cx, cy, 94, 0, Math.PI * 2);
   ctx.fill();
 
-  // Specular top glass highlight arc
   const specGrad = ctx.createLinearGradient(cx, 34, cx, 130);
   specGrad.addColorStop(0, 'rgba(255,255,255,0.22)');
   specGrad.addColorStop(1, 'rgba(255,255,255,0)');
@@ -93,32 +91,20 @@ function createOrbTexture(spec: TechNodeSpec): THREE.CanvasTexture {
   ctx.ellipse(cx, 82, 74, 42, 0, Math.PI, Math.PI * 2);
   ctx.fill();
 
-  // Crisp colored rim
   ctx.strokeStyle = spec.accent;
   ctx.lineWidth = 6;
   ctx.beginPath();
   ctx.arc(cx, cy, 92, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Inner dashed ring
-  ctx.save();
-  ctx.setLineDash([8, 8]);
-  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 78, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-
-  // Upright Symbol Monogram & Label
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 44px "Syne", sans-serif';
+  ctx.font = '800 42px "Syne", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(spec.short, cx, cy - 8);
 
   ctx.fillStyle = spec.accent;
-  ctx.font = '600 17px "JetBrains Mono", monospace';
+  ctx.font = '600 15px "JetBrains Mono", monospace';
   ctx.fillText(spec.category.toUpperCase(), cx, cy + 36);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -132,6 +118,7 @@ const TechStack = () => {
   const [activeCat, setActiveCat] = useState<OrbitCategory>('All');
   const activeCatRef = useRef<OrbitCategory>('All');
   const scatterTriggerRef = useRef(0);
+  const [hoveredSkill, setHoveredSkill] = useState<{ label: string; group: string } | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
@@ -157,10 +144,12 @@ const TechStack = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Build proof lookup for the clicked skill / 3D orb
   const skillProof = useMemo(() => {
     if (!selectedSkill) return null;
     const lower = selectedSkill.toLowerCase();
+    const matchedGroup = SKILL_GROUPS.find((g) =>
+      g.items.some((item) => item.toLowerCase() === lower)
+    );
     const matchedNode = TECH_NODES.find(
       (n) =>
         n.label.toLowerCase() === lower ||
@@ -170,19 +159,20 @@ const TechStack = () => {
     const terms = matchedNode ? matchedNode.queryMatch : [lower.split(' ')[0]];
 
     const relatedProjects = PROJECTS.filter((p) => {
-      const hay = `${p.title} ${p.subtitle} ${p.stack.join(' ')} ${p.summary}`.toLowerCase();
+      const hay = `${p.title} ${p.subtitle} ${p.stack.join(' ')} ${p.highlights.join(' ')}`.toLowerCase();
       return terms.some((t) => hay.includes(t));
     });
 
     const relatedCerts = CERTIFICATIONS.filter((c) => {
-      const hay = `${c.title} ${c.issuer} ${c.tag} ${c.category}`.toLowerCase();
+      const hay = `${c.title} ${c.issuer} ${c.skills.join(' ')} ${c.category}`.toLowerCase();
       return terms.some((t) => hay.includes(t));
     });
 
     return {
       title: selectedSkill,
       accent: matchedNode?.accent || '#c2a4ff',
-      category: matchedNode?.category || 'Core Engineering',
+      category: matchedGroup?.label || matchedNode?.category || 'Technical Skill',
+      description: matchedGroup?.summary || 'Applied across backend, cloud, or foundational CS coursework.',
       projects: relatedProjects,
       certs: relatedCerts,
     };
@@ -206,7 +196,7 @@ const TechStack = () => {
 
     const getSize = () => ({
       w: container.clientWidth || window.innerWidth,
-      h: Math.max(container.clientHeight, isMobile ? 320 : 440),
+      h: Math.max(container.clientHeight, isMobile ? 300 : 420),
     });
 
     const initSize = getSize();
@@ -216,7 +206,7 @@ const TechStack = () => {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, initSize.w / initSize.h, 0.1, 100);
-    camera.position.set(0, 0, isMobile ? 15.5 : 13.5);
+    camera.position.set(0, 0, isMobile ? 16 : 13.8);
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
     scene.add(ambientLight);
@@ -227,9 +217,8 @@ const TechStack = () => {
     pointCyan.position.set(-5, -3, 7);
     scene.add(pointCyan);
 
-    // Central Wireframe Crystal Neural Core
     const coreGroup = new THREE.Group();
-    const outerIcoGeo = new THREE.IcosahedronGeometry(1.35, 1);
+    const outerIcoGeo = new THREE.IcosahedronGeometry(1.3, 1);
     const outerIcoMat = new THREE.MeshBasicMaterial({
       color: 0xc2a4ff,
       wireframe: true,
@@ -239,7 +228,7 @@ const TechStack = () => {
     const outerIco = new THREE.Mesh(outerIcoGeo, outerIcoMat);
     coreGroup.add(outerIco);
 
-    const innerIcoGeo = new THREE.OctahedronGeometry(0.72, 0);
+    const innerIcoGeo = new THREE.OctahedronGeometry(0.68, 0);
     const innerIcoMat = new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       emissive: 0x7f40ff,
@@ -250,7 +239,7 @@ const TechStack = () => {
     const innerIco = new THREE.Mesh(innerIcoGeo, innerIcoMat);
     coreGroup.add(innerIco);
 
-    const ringGeo1 = new THREE.TorusGeometry(3.2, 0.018, 12, 96);
+    const ringGeo1 = new THREE.TorusGeometry(3.15, 0.018, 12, 96);
     const ringMat1 = new THREE.MeshBasicMaterial({
       color: 0xc2a4ff,
       transparent: true,
@@ -260,7 +249,7 @@ const TechStack = () => {
     ring1.rotation.x = Math.PI * 0.38;
     coreGroup.add(ring1);
 
-    const ringGeo2 = new THREE.TorusGeometry(4.45, 0.015, 12, 110);
+    const ringGeo2 = new THREE.TorusGeometry(4.35, 0.015, 12, 110);
     const ringMat2 = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
@@ -273,18 +262,16 @@ const TechStack = () => {
 
     scene.add(coreGroup);
 
-    // Orbiting Tech Medallion Sprites + Constellation Lines
     const nodesGroup = new THREE.Group();
     scene.add(nodesGroup);
 
-    const orbGeo = new THREE.PlaneGeometry(1.62, 1.62);
+    const orbGeo = new THREE.PlaneGeometry(1.56, 1.56);
     const createdTextures: THREE.CanvasTexture[] = [];
     const createdMaterials: THREE.MeshBasicMaterial[] = [];
 
     interface OrbNode {
       spec: TechNodeSpec;
       mesh: THREE.Mesh;
-      basePos: THREE.Vector3;
       vel: THREE.Vector3;
       phase: number;
       orbitAngle: number;
@@ -304,20 +291,18 @@ const TechStack = () => {
 
       const mesh = new THREE.Mesh(orbGeo, mat);
       const goldenAngle = idx * 2.3999632;
-      const bandRadius = 2.55 + (idx / TECH_NODES.length) * (isMobile ? 2.4 : 3.2);
-      const x = Math.cos(goldenAngle) * bandRadius * (isMobile ? 0.92 : 1.32);
-      const y = Math.sin(goldenAngle) * bandRadius * (isMobile ? 0.72 : 0.64);
-      const z = Math.sin(idx * 1.7) * 1.4;
-
-      const basePos = new THREE.Vector3(x, y, z);
-      mesh.position.copy(basePos);
+      const bandRadius = 2.45 + (idx / TECH_NODES.length) * (isMobile ? 2.5 : 3.25);
+      mesh.position.set(
+        Math.cos(goldenAngle) * bandRadius * (isMobile ? 0.92 : 1.3),
+        Math.sin(goldenAngle) * bandRadius * (isMobile ? 0.72 : 0.62),
+        Math.sin(idx * 1.7) * 1.4
+      );
       mesh.userData = { label: spec.label };
       nodesGroup.add(mesh);
 
       return {
         spec,
         mesh,
-        basePos,
         vel: new THREE.Vector3(),
         phase: idx * 0.72,
         orbitAngle: goldenAngle,
@@ -325,7 +310,6 @@ const TechStack = () => {
       };
     });
 
-    // Dynamic Constellation Connection Lines
     const maxSegments = TECH_NODES.length * TECH_NODES.length;
     const linePositions = new Float32Array(maxSegments * 6);
     const lineGeo = new THREE.BufferGeometry();
@@ -333,7 +317,7 @@ const TechStack = () => {
     const lineMat = new THREE.LineBasicMaterial({
       color: 0xc2a4ff,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.2,
     });
     const linesMesh = new THREE.LineSegments(lineGeo, lineMat);
     nodesGroup.add(linesMesh);
@@ -348,7 +332,7 @@ const TechStack = () => {
       const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
       const ny = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
       pointerNDC.set(nx, ny);
-      pointerWorld.set(nx * 6.5, ny * 3.6, 0);
+      pointerWorld.set(nx * 6.5, ny * 3.5, 0);
     };
 
     const onPointerLeave = () => {
@@ -403,14 +387,13 @@ const TechStack = () => {
       const elapsed = clock.getElapsedTime();
       const currentCat = activeCatRef.current;
 
-      // Scatter pulse triggered from button
       if (scatterTriggerRef.current !== lastScatter) {
         lastScatter = scatterTriggerRef.current;
         orbNodes.forEach((node) => {
           node.vel.set(
-            THREE.MathUtils.randFloatSpread(0.32),
+            THREE.MathUtils.randFloatSpread(0.3),
             THREE.MathUtils.randFloatSpread(0.24),
-            THREE.MathUtils.randFloatSpread(0.26)
+            THREE.MathUtils.randFloatSpread(0.24)
           );
         });
       }
@@ -444,14 +427,13 @@ const TechStack = () => {
           Math.sin(curAngle) * node.orbitR * (isMobile ? 0.7 : 0.62) +
           Math.sin(elapsed * 1.4 + node.phase) * 0.18;
         const targetZ =
-          (matches ? (currentCat === 'All' ? 0 : 1.65) : -1.8) +
+          (matches ? (currentCat === 'All' ? 0 : 1.6) : -1.8) +
           Math.sin(elapsed * 0.9 + node.phase) * 0.55;
 
         node.vel.x += (targetX - node.mesh.position.x) * 0.032;
         node.vel.y += (targetY - node.mesh.position.y) * 0.032;
         node.vel.z += (targetZ - node.mesh.position.z) * 0.04;
 
-        // Cursor repulsion
         diff.subVectors(node.mesh.position, pointerWorld);
         const pDist = diff.length();
         if (pDist < 1.85 && pDist > 0.01 && !isHovered) {
@@ -461,8 +443,6 @@ const TechStack = () => {
 
         node.vel.multiplyScalar(0.86);
         node.mesh.position.add(node.vel);
-
-        // Keep upright & crisp facing camera
         node.mesh.quaternion.copy(camera.quaternion);
 
         const targetScale = isHovered ? 1.26 : matches ? 1.0 : 0.72;
@@ -470,13 +450,11 @@ const TechStack = () => {
         node.mesh.scale.setScalar(s);
 
         const mat = node.mesh.material as THREE.MeshBasicMaterial;
-        const targetOpacity = matches ? 0.98 : 0.25;
-        mat.opacity = THREE.MathUtils.lerp(mat.opacity, targetOpacity, 0.1);
+        mat.opacity = THREE.MathUtils.lerp(mat.opacity, matches ? 0.98 : 0.24, 0.1);
       }
 
-      // Rebuild nearby neural edges
       let segIdx = 0;
-      const maxConnectDist = isMobile ? 2.8 : 3.25;
+      const maxConnectDist = isMobile ? 2.8 : 3.2;
       for (let i = 0; i < orbNodes.length; i++) {
         for (let j = i + 1; j < orbNodes.length; j++) {
           const p1 = orbNodes[i].mesh.position;
@@ -531,19 +509,18 @@ const TechStack = () => {
 
   return (
     <section id="skills" className="section-container py-16 sm:py-24 space-y-8 overflow-x-clip">
-      {/* Liquid Transparent Interactive 3D Tech Constellation Stage */}
       <div className="liquid-glass rounded-3xl p-5 sm:p-8 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/10 pb-5">
           <div>
             <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
               <Cpu className="h-3.5 w-3.5" />
-              05 / Interactive 3D Tech Constellation
+              05 / Technical Skills
             </span>
             <h2 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-white">
-              My <span className="text-[#c2a4ff]">Techstack</span>
+              Technical <span className="text-[#c2a4ff]">Skills</span>
             </h2>
             <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/70">
-              Filter by domain or click any glowing 3D orb or skill chip to inspect verified projects &amp; certs.
+              Hover a skill pill to preview context or click any orb / pill to inspect related projects &amp; credentials.
             </p>
           </div>
 
@@ -581,17 +558,15 @@ const TechStack = () => {
           </div>
         </div>
 
-        {/* 3D WebGL Canvas (Desktop & Mobile!) */}
-        <div className="relative h-[340px] sm:h-[440px] lg:h-[490px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(ellipse_at_center,rgba(127,64,255,0.14)_0%,rgba(11,8,14,0.85)_72%)]">
+        <div className="relative h-[320px] sm:h-[420px] lg:h-[460px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(ellipse_at_center,rgba(127,64,255,0.14)_0%,rgba(11,8,14,0.85)_72%)]">
           <div ref={containerRef} className="tech-canvas h-full w-full" />
           <div className="pointer-events-none absolute bottom-3 left-3 sm:left-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/45 px-3 py-1 font-mono text-[10px] text-[#eae5ec]/70 backdrop-blur-md">
             <Sparkles className="h-3 w-3 text-[#c2a4ff]" />
-            Click any orbiting medallion · {TECH_NODES.length} Core Nodes
+            Click any 3D skill orb · {TECH_NODES.length} Core Technologies
           </div>
         </div>
 
-        {/* Dual Kinetic Tech Marquee Strip */}
-        <div className="space-y-2.5 overflow-hidden pt-1">
+        <div className="space-y-2 overflow-hidden pt-1">
           <div className="overflow-hidden">
             <div className="loading-marquee-track gap-2.5">
               {[...MARQUEE_ROW_ONE, ...MARQUEE_ROW_ONE].map((item, idx) => (
@@ -623,19 +598,39 @@ const TechStack = () => {
         </div>
       </div>
 
-      {/* Interactive Liquid-Glass Bento Arsenal Grid */}
+      {/* Live Hover Preview Tooltip Bar */}
+      <AnimatePresence>
+        {hoveredSkill && (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            className="liquid-glass-pill mx-auto flex w-fit items-center gap-2 rounded-full px-4 py-1.5 font-mono text-[11px] text-[#eae5ec]"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
+            <span className="text-[#c2a4ff] font-semibold">{hoveredSkill.label}</span>
+            <span className="text-white/50">·</span>
+            <span className="text-white/75">{hoveredSkill.group}</span>
+            <span className="text-[#38bdf8]">(Click to inspect projects)</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Clean Minimalist 7-Category Bento Pills */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SKILL_GROUPS.map((group) => (
           <div
             key={group.id}
-            className="liquid-glass-card rounded-2xl p-5"
+            className={`liquid-glass-card rounded-2xl p-5 ${
+              group.id === 'coursework' ? 'sm:col-span-2 lg:col-span-3' : ''
+            }`}
           >
             <div className="relative z-10 flex items-center justify-between mb-3.5">
               <p className="font-mono text-xs uppercase tracking-wider text-[#c2a4ff]">
                 {group.label}
               </p>
               <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#eae5ec]/65">
-                {group.items.length} skills
+                {group.items.length}
               </span>
             </div>
             <div className="relative z-10 flex flex-wrap gap-1.5">
@@ -643,6 +638,8 @@ const TechStack = () => {
                 <button
                   key={item}
                   type="button"
+                  onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
+                  onMouseLeave={() => setHoveredSkill(null)}
                   onClick={() => setSelectedSkill(item)}
                   data-cursor="disable"
                   className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs text-[#eae5ec]/90 transition hover:border-[#c2a4ff] hover:bg-[#c2a4ff]/15 hover:text-white"
@@ -655,7 +652,7 @@ const TechStack = () => {
         ))}
       </div>
 
-      {/* Liquid-Glass Skill Proof Pop-Up Modal */}
+      {/* Interactive Skill Pop-Up Modal */}
       <AnimatePresence>
         {skillProof && (
           <motion.div
@@ -686,11 +683,12 @@ const TechStack = () => {
                   <h3 className="mt-2.5 text-xl sm:text-2xl font-semibold text-white">
                     {skillProof.title}
                   </h3>
+                  <p className="mt-1 text-xs text-[#eae5ec]/70">{skillProof.description}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedSkill(null)}
-                  aria-label="Close skill proof"
+                  aria-label="Close skill modal"
                   className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl hover:border-[#c2a4ff]"
                 >
                   <X className="h-4 w-4" />
@@ -707,7 +705,7 @@ const TechStack = () => {
                       {skillProof.projects.map((p) => (
                         <a
                           key={p.id}
-                          href={p.liveUrl || p.githubUrl}
+                          href={p.githubUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs sm:text-sm text-[#eae5ec] transition hover:border-[#c2a4ff]"
@@ -719,18 +717,18 @@ const TechStack = () => {
                     </div>
                   ) : (
                     <p className="rounded-xl border border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-[#eae5ec]/65">
-                      Used across coursework, problem-solving, and cloud/full-stack exploration.
+                      Core technical discipline practiced across KL University coursework and engineering exercises.
                     </p>
                   )}
                 </div>
 
-                <div>
-                  <p className="mb-2.5 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#c2a4ff]">
-                    <Award className="h-3.5 w-3.5" /> Supporting Certifications ({skillProof.certs.length})
-                  </p>
-                  {skillProof.certs.length > 0 ? (
+                {skillProof.certs.length > 0 && (
+                  <div>
+                    <p className="mb-2.5 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#c2a4ff]">
+                      <Award className="h-3.5 w-3.5" /> Supporting Certifications
+                    </p>
                     <div className="space-y-2">
-                      {skillProof.certs.slice(0, 4).map((c) => (
+                      {skillProof.certs.map((c) => (
                         <div
                           key={c.id}
                           className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-[#eae5ec]/85"
@@ -740,12 +738,8 @@ const TechStack = () => {
                         </div>
                       ))}
                     </div>
-                  ) : (
-                    <p className="rounded-xl border border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-[#eae5ec]/65">
-                      Backed by K L University B.Tech CSE foundation &amp; practical engineering builds.
-                    </p>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 <div className="flex gap-2.5 pt-1">
                   <button
@@ -766,7 +760,7 @@ const TechStack = () => {
                     }}
                     className="liquid-glass-pill flex-1 rounded-xl py-2.5 text-xs font-semibold text-[#eae5ec] transition hover:border-[#c2a4ff]"
                   >
-                    View Credentials
+                    Certifications
                   </button>
                 </div>
               </div>

@@ -2,33 +2,35 @@ export interface ProjectItem {
   id: string;
   title: string;
   subtitle: string;
-  category: 'Full-Stack' | 'Cloud & DevOps' | 'AI / ML' | 'IoT & Embedded';
+  category: 'Full-Stack' | 'AI / ML' | 'IoT & Embedded';
   stack: string[];
   summary: string;
   highlights: string[];
   architecture: string[];
   badge: string;
+  isFlagship?: boolean;
   accentFrom: string;
   accentTo: string;
   githubUrl: string;
   liveUrl?: string;
-  articleUrl?: string;
 }
 
 export interface SkillGroup {
   id: string;
   label: string;
+  summary: string;
   items: string[];
 }
 
 export interface TimelineItem {
   id: string;
-  type: 'Education' | 'Leadership' | 'Internship';
+  type: 'Education' | 'Leadership';
   title: string;
   organization: string;
   period: string;
   location?: string;
-  metric?: string;
+  badge?: string;
+  hoverHint: string;
   details: string[];
 }
 
@@ -36,426 +38,246 @@ export interface CertificationItem {
   id: string;
   title: string;
   issuer: string;
-  issued: string;
-  expires?: string;
-  credentialId?: string;
-  scoreBadge?: string;
-  verifyUrl?: string;
-  category: 'Cloud & AI' | 'Backend & DB' | 'Web & Git' | 'Security & Data' | 'Achievements';
+  category: string;
   tag: string;
-}
-
-export interface VisualBadgeItem {
-  id: string;
-  title: string;
-  issuer: string;
-  issued: string;
-  imagePath?: string;
-  emblem?: 'aws' | 'mongodb' | 'cisco-ai' | 'cisco-cyber' | 'cisco-data';
-  verifyUrl?: string;
-  subtitle: string;
+  hoverHint: string;
+  summary: string;
+  skills: string[];
 }
 
 export const PROFILE = {
   name: 'Deepak Kumar',
   shortName: 'Deepak',
   initials: 'DK',
-  roleHeadline: 'Bachelor of Technology in Computer Science and Engineering',
-  rotatingRoles: [
-    'Full-Stack Developer',
-    'AWS Certified Cloud Practitioner (981/1000)',
-    'Java, Spring Boot & React Builder',
-    'Cloud, DevOps & AI Systems Explorer',
-  ],
-  location: 'K L University, Vaddeswaram, AP',
+  degree: 'Bachelor of Technology in Computer Science and Engineering',
+  university: 'KL University',
+  location: 'KL University, Vaddeswaram, Andhra Pradesh',
+  degreePeriod: '2024–2028',
   phone: '+91-9229603191',
   email: '2400031114@kluniversity.in',
   githubHandle: 'github.com/Deepak-yd',
   githubUrl: 'https://github.com/Deepak-yd',
   linkedinHandle: 'linkedin.com/in/deepak-kumar-707a07339',
   linkedinUrl: 'https://www.linkedin.com/in/deepak-kumar-707a07339',
-  credlyUrl: 'https://www.credly.com/users/deepak-kumar.31114',
-  portraitPath: '/images/deepak-portrait.jpg',
-  availability: 'AWS Cloud Certified (981/1000) · Seeking SWE Internships & New Grad Roles',
+  credlyUrl: 'https://www.linkedin.com/in/deepak-kumar-707a07339',
+  availability: 'Seeking Software Engineering Internship & New Graduate Opportunities',
   summary:
-    'Computer Science undergraduate at K L University (CGPA 7.89) and AWS Certified Cloud Practitioner (981/1000) building full-stack platforms with Java, Spring Boot, React.js, Next.js, Node.js, PostgreSQL, MySQL, and MongoDB—alongside cloud governance, cybersecurity, and AI workflows.',
+    'Computer Science undergraduate with hands-on experience developing full-stack applications using Java, Spring Boot, React.js, and PostgreSQL. Strong foundation in Data Structures, Algorithms, Database Management Systems, Operating Systems, and Computer Networks. Interested in backend engineering, cloud technologies, and AI-powered software systems. Seeking Software Engineering Internship and New Graduate opportunities.',
 };
 
 export const HIGHLIGHTS = [
-  { label: 'AWS Certified', value: 'CLF-C02 · Score 981/1000' },
-  { label: 'B.Tech CSE', value: 'K L University · 7.89 CGPA' },
-  { label: 'Core Stack', value: 'Java · Spring · React · SQL/NoSQL' },
-  { label: 'GitHub & Live', value: '6 Public Repos · 3 Live Demos' },
+  {
+    label: 'Education',
+    value: 'B.Tech CSE · KL University (2024–2028)',
+    hint: 'Vaddeswaram, Andhra Pradesh',
+  },
+  {
+    label: 'Full-Stack Core',
+    value: 'Java · Spring Boot · React.js · PostgreSQL',
+    hint: 'REST APIs, Spring Security & JWT Auth',
+  },
+  {
+    label: 'Focus Areas',
+    value: 'Backend Engineering · Cloud · AI Systems',
+    hint: 'AWS, Docker, Linux & AI/ML pipelines',
+  },
+  {
+    label: 'Availability',
+    value: 'SWE Internships & New Graduate Roles',
+    hint: 'Ready to contribute across backend & full-stack teams',
+  },
 ];
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: 'languages',
-    label: 'Languages',
+    label: 'Programming Languages',
+    summary: 'Systems, backend, scripting, and interactive frontend languages.',
     items: ['Java', 'Python', 'C', 'C++', 'JavaScript'],
   },
   {
     id: 'frontend',
-    label: 'Frontend & Design',
-    items: ['React.js', 'Next.js', 'HTML5', 'CSS3', 'Tailwind CSS', 'Vite', 'React Router', 'Figma'],
+    label: 'Frontend Development',
+    summary: 'Component-driven responsive web interfaces and utility-first styling.',
+    items: ['React.js', 'HTML5', 'CSS3', 'Tailwind CSS'],
   },
   {
     id: 'backend',
-    label: 'Backend & Databases',
-    items: [
-      'Spring Boot 3',
-      'Spring Security',
-      'Spring Data JPA',
-      'REST APIs',
-      'JWT Authentication',
-      'Node.js',
-      'Express',
-      'Socket.io',
-      'PostgreSQL',
-      'MySQL',
-      'MongoDB',
-    ],
+    label: 'Backend Development',
+    summary: 'Secure REST API architecture, role-based access control, and stateless auth.',
+    items: ['Spring Boot', 'REST APIs', 'Spring Security', 'JWT Authentication'],
   },
   {
-    id: 'cloud-tools',
-    label: 'Cloud, DevOps & Tools',
-    items: [
-      'Amazon Web Services (AWS)',
-      'Microsoft Azure',
-      'Azure Policy & Automanage',
-      'Docker',
-      'Kubernetes',
-      'Terraform',
-      'Linux',
-      'Git',
-      'GitHub',
-      'VS Code',
-      'Jupyter',
-      'Maven',
-      'Postman',
-      'IntelliJ IDEA',
-      'Arduino IDE',
-    ],
+    id: 'databases',
+    label: 'Databases',
+    summary: 'Relational schema design, querying, and transactional integrity.',
+    items: ['PostgreSQL', 'MySQL'],
   },
   {
-    id: 'data-ai',
-    label: 'AI, Security & Data',
-    items: [
-      'AI / ML',
-      'Computer Vision',
-      'Data Analysis',
-      'Big Data',
-      'Data Modeling',
-      'Cybersecurity',
-      'Microsoft Power BI',
-      'Microsoft Excel',
-    ],
+    id: 'cloud',
+    label: 'Cloud & Systems',
+    summary: 'Cloud deployment primitives, containerization, and Linux environments.',
+    items: ['AWS', 'Docker', 'Linux'],
   },
   {
-    id: 'core-cs',
-    label: 'Core CS & Leadership',
+    id: 'tools',
+    label: 'Developer Tools',
+    summary: 'Version control, build automation, IDE workflows, and API testing.',
+    items: ['Git', 'GitHub', 'VS Code', 'Maven', 'Postman', 'IntelliJ IDEA'],
+  },
+  {
+    id: 'coursework',
+    label: 'Core CS & Coursework',
+    summary: 'Foundational computer science theory, mathematics, and hardware systems.',
     items: [
       'Data Structures',
-      'Advanced Data Structures',
-      'Algorithms',
-      'Object-Oriented Programming',
+      'Design & Analysis of Algorithms',
+      'OOP',
       'DBMS',
       'Operating Systems',
       'Computer Networks',
-      'System Design',
-      'LaTeX',
-      'Team Management',
-      'Strategy',
+      'AI & ML',
+      'Cloud Infrastructure & Services',
+      'Full Stack Application Development',
+      'Front-End Development Frameworks',
+      'Discrete Mathematics',
+      'Linear Algebra',
+      'Probability & Statistics',
+      'Digital Design',
+      'Computer Architecture',
     ],
   },
 ];
 
 export const MARQUEE_ROW_ONE = [
-  'AWS Certified (981/1000)',
-  'Java 17',
-  'Spring Boot 3',
+  'Java',
+  'Spring Boot',
   'React.js',
-  'Next.js',
-  'Node.js',
-  'MongoDB',
   'PostgreSQL',
-  'MySQL',
+  'Spring Security',
+  'JWT Authentication',
+  'REST APIs',
   'Tailwind CSS',
 ];
 
 export const MARQUEE_ROW_TWO = [
-  'Microsoft Azure',
+  'Python',
+  'AWS',
   'Docker',
-  'Kubernetes',
-  'Terraform',
-  'Socket.io',
-  'Data Analytics',
-  'Cybersecurity',
-  'Power BI',
-  'GitHub Foundations',
-  'Arduino IDE',
+  'Linux',
+  'MySQL',
+  'Git & GitHub',
+  'Maven',
+  'Postman',
 ];
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: 'nexus-hub',
-    title: 'Nexus Hub – Student Info & LMS Portal',
-    subtitle: 'Role-Based ERP + LMS · React 18 & Spring Boot 3',
-    category: 'Full-Stack',
-    stack: ['React 18', 'Vite', 'Tailwind CSS', 'Java 17', 'Spring Boot 3', 'Spring Security', 'JWT', 'MySQL 8'],
-    summary:
-      'A role-based Student Information and Learning Management Portal featuring dedicated student, faculty, administrator, and LMS workspaces.',
-    highlights: [
-      'Built React 18 + Vite + React Router + Tailwind CSS frontend with student, faculty, admin, and LMS pages.',
-      'Engineered Java 17 + Spring Boot 3 REST API with Spring Security, JWT authentication, and Spring Data JPA.',
-      'Modeled MySQL 8 entities covering users, enrollments, assignments, attendance, marks, audit logs, and system topology.',
-    ],
-    architecture: [
-      'React 18 + Tailwind SPA routing across /api/auth, /api/dashboard, /api/lms, and /api/admin',
-      'Spring Boot 3 + Spring Security + JWT stateless RBAC backend',
-      'MySQL 8 relational schema managed via Hibernate / JPA',
-    ],
-    badge: 'GitHub · Java + React',
-    accentFrom: 'from-cyan-500/25',
-    accentTo: 'to-indigo-500/20',
-    githubUrl: 'https://github.com/Deepak-yd/Nexus-Hub',
-  },
-  {
-    id: 'zippy-ecommerce',
-    title: 'Zippy – Quick-Commerce Platform',
-    subtitle: 'Live Multi-Vendor E-Commerce & Real-Time Tracking',
-    category: 'Full-Stack',
-    stack: ['React.js', 'Vite', 'Tailwind CSS', 'Express', 'Socket.io', 'MongoDB', 'Razorpay', 'Cloudinary'],
-    summary:
-      'Full-stack quick-commerce platform supporting live product browsing, multi-vendor ordering, Razorpay payments, and real-time WebSocket order tracking.',
-    highlights: [
-      'Built responsive React + Vite + Tailwind CSS storefront deployed on Vercel.',
-      'Developed Express + Socket.io + Mongoose backend deployed on Render for real-time order updates.',
-      'Integrated Razorpay payment gateway and Cloudinary media management.',
-    ],
-    architecture: [
-      'Vercel-hosted React + Vite client with live WebSocket order tracking UI',
-      'Express + Socket.io API server handling multi-vendor orders and Razorpay checkout',
-      'MongoDB Atlas / Mongoose persistence paired with Cloudinary media CDN',
-    ],
-    badge: 'Live on Vercel',
-    accentFrom: 'from-emerald-500/25',
-    accentTo: 'to-cyan-500/20',
-    githubUrl: 'https://github.com/Deepak-yd/zippy',
-    liveUrl: 'https://zippy-frontend-main.vercel.app',
-  },
-  {
-    id: 'prohire-platform',
-    title: 'ProHire – Professional Hiring Platform',
-    subtitle: 'Full-Stack Talent Discovery, Chat & Project Tracking',
-    category: 'Full-Stack',
-    stack: ['React.js', 'Vite', 'Spring Boot', 'PostgreSQL', 'REST APIs'],
-    summary:
-      'A full-stack hiring marketplace connecting clients with professionals—featuring discovery, direct chat, hiring workflows, and a project tracking dashboard.',
-    highlights: [
-      'Built a full-stack Professional Hiring Platform using React + Vite on the frontend and Spring Boot + PostgreSQL on the backend.',
-      'Enabled users to discover professionals, hire talent, communicate via integrated chat, and track ongoing projects through a dashboard.',
-      'Deployed live on Vercel with a published technical case write-up on LinkedIn.',
-    ],
-    architecture: [
-      'React + Vite responsive frontend deployed on Vercel',
-      'Spring Boot REST API layer handling talent matching, hiring states, and chat',
-      'PostgreSQL database managing user profiles, conversations, and project milestones',
-    ],
-    badge: 'Live on Vercel',
-    accentFrom: 'from-sky-500/25',
-    accentTo: 'to-cyan-500/20',
-    githubUrl: 'https://github.com/Deepak-yd/Prohire',
-    liveUrl: 'https://prohire-eight.vercel.app/',
-    articleUrl: 'https://www.linkedin.com/pulse/prohire-professional-hiring-platform-deepak-kumar-dx1hc/',
-  },
-  {
-    id: 'madhur-sweets',
-    title: 'Madhur Sweets – Next.js Web Storefront',
-    subtitle: 'Modern E-Commerce Brand Experience on Vercel',
-    category: 'Full-Stack',
-    stack: ['Next.js', 'React', 'JavaScript', 'Vercel'],
-    summary:
-      'A Next.js web application crafted for Madhur Sweets with fast client routing, modern typography, and live production deployment on Vercel.',
-    highlights: [
-      'Built with Next.js App Router and Geist font optimization.',
-      'Deployed to production on Vercel with responsive mobile-first layouts.',
-    ],
-    architecture: [
-      'Next.js App Router storefront optimized for fast page transitions',
-      'Production hosting on Vercel edge network',
-    ],
-    badge: 'Live on Vercel',
-    accentFrom: 'from-amber-500/20',
-    accentTo: 'to-rose-500/20',
-    githubUrl: 'https://github.com/Deepak-yd/Madhur-Sweets',
-    liveUrl: 'https://madhur-sweets.vercel.app',
-  },
-  {
-    id: 'azure-vm-automanage',
-    title: 'Azure Automanage VM Best Practice Enforcement',
-    subtitle: 'Cloud Governance & Azure Policy Automation',
-    category: 'Cloud & DevOps',
-    stack: ['Microsoft Azure', 'Azure Automanage', 'Azure Policy', 'Cloud Governance'],
-    summary:
-      'Cloud operations repository demonstrating automated Azure VM best-practice enforcement using Azure Automanage and Azure Policy.',
-    highlights: [
-      'Configured Azure Automanage and Azure Policy to enforce virtual machine security and operational baselines.',
-      'Documented cloud governance automation practices on GitHub.',
-    ],
-    architecture: [
-      'Azure Policy compliance definitions evaluating VM configuration posture',
-      'Azure Automanage profile applying automated best-practice onboarding',
-    ],
-    badge: 'Azure Governance',
-    accentFrom: 'from-blue-500/25',
-    accentTo: 'to-cyan-500/20',
-    githubUrl: 'https://github.com/Deepak-yd/Azure-Automanages-VM-Best-Practice-Enforcement',
-  },
-  {
     id: 'college-erp',
     title: 'College ERP Management System',
-    subtitle: 'Full-Stack Academic & Institutional Platform (2025)',
+    subtitle: 'Role-Based Academic & Institutional ERP Platform',
     category: 'Full-Stack',
-    stack: ['React.js', 'Spring Boot', 'PostgreSQL', 'REST APIs', 'Role-Based Auth'],
+    badge: 'Flagship Project',
+    isFlagship: true,
+    stack: ['React.js', 'Spring Boot', 'Spring Security', 'JWT', 'PostgreSQL'],
     summary:
-      'A full-stack ERP platform built to unify student, faculty, and academic record workflows with secure role-based access and responsive UI.',
+      'Full-stack ERP platform unifying student, faculty, and academic record workflows with Spring Boot REST APIs and JWT security.',
     highlights: [
       'Developed a full-stack ERP platform for managing students, faculty, and academic records.',
       'Built REST APIs with Spring Boot and integrated PostgreSQL for secure data management.',
-      'Implemented authentication, role-based authorization, and CRUD operations.',
+      'Implemented authentication, role-based authorization, and CRUD operations alongside a responsive React.js frontend.',
     ],
     architecture: [
-      'React.js SPA client communicating over typed REST endpoints',
-      'Spring Boot service layer enforcing role-based authorization',
-      'PostgreSQL relational schema for student, faculty, and academic records',
+      'Responsive React.js SPA with role-aware dashboards (Student, Faculty, Admin)',
+      'Spring Boot REST API tier secured via Spring Security & stateless JWT tokens',
+      'PostgreSQL relational database handling enrollments, faculty modules, and academic records',
     ],
-    badge: 'Role-Based Auth',
-    accentFrom: 'from-emerald-500/25',
-    accentTo: 'to-teal-500/20',
+    accentFrom: 'from-violet-500/25',
+    accentTo: 'to-cyan-500/20',
     githubUrl: 'https://github.com/Deepak-yd',
   },
   {
     id: 'damage-claim-ai',
     title: 'AI-Powered Multi-Modal Damage Claim Verification System',
-    subtitle: 'Automated Vehicle Damage Assessment Pipeline (2025)',
+    subtitle: 'Automated Vehicle Damage Image & Claim Analysis Pipeline',
     category: 'AI / ML',
-    stack: ['Python', 'AI/ML', 'Computer Vision', 'Image Analysis'],
+    badge: 'AI / ML Project',
+    stack: ['Python', 'AI/ML'],
     summary:
-      'An AI-powered verification engine that cross-checks vehicle damage imagery with claim details through an extensible automated analysis pipeline.',
+      'AI-powered verification application analyzing vehicle damage imagery alongside structured claim records.',
     highlights: [
       'Built an AI-powered application to verify vehicle damage claims using images and claim details.',
-      'Integrated Computer Vision image-analysis workflow to support automated claim validation.',
+      'Developed an image-analysis workflow to support automated claim validation.',
       'Designed a modular architecture suitable for future machine learning model enhancements.',
     ],
     architecture: [
-      'Multi-modal ingestion pairing vehicle damage photos with structured claim fields',
-      'Automated Computer Vision image-analysis workflow for damage verification',
-      'Modular ML pipeline interface ready for pluggable model upgrades',
+      'Multi-modal ingestion pipeline combining claim metadata with vehicle damage imagery',
+      'Automated image-analysis engine for structured claim consistency checks',
+      'Extensible modular Python ML pipeline designed for future model upgrades',
     ],
-    badge: 'AI & Computer Vision',
-    accentFrom: 'from-indigo-500/25',
-    accentTo: 'to-cyan-500/20',
-    githubUrl: 'https://github.com/Deepak-yd',
-  },
-  {
-    id: 'hackerrank-ai-agent',
-    title: 'HackerRank Orchestrate AI Agent',
-    subtitle: 'Deployed Autonomous Agent · Rank #1286 / 1,773',
-    category: 'AI / ML',
-    stack: ['AI Agents', 'Orchestration', 'Python', 'Deployment'],
-    summary:
-      'Built and deployed an AI Agent for the HackerRank Orchestrate June 2026 Edition challenge, securing Rank #1286 among 1,773 global participants.',
-    highlights: [
-      'Built and deployed a live AI Agent during HackerRank Orchestrate – June 2026 Edition.',
-      'Achieved Rank #1286 out of 1,773 participants in competitive agent orchestration.',
-    ],
-    architecture: [
-      'Prompted & tool-orchestrated AI agent pipeline evaluated under timed challenge constraints',
-      'End-to-end deployment tested against multi-step automated tasks',
-    ],
-    badge: 'Rank #1286 / 1773',
-    accentFrom: 'from-violet-500/25',
-    accentTo: 'to-emerald-500/20',
+    accentFrom: 'from-cyan-500/25',
+    accentTo: 'to-indigo-500/20',
     githubUrl: 'https://github.com/Deepak-yd',
   },
   {
     id: 'iot-smart-solution',
     title: 'IoT Smart Solution Project',
-    subtitle: 'Hardware-Integrated Smart System · IoT Tech Expo 2024',
+    subtitle: 'KL University IoT Tech Expo Showcase',
     category: 'IoT & Embedded',
-    stack: ['IoT', 'Embedded Systems', 'Arduino IDE', 'Sensors'],
+    badge: 'Meritorious Certificate',
+    stack: ['IoT', 'Embedded Systems'],
     summary:
-      'An IoT-based smart solution engineered and demonstrated live at the K L University IoT Tech Expo 2024, earning a Meritorious Certificate.',
+      'Hardware-integrated IoT solution built and demonstrated at the KL University IoT Tech Expo.',
     highlights: [
-      'Developed an IoT-based solution showcased at the K L University IoT Tech Expo 2024.',
-      'Awarded the Meritorious Certificate for outstanding contribution and performance.',
+      'Developed an IoT-based solution showcased at the KL University IoT Tech Expo.',
+      'Awarded a Meritorious Certificate for outstanding contribution.',
     ],
     architecture: [
-      'Embedded sensor & Arduino controller integration for real-world telemetry',
-      'Live hardware demonstration validated at K L University IoT Tech Expo 2024',
+      'Sensor acquisition and embedded microcontroller logic layer',
+      'Live system prototype showcased and recognized at KL University IoT Tech Expo',
     ],
-    badge: 'Meritorious Certificate',
     accentFrom: 'from-emerald-500/25',
     accentTo: 'to-teal-500/20',
     githubUrl: 'https://github.com/Deepak-yd',
   },
 ];
 
-export const TIMELINE: TimelineItem[] = [
-  {
-    id: 'ds-internship',
-    type: 'Internship',
-    title: 'Data Science Master Virtual Internship',
-    organization: 'EduSkills Academy',
-    period: 'Oct 2026',
-    details: [
-      'Applied Data Analysis, Big Data, Data Modeling, and structured data workflows.',
-      'Earned Internship Completion Certificate (Credential ID: 4c7e8aed3e8d9537e7b4).',
-    ],
-  },
-  {
-    id: 'klu-btech',
-    type: 'Education',
-    title: 'Bachelor of Technology, Computer Science and Engineering',
-    organization: 'K L University',
-    location: 'Vaddeswaram, Andhra Pradesh',
-    period: '2024 – 2028',
-    metric: 'CGPA: 7.89',
-    details: [
-      'Core focus on Full-Stack Development, Cloud Computing (AWS & Azure), Backend Engineering, and AI/ML.',
-      'Awarded Meritorious Certificate at IoT Tech Expo 2024 and ranked #1286/1773 in HackerRank Orchestrate.',
-    ],
-  },
-  {
-    id: 'kutumb',
-    type: 'Leadership',
-    title: 'Coordinator',
-    organization: 'Kutumb Society, K L University',
-    period: 'Jan 2025 – Present',
-    details: [
-      'Coordinated cultural events for North Indian students and student engagement activities across campus.',
-    ],
-  },
+export const LEADERSHIP_ITEMS: TimelineItem[] = [
   {
     id: 'codm-club',
     type: 'Leadership',
-    title: 'Team Leader – CODM',
-    organization: 'KL eSports Club',
+    title: 'Team Leader',
+    organization: 'CODM eSports Club',
     period: 'Dec 2024 – Present',
-    details: [
-      'Led the CODM eSports team in university tournaments, strategy, and practice sessions.',
-    ],
+    badge: 'Leadership',
+    hoverHint: 'Team coordination, practice sessions & tournaments',
+    details: ['Led team coordination, practice sessions, and tournament participation.'],
   },
   {
-    id: 'apsche-eh-internship',
-    type: 'Internship',
-    title: 'Ethical Hacking Short-Term & Virtual Internships (120-hr + 10-week)',
-    organization: 'APSCHE, AICTE & EduSkills Academy',
-    period: 'Jul – Sep 2025',
+    id: 'kutumb-society',
+    type: 'Leadership',
+    title: 'Coordinator',
+    organization: 'Kutumb Society, KL University',
+    period: 'Jan 2025 – Present',
+    badge: 'Leadership',
+    hoverHint: 'Cultural events & student engagement initiatives',
+    details: ['Coordinated cultural events and student engagement activities.'],
+  },
+];
+
+export const EDUCATION_ITEMS: TimelineItem[] = [
+  {
+    id: 'klu-btech',
+    type: 'Education',
+    title: 'Bachelor of Technology in Computer Science and Engineering',
+    organization: 'KL University',
+    location: 'Vaddeswaram, Andhra Pradesh',
+    period: '2024 – 2028',
+    badge: 'B.Tech CSE',
+    hoverHint: 'Undergraduate degree focused on Backend, Cloud & AI Systems',
     details: [
-      'Completed 120-hour APSCHE Short-Term Internship and 10-week AICTE Virtual Internship in Ethical Hacking.',
-      'Gained hands-on exposure to penetration testing, network security, and vulnerability assessment.',
+      'Coursework spans Data Structures, Algorithms, DBMS, Operating Systems, Computer Networks, Cloud Infrastructure, and AI & ML.',
+      'Applied engineering skills across full-stack ERP development, multi-modal AI pipelines, and IoT systems.',
     ],
   },
   {
@@ -464,8 +286,9 @@ export const TIMELINE: TimelineItem[] = [
     title: 'CBSE Class XII',
     organization: 'Delhi Public School, Dhanbad',
     period: '2024',
-    metric: '59.4%',
-    details: ['Completed Senior Secondary education under CBSE board.'],
+    badge: 'Senior Secondary',
+    hoverHint: 'Completed Senior Secondary Education (CBSE)',
+    details: ['Completed CBSE Class XII Senior Secondary education at Delhi Public School, Dhanbad.'],
   },
   {
     id: 'kids-garden-x',
@@ -473,222 +296,60 @@ export const TIMELINE: TimelineItem[] = [
     title: 'CBSE Class X',
     organization: 'Kids Garden Secondary School, Dhanbad',
     period: '2022',
-    metric: '58.2%',
-    details: ['Completed Secondary education under CBSE board.'],
+    badge: 'Secondary',
+    hoverHint: 'Completed Secondary Education (CBSE)',
+    details: ['Completed CBSE Class X Secondary education at Kids Garden Secondary School, Dhanbad.'],
   },
 ];
 
-export const BADGE_WALLET: VisualBadgeItem[] = [
-  {
-    id: 'badge-aws-ccp',
-    title: 'AWS Certified Cloud Practitioner',
-    issuer: 'Amazon Web Services (AWS)',
-    issued: 'Jul 25, 2026',
-    emblem: 'aws',
-    verifyUrl: 'https://www.credly.com/badges/b8e53326-8c36-4080-9dc7-11cf631c2333/linked_in_profile',
-    subtitle: 'Score 981 / 1000',
-  },
-  {
-    id: 'badge-cisco-ai',
-    title: 'Apply AI: Analyze Customer Reviews',
-    issuer: 'Cisco Networking Academy',
-    issued: 'Jul 20, 2026',
-    imagePath: '/badges/cisco-apply-ai.png',
-    verifyUrl: 'https://www.credly.com/badges/b96d5101-7dd7-43b1-af3c-1186152a7e73/linked_in_profile',
-    subtitle: 'Verified Credly Badge',
-  },
-  {
-    id: 'badge-ibm-web',
-    title: 'Getting Started with Front-End and Web Development',
-    issuer: 'IBM Developer Skills Network',
-    issued: 'Oct 30, 2025',
-    imagePath: '/badges/ibm-frontend.png',
-    verifyUrl: 'https://www.credly.com/badges/ae82c94c-a0d1-4081-9479-0c57f285a105/linked_in_profile',
-    subtitle: 'IBM Digital Credential',
-  },
-  {
-    id: 'badge-mongodb-doc',
-    title: 'From Relational Model (SQL) to MongoDB Document Model',
-    issuer: 'MongoDB',
-    issued: 'Oct 13, 2026',
-    emblem: 'mongodb',
-    verifyUrl: 'https://www.credly.com/users/deepak-kumar.31114',
-    subtitle: 'Credly Badge Wallet',
-  },
-  {
-    id: 'badge-cisco-cyber',
-    title: 'Junior Cybersecurity Analyst Career Path',
-    issuer: 'Cisco Networking Academy',
-    issued: 'Aug 17, 2026',
-    emblem: 'cisco-cyber',
-    verifyUrl: 'https://www.credly.com/users/deepak-kumar.31114',
-    subtitle: 'Credly Badge Wallet',
-  },
-];
+export const TIMELINE: TimelineItem[] = [...LEADERSHIP_ITEMS, ...EDUCATION_ITEMS];
 
 export const CERTIFICATIONS: CertificationItem[] = [
   {
-    id: 'aws-ccp',
-    title: 'AWS Certified Cloud Practitioner (CLF-C02)',
-    issuer: 'Amazon Web Services Training & Certification',
-    issued: 'Jul 25, 2026',
-    expires: 'Jul 25, 2029',
-    credentialId: '1107932495d947ffb1a727b049e3423d',
-    scoreBadge: 'Score: 981 / 1000',
-    verifyUrl: 'https://aws.amazon.com/verification',
-    category: 'Cloud & AI',
-    tag: 'Score 981/1000',
+    id: 'aicte-eh-internship',
+    title: 'Ethical Hacking Virtual Internship',
+    issuer: 'AICTE and EduSkills Academy',
+    category: 'Security',
+    tag: 'Virtual Internship',
+    hoverHint: 'Applied cybersecurity & vulnerability assessment workflows',
+    summary:
+      'Completed virtual internship focused on ethical hacking fundamentals, threat identification, and network security assessment.',
+    skills: ['Network Security', 'Ethical Hacking', 'Vulnerability Assessment'],
   },
   {
-    id: 'mongodb-java',
-    title: 'MongoDB Java Developer Path',
-    issuer: 'MongoDB, Inc.',
-    issued: 'May 22, 2026',
-    credentialId: 'MDBakf4sn7sgs',
-    category: 'Backend & DB',
-    tag: 'MongoDB Java',
-  },
-  {
-    id: 'mongodb-sql-doc',
-    title: 'From Relational Model (SQL) to MongoDB Document Model',
-    issuer: 'MongoDB',
-    issued: 'Oct 13, 2026',
-    category: 'Backend & DB',
-    tag: 'NoSQL Modeling',
-  },
-  {
-    id: 'cisco-modern-ai',
-    title: 'Introduction to Modern AI',
-    issuer: 'Cisco Networking Academy',
-    issued: 'Aug 17, 2026',
-    category: 'Cloud & AI',
-    tag: 'Modern AI',
-  },
-  {
-    id: 'cisco-insights-ai',
-    title: 'Find Insights with AI',
-    issuer: 'Cisco Networking Academy',
-    issued: 'Jul 20, 2026',
-    category: 'Cloud & AI',
-    tag: 'AI Insights',
-  },
-  {
-    id: 'cisco-apply-ai',
-    title: 'Apply AI: Analyze Customer Reviews',
-    issuer: 'Cisco Networking Academy · KL University',
-    issued: 'Jul 20, 2026',
-    credentialId: 'f7c29df5-4a55-4ab8-85d6-f1c8f6efa6b7',
-    verifyUrl: 'https://www.credly.com/badges/b96d5101-7dd7-43b1-af3c-1186152a7e73/linked_in_profile',
-    category: 'Cloud & AI',
-    tag: 'Applied AI',
-  },
-  {
-    id: 'cisco-cyber',
-    title: 'Junior Cybersecurity Analyst Career Path',
-    issuer: 'Cisco Networking Academy',
-    issued: 'Aug 17, 2026',
-    category: 'Security & Data',
-    tag: 'Cybersecurity',
-  },
-  {
-    id: 'cisco-data',
-    title: 'Data Analytics Essentials',
-    issuer: 'Cisco Networking Academy',
-    issued: 'Aug 17, 2026',
-    category: 'Security & Data',
-    tag: 'Data Analytics',
-  },
-  {
-    id: 'eduskills-ds',
-    title: 'Data Science Master Virtual Internship',
+    id: 'eduskills-eh-cert',
+    title: 'Ethical Hacking Certification',
     issuer: 'EduSkills Academy',
-    issued: 'Oct 2026',
-    credentialId: '4c7e8aed3e8d9537e7b4',
-    verifyUrl: 'https://certificate.eduskillsfoundation.org/verify/4c7e8aed3e8d9537e7b4/4c7e8aed3e8d9537e7b4',
-    category: 'Security & Data',
-    tag: 'Data Science',
+    category: 'Security',
+    tag: 'Certification',
+    hoverHint: 'Core security concepts, defensive testing & analysis',
+    summary:
+      'Earned formal certification validating ethical hacking methodology, system hardening concepts, and security testing practices.',
+    skills: ['Cybersecurity', 'System Hardening', 'Security Analysis'],
   },
   {
-    id: 'datacamp-github',
-    title: 'GitHub Foundations (9 HR)',
-    issuer: 'DataCamp',
-    issued: 'Sep 22, 2026',
-    credentialId: '#945,850',
-    category: 'Web & Git',
-    tag: 'GitHub',
+    id: 'ibm-skillsbuild-frontend',
+    title: 'IBM SkillsBuild: Getting Started with Front-End and Web Development',
+    issuer: 'IBM SkillsBuild',
+    category: 'Frontend',
+    tag: 'Web Development',
+    hoverHint: 'HTML5, CSS3, JavaScript & responsive web UI basics',
+    summary:
+      'Completed IBM SkillsBuild curriculum covering foundational front-end engineering, semantic HTML5, CSS styling, and responsive design.',
+    skills: ['HTML5', 'CSS3', 'JavaScript', 'Front-End Web'],
   },
   {
-    id: 'datacamp-git',
-    title: 'Intermediate Git (2 HR)',
-    issuer: 'DataCamp',
-    issued: 'Sep 22, 2026',
-    credentialId: '#49,270,287',
-    category: 'Web & Git',
-    tag: 'Git',
-  },
-  {
-    id: 'meta-fe',
-    title: 'Introduction to Front-End Development',
-    issuer: 'Meta · Coursera',
-    issued: 'Nov 6, 2025',
-    credentialId: 'JM5I3GJX7Q3Y',
-    verifyUrl: 'https://coursera.org/verify/JM5I3GJX7Q3Y',
-    category: 'Web & Git',
-    tag: 'Frontend',
-  },
-  {
-    id: 'ibm-fe',
-    title: 'Getting Started with Front-End and Web Development',
-    issuer: 'IBM · Coursera',
-    issued: 'Oct 30, 2025',
-    credentialId: 'VPQYM7AD4MTF',
-    verifyUrl: 'https://coursera.org/verify/VPQYM7AD4MTF',
-    category: 'Web & Git',
-    tag: 'Web Dev',
-  },
-  {
-    id: 'aicte-eh',
-    title: 'Ethical Hacking Virtual Internship & Certification',
-    issuer: 'AICTE, APSCHE & EduSkills Academy',
-    issued: 'Jul – Sep 2025',
-    category: 'Security & Data',
-    tag: 'Ethical Hacking',
-  },
-  {
-    id: 'scaler-ai',
-    title: 'Scaler Masterclass: Cracking AI Roles (OpenAI, Emergent)',
-    issuer: 'Scaler',
-    issued: 'Sep 24, 2026',
-    category: 'Achievements',
-    tag: 'Masterclass',
-  },
-  {
-    id: 'cambridge-b1',
+    id: 'cambridge-linguaskill',
     title: 'Cambridge English Linguaskill General Test',
-    issuer: 'Cambridge English · CEFR Level B1',
-    issued: 'Oct 2024',
-    category: 'Achievements',
+    issuer: 'Cambridge English',
+    category: 'Communication',
     tag: 'CEFR B1',
+    hoverHint: 'Certified English proficiency at CEFR B1 level',
+    summary:
+      'Achieved CEFR Level B1 in the Cambridge English Linguaskill General Test across reading, listening, writing, and speaking communication.',
+    skills: ['Technical Communication', 'CEFR B1 Certified'],
   },
 ];
 
-export const COURSEWORK = [
-  'Data Structures',
-  'Advanced Data Structures',
-  'Design and Analysis of Algorithms',
-  'Object-Oriented Programming',
-  'Database Management Systems',
-  'Operating Systems',
-  'Computer Networks',
-  'Artificial Intelligence and Machine Learning',
-  'Cloud Infrastructure and Services',
-  'Full Stack Application Development',
-  'Front End Development Frameworks',
-  'Discrete Mathematics',
-  'Linear Algebra',
-  'Probability and Statistics',
-  'Mathematical Optimization',
-  'Digital Design',
-  'Computer Architecture',
-  'Fundamentals of IoT and Sensors',
-];
+export const COURSEWORK: string[] =
+  SKILL_GROUPS.find((g) => g.id === 'coursework')?.items ?? [];

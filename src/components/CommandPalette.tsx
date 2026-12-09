@@ -100,13 +100,6 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
         hint: 'External',
         action: () => window.open(PROFILE.linkedinUrl, '_blank', 'noopener,noreferrer'),
       },
-      {
-        id: 'act-credly',
-        group: 'Quick Actions',
-        label: 'Open Credly Badge Wallet',
-        hint: 'External',
-        action: () => window.open(PROFILE.credlyUrl, '_blank', 'noopener,noreferrer'),
-      },
     ];
 
     const all = [...quickActions, ...sections, ...projectItems];

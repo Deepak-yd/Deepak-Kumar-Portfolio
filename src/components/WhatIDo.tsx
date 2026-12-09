@@ -92,25 +92,24 @@ const WhatIDo = () => {
             <div className="what-content-in">
               <div className="flex items-center gap-2.5">
                 <Code2 className="h-5 w-5 text-[#c2a4ff]" />
-                <h3>DEVELOP</h3>
+                <h3>FULL-STACK</h3>
               </div>
-              <h4>Full-Stack Engineering</h4>
+              <h4>Java, Spring Boot &amp; React.js</h4>
               <p>
-                Building secure, production-ready web platforms with role-based auth, real-time
-                APIs, and responsive interfaces across Java, Spring Boot, React, and Next.js.
+                Building scalable applications with Spring Boot REST APIs, Spring Security, JWT
+                authentication, React.js interfaces, and PostgreSQL databases.
               </p>
               <h5>Skillset &amp; tools</h5>
               <div className="what-content-flex">
-                <div className="what-tags">Java 17</div>
-                <div className="what-tags">Spring Boot 3</div>
+                <div className="what-tags">Java</div>
+                <div className="what-tags">Spring Boot</div>
+                <div className="what-tags">Spring Security</div>
+                <div className="what-tags">JWT Auth</div>
+                <div className="what-tags">REST APIs</div>
                 <div className="what-tags">React.js</div>
-                <div className="what-tags">Next.js</div>
-                <div className="what-tags">Node.js</div>
-                <div className="what-tags">PostgreSQL</div>
-                <div className="what-tags">MongoDB</div>
-                <div className="what-tags">MySQL</div>
                 <div className="what-tags">Tailwind CSS</div>
-                <div className="what-tags">JWT / Security</div>
+                <div className="what-tags">PostgreSQL</div>
+                <div className="what-tags">MySQL</div>
               </div>
               <div className="what-arrow"></div>
             </div>
@@ -136,23 +135,21 @@ const WhatIDo = () => {
                 <Cloud className="h-5 w-5 text-[#c2a4ff]" />
                 <h3>CLOUD &amp; AI</h3>
               </div>
-              <h4>Cloud, Security &amp; Intelligent Systems</h4>
+              <h4>Backend Systems, Cloud &amp; AI/ML</h4>
               <p>
-                Designing cloud architectures (AWS CLF-C02 981/1000 &amp; Azure Policy), multi-modal
-                AI verification pipelines, cybersecurity practices, and IoT solutions.
+                Applying Data Structures, Algorithms, DBMS, OS, and Computer Networks alongside
+                AWS, Docker, Linux, and Python AI-powered architectures.
               </p>
               <h5>Skillset &amp; tools</h5>
               <div className="what-content-flex">
-                <div className="what-tags">AWS (981/1000)</div>
-                <div className="what-tags">Microsoft Azure</div>
-                <div className="what-tags">Docker</div>
-                <div className="what-tags">Kubernetes</div>
-                <div className="what-tags">Terraform</div>
                 <div className="what-tags">Python</div>
-                <div className="what-tags">AI / ML</div>
-                <div className="what-tags">Cybersecurity</div>
-                <div className="what-tags">Power BI</div>
-                <div className="what-tags">IoT / Arduino</div>
+                <div className="what-tags">C / C++</div>
+                <div className="what-tags">AWS</div>
+                <div className="what-tags">Docker</div>
+                <div className="what-tags">Linux</div>
+                <div className="what-tags">AI &amp; ML</div>
+                <div className="what-tags">Git / GitHub</div>
+                <div className="what-tags">Maven / Postman</div>
               </div>
               <div className="what-arrow"></div>
             </div>

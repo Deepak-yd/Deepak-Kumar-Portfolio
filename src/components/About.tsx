@@ -1,8 +1,8 @@
 import { AnimatePresence, motion, MotionValue, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowUpRight,
-  Award,
   CheckCircle2,
+  Cpu,
   GitBranch,
   GraduationCap,
   Layers,
@@ -11,58 +11,54 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { HIGHLIGHTS, PROFILE, SKILL_GROUPS } from '../data/resume';
+import { COURSEWORK, EDUCATION_ITEMS, HIGHLIGHTS, PROFILE } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
 import './styles/About.css';
 
-const ABOUT_TEXT =
-  'Computer Science undergraduate at K L University (7.89 CGPA) and AWS Certified Cloud Practitioner (981/1000) engineering scalable full-stack platforms, cloud governance systems, and interactive AI experiences.';
+const ICONS = [GraduationCap, Layers, Cpu, GitBranch];
 
-const ICONS = [Award, GraduationCap, Layers, GitBranch];
-
-const DOSSIER_DETAILS: Record<
+const DOSSIER_SECTIONS: Record<
   string,
   { headline: string; points: string[]; ctaLabel: string; ctaHref: string }
 > = {
-  'AWS Certified': {
-    headline: 'AWS Certified Cloud Practitioner · Score 981 / 1000',
-    points: [
-      'Validated across Cloud Concepts, Security & Compliance, Core AWS Services, and Billing Optimization.',
-      'Scored 981/1000 on CLF-C02 with active credential valid Jul 2026 – Jul 2029.',
-      'Applied cloud governance principles in Azure Automanage Policy Automation and AWS workloads.',
-    ],
-    ctaLabel: 'Inspect Credentials',
-    ctaHref: '#credentials',
-  },
-  'B.Tech CSE': {
-    headline: 'K L University · Computer Science & Engineering (2024–2028)',
-    points: [
-      'Maintaining a strong 7.89 CGPA across Core CS: Data Structures, Algorithms, OS, DBMS & Networks.',
-      'Team Leader at KL eSports Club—managing event strategy, logistics, and cross-functional teams.',
-      'Completed 120h APSCHE Ethical Hacking & AICTE Data Science Virtual Internships.',
-    ],
-    ctaLabel: 'View Timeline',
+  Education: {
+    headline: `${PROFILE.degree} · ${PROFILE.university} (${PROFILE.degreePeriod})`,
+    points: EDUCATION_ITEMS.map(
+      (ed) =>
+        `${ed.title} — ${ed.organization}${ed.location ? `, ${ed.location}` : ''} (${ed.period})`
+    ),
+    ctaLabel: 'Jump to Education',
     ctaHref: '#journey',
   },
-  'Core Stack': {
-    headline: 'End-to-End Full-Stack & Cloud Architecture',
+  'Full-Stack Core': {
+    headline: 'Java, Spring Boot, React.js & PostgreSQL Architecture',
     points: [
-      'Frontend: React 18/19, Next.js, TypeScript, Tailwind CSS, Three.js, Framer Motion & GSAP.',
-      'Backend: Java 17, Spring Boot 3, Spring Security (JWT), Node.js, Express & Socket.io.',
-      'Data & Infra: PostgreSQL, MySQL 8, MongoDB, Docker, Kubernetes, Terraform, AWS & Azure.',
+      'REST API design with Spring Boot, Spring Security, and JWT stateless authentication.',
+      'Relational data modeling and CRUD persistence across PostgreSQL and MySQL.',
+      'Responsive single-page web interfaces crafted with React.js, HTML5, CSS3, and Tailwind CSS.',
     ],
-    ctaLabel: 'See Capabilities',
-    ctaHref: '#what-i-do',
-  },
-  'GitHub & Live': {
-    headline: 'Production Deployments & Open Engineering Work',
-    points: [
-      'Live Vercel deployments including Zippy Quick-Commerce, ProHire Hiring Platform, and Madhur Sweets.',
-      'Enterprise-style role-based ERP + LMS (Nexus Hub) powered by Spring Boot 3 & MySQL 8.',
-      'HackerRank Orchestrate AI Agent participant (Rank #1286 out of 1,773 builders).',
-    ],
-    ctaLabel: 'Explore Featured Work',
+    ctaLabel: 'Inspect Projects',
     ctaHref: '#work',
+  },
+  'Focus Areas': {
+    headline: 'Backend Engineering, Cloud & AI-Powered Software Systems',
+    points: [
+      'Strong core CS base: Data Structures, Algorithms, DBMS, Operating Systems, and Computer Networks.',
+      'Cloud & systems tooling across AWS, Docker, Linux, Git, Maven, and Postman.',
+      'Multi-modal AI claim analysis workflow and IoT embedded systems exploration.',
+    ],
+    ctaLabel: 'Explore Tech Skills',
+    ctaHref: '#skills',
+  },
+  Availability: {
+    headline: 'Seeking Software Engineering Internship & New Graduate Opportunities',
+    points: [
+      `Direct Email: ${PROFILE.email}`,
+      `Direct Phone: ${PROFILE.phone}`,
+      `GitHub: ${PROFILE.githubHandle} · LinkedIn: ${PROFILE.linkedinHandle}`,
+    ],
+    ctaLabel: 'Open Contact Section',
+    ctaHref: '#contact',
   },
 };
 
@@ -95,7 +91,7 @@ const About = () => {
   });
 
   const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
-  const words = ABOUT_TEXT.split(' ');
+  const words = PROFILE.summary.split(' ');
 
   useEffect(() => {
     if (dossierTopic) {
@@ -114,7 +110,7 @@ const About = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const activeDossier = dossierTopic ? DOSSIER_DETAILS[dossierTopic] : null;
+  const activeDossier = dossierTopic ? DOSSIER_SECTIONS[dossierTopic] : null;
 
   return (
     <>
@@ -123,17 +119,17 @@ const About = () => {
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#c2a4ff]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
-              01 / Profile &amp; Focus
+              01 / Professional Summary
             </span>
 
             <button
               type="button"
-              onClick={() => setDossierTopic('AWS Certified')}
+              onClick={() => setDossierTopic('Education')}
               data-cursor="disable"
               className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-semibold text-[#eae5ec] transition hover:border-[#c2a4ff] hover:text-[#c2a4ff]"
             >
               <Sparkles className="h-3 w-3 text-[#c2a4ff]" />
-              Quick Dossier
+              Quick Summary Modal
             </button>
           </div>
 
@@ -141,7 +137,7 @@ const About = () => {
 
           <p className="about-lead mt-4 font-semibold text-[#eae5ec]">
             {shouldReduceMotion
-              ? ABOUT_TEXT
+              ? PROFILE.summary
               : words.map((word, idx) => {
                   const start = idx / words.length;
                   const end = Math.min(start + 1.8 / words.length, 1);
@@ -189,6 +185,10 @@ const About = () => {
                     </span>
                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/40 group-hover:text-[#c2a4ff] transition-colors" />
                   </div>
+                  {/* Hover Progressive Preview */}
+                  <p className="relative z-10 mt-0 max-h-0 overflow-hidden font-mono text-[10px] text-[#38bdf8] opacity-0 transition-all duration-300 group-hover:mt-1.5 group-hover:max-h-8 group-hover:opacity-100">
+                    {item.hint} · Click for details
+                  </p>
                 </motion.button>
               );
             })}
@@ -196,7 +196,7 @@ const About = () => {
         </div>
       </section>
 
-      {/* Interactive Liquid-Glass Dossier Pop-Up Modal */}
+      {/* Progressive Disclosure Summary Pop-Up Modal */}
       <AnimatePresence>
         {dossierTopic && activeDossier && (
           <motion.div
@@ -228,14 +228,13 @@ const About = () => {
                 <button
                   type="button"
                   onClick={() => setDossierTopic(null)}
-                  aria-label="Close dossier modal"
+                  aria-label="Close summary modal"
                   className="liquid-glass-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#eae5ec] hover:border-[#c2a4ff]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              {/* Quick Topic Switcher Pills */}
               <div className="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-1">
                 {HIGHLIGHTS.map((item) => {
                   const selected = item.label === dossierTopic;
@@ -269,16 +268,14 @@ const About = () => {
               </ul>
 
               <div className="mt-5 flex flex-wrap gap-1.5">
-                {SKILL_GROUPS.slice(0, 4)
-                  .flatMap((g) => g.items.slice(0, 3))
-                  .map((skill) => (
-                    <span
-                      key={skill}
-                      className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] text-[#c2a4ff]"
-                    >
-                      {skill}
-                    </span>
-                  ))}
+                {COURSEWORK.slice(0, 6).map((course) => (
+                  <span
+                    key={course}
+                    className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] text-[#c2a4ff]"
+                  >
+                    {course}
+                  </span>
+                ))}
               </div>
 
               <div className="mt-6 flex flex-wrap gap-3">

@@ -1,9 +1,12 @@
-import { MdArrowOutward } from 'react-icons/md';
+import { ArrowUpRight } from 'lucide-react';
 
 interface WorkImageProps {
+  index: number;
   title: string;
   category: string;
   badge: string;
+  isFlagship?: boolean;
+  summary: string;
   stack: string[];
   link: string;
   accentFrom: string;
@@ -12,66 +15,82 @@ interface WorkImageProps {
 }
 
 const WorkImage = ({
+  index,
   title,
   category,
   badge,
+  isFlagship,
+  summary,
   stack,
   link,
   accentFrom,
   accentTo,
   onInspect,
 }: WorkImageProps) => {
-  const isLive = badge.toLowerCase().includes('live');
-
   return (
-    <div className="work-image">
-      <div
-        onClick={onInspect}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') onInspect();
-        }}
-        className={`work-image-in liquid-glass-card group relative w-full rounded-2xl bg-gradient-to-br ${accentFrom} ${accentTo} p-5 cursor-pointer hover:-translate-y-1`}
-        data-cursor="disable"
-      >
-        <div className="relative z-10 flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-wider text-[#c2a4ff]">
-          <span>{category}</span>
-          <span className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] text-white/95">
-            {isLive && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />}
+    <div
+      onClick={onInspect}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') onInspect();
+      }}
+      data-cursor="disable"
+      className={`liquid-glass-card group relative flex w-full cursor-pointer flex-col justify-between rounded-3xl bg-gradient-to-br ${accentFrom} ${accentTo} p-6 hover:-translate-y-1`}
+    >
+      <div className="relative z-10">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-xs font-semibold text-[#c2a4ff]">
+            0{index + 1} · {category}
+          </span>
+          <span
+            className={`liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] ${
+              isFlagship ? 'border-[#c2a4ff]/60 text-[#c2a4ff] font-semibold' : 'text-white/90'
+            }`}
+          >
+            {isFlagship && <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] animate-pulse" />}
             {badge}
           </span>
         </div>
 
-        <h5 className="relative z-10 mt-4 text-lg sm:text-xl font-semibold text-white leading-snug group-hover:text-[#c2a4ff] transition-colors">
+        <h3 className="mt-4 text-xl sm:text-2xl font-semibold text-white leading-snug group-hover:text-[#c2a4ff] transition-colors">
           {title}
-        </h5>
+        </h3>
 
-        <div className="relative z-10 mt-4 flex flex-wrap gap-1.5">
-          {stack.slice(0, 4).map((tech) => (
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {stack.map((tech) => (
             <span
               key={tech}
-              className="rounded-full border border-white/15 bg-black/30 px-2.5 py-0.5 font-mono text-[10px] text-white/85"
+              className="rounded-full border border-white/15 bg-black/30 px-2.5 py-0.5 font-mono text-[10.5px] text-white/85"
             >
               {tech}
             </span>
           ))}
         </div>
+      </div>
 
-        <div className="relative z-10 mt-6 flex items-center justify-between text-xs text-white/80">
-          <span className="liquid-glass-pill rounded-full px-3 py-1 font-mono text-[10.5px] text-[#c2a4ff]">
-            Inspect Pop-Up
+      {/* Hover Tooltip / Progressive Disclosure Bar */}
+      <div className="relative z-10 mt-5 space-y-3">
+        <div className="max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:max-h-24 group-hover:opacity-100">
+          <p className="rounded-xl border border-white/12 bg-black/45 px-3 py-2 text-xs text-[#eae5ec]/85 leading-relaxed">
+            {summary}
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-white/10 pt-3.5 text-xs">
+          <span className="liquid-glass-pill rounded-full px-3 py-1 font-mono text-[10.5px] text-[#c2a4ff] group-hover:border-[#c2a4ff]">
+            Hover preview · Click details
           </span>
           <a
             href={link}
             target="_blank"
             rel="noreferrer"
             onClick={(e) => e.stopPropagation()}
-            aria-label={`Open ${title}`}
-            className="work-link !static !opacity-100 !h-10 !w-10 !text-lg hover:!text-[#c2a4ff]"
+            aria-label={`GitHub repository for ${title}`}
             data-cursor="disable"
+            className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:border-[#c2a4ff] hover:text-[#c2a4ff]"
           >
-            <MdArrowOutward />
+            <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
       </div>
