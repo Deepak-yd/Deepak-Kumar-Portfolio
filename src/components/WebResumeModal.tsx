@@ -29,6 +29,8 @@ interface WebResumeModalProps {
 
 export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
   const { pauseScroll, resumeScroll } = useSmoothScroll();
 
   useEffect(() => {
@@ -52,6 +54,36 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
     await navigator.clipboard.writeText(PROFILE.email).catch(() => {});
     setCopiedEmail(true);
     window.setTimeout(() => setCopiedEmail(false), 1800);
+  }
+
+  async function handleDirectPdfDownload(e: React.MouseEvent<HTMLAnchorElement>) {
+    e.preventDefault();
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const response = await fetch('/Deepak_Kumar_Resume.pdf', { cache: 'no-store' });
+      if (!response.ok) throw new Error('PDF fetch failed');
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = 'Deepak_Kumar_Resume.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      setDownloaded(true);
+      window.setTimeout(() => setDownloaded(false), 2200);
+    } catch {
+      const fallbackLink = document.createElement('a');
+      fallbackLink.href = '/Deepak_Kumar_Resume.pdf';
+      fallbackLink.download = 'Deepak_Kumar_Resume.pdf';
+      document.body.appendChild(fallbackLink);
+      fallbackLink.click();
+      document.body.removeChild(fallbackLink);
+    } finally {
+      setDownloading(false);
+    }
   }
 
   return (
@@ -109,9 +141,19 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
                 <a
                   href="/Deepak_Kumar_Resume.pdf"
                   download="Deepak_Kumar_Resume.pdf"
+                  onClick={handleDirectPdfDownload}
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#c2a4ff] px-4 py-1.5 font-mono text-xs font-semibold text-[#0b080c] transition hover:brightness-110"
                 >
-                  <Download className="h-3.5 w-3.5" /> Download PDF
+                  {downloaded ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" /> Downloaded PDF
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-3.5 w-3.5" />{' '}
+                      {downloading ? 'Downloading...' : 'Download PDF'}
+                    </>
+                  )}
                 </a>
 
                 <button

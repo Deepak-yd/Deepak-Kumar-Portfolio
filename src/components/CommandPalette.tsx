@@ -69,6 +69,20 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
 
     const quickActions = [
       {
+        id: 'act-resume-pdf',
+        group: 'Quick Actions',
+        label: 'Download Resume PDF (Deepak_Kumar_Resume.pdf)',
+        hint: 'PDF',
+        action: () => {
+          const link = document.createElement('a');
+          link.href = '/Deepak_Kumar_Resume.pdf';
+          link.download = 'Deepak_Kumar_Resume.pdf';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        },
+      },
+      {
         id: 'act-theme',
         group: 'Quick Actions',
         label: `Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Theme`,
