@@ -1,4 +1,11 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
+import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowUpRight,
@@ -13,6 +20,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+
+gsap.registerPlugin(ScrollTrigger);
 import {
   CERTIFICATIONS,
   GAME_LANGUAGE_TOKENS,
@@ -58,6 +67,9 @@ const ARENA_MODES: { id: ArenaMode; label: string; icon: React.ComponentType<{ c
 ];
 
 const TechStack = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const matrixRef = useRef<HTMLDivElement>(null);
   const arenaRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tokenRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -78,6 +90,12 @@ const TechStack = () => {
 
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 90%', 'start 36%'],
+  });
+  const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
 
   useEffect(() => {
     arenaModeRef.current = arenaMode;
@@ -103,6 +121,86 @@ const TechStack = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (shouldReduceMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { y: 28, opacity: 0.25 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              id: 'skills-header-reveal',
+              trigger: headerRef.current,
+              start: 'top 92%',
+              end: 'top 56%',
+              scrub: 0.45,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
+      if (skillsTab === 'matrix' && matrixRef.current) {
+        gsap.fromTo(
+          '.skill-group-card',
+          { y: 34, opacity: 0, scale: 0.95, rotateX: 5 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            rotateX: 0,
+            duration: 0.6,
+            ease: 'power3.out',
+            transformOrigin: 'center top',
+            transformPerspective: 1000,
+            stagger: { each: 0.09, from: 'start', grid: 'auto' },
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              id: 'skills-groups-reveal',
+              trigger: matrixRef.current,
+              start: 'top 86%',
+              toggleActions: 'play none none reverse',
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          '.skill-chip-pill',
+          { y: -14, opacity: 0, scale: 0.9 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.45,
+            ease: 'back.out(1.4)',
+            stagger: { each: 0.018, from: 'start' },
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              id: 'skills-chips-cascade',
+              trigger: matrixRef.current,
+              start: 'top 84%',
+              toggleActions: 'play none none reverse',
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    const refreshRaf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+
+    return () => {
+      window.cancelAnimationFrame(refreshRaf);
+      ctx.revert();
+    };
+  }, [shouldReduceMotion, skillsTab, bubbleFilter]);
 
   const skillProof = useMemo(() => {
     if (!selectedSkill) return null;
@@ -508,10 +606,17 @@ const TechStack = () => {
       : SKILL_GROUPS.filter((g) => g.id === bubbleFilter);
 
   return (
-    <section id="skills" className="section-container py-16 sm:py-24 space-y-6 overflow-x-clip">
+    <section
+      ref={sectionRef}
+      id="skills"
+      className="section-container py-16 sm:py-24 space-y-6 overflow-x-clip"
+    >
       <SpatialChassis tone="violet" innerClassName="space-y-6">
         {/* Clean Recruiter Header + Mode Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
+        <div
+          ref={headerRef}
+          className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5"
+        >
           <div>
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
               Technical Capabilities &amp; Stack
@@ -536,11 +641,10 @@ const TechStack = () => {
                   type="button"
                   onClick={() => setSkillsTab(tab.id)}
                   data-cursor="disable"
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${
-                    active
-                      ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                      : 'text-[#eae5ec]/75 hover:text-white'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${active
+                    ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
+                    : 'text-[#eae5ec]/75 hover:text-white'
+                    }`}
                 >
                   {tab.id === 'playground' && <Gamepad2 className="h-3.5 w-3.5" />}
                   {tab.label}
@@ -548,10 +652,15 @@ const TechStack = () => {
               );
             })}
           </div>
+
+          <motion.div
+            style={{ scaleX: dividerScaleX, transformOrigin: 'left center' }}
+            className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-[#c2a4ff]/80 via-[#38bdf8]/65 to-transparent"
+          />
         </div>
 
         {skillsTab === 'matrix' ? (
-          <div className="space-y-5">
+          <div ref={matrixRef} className="space-y-5">
             {/* Core Summary Filter Strip */}
             <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
               {[
@@ -568,11 +677,10 @@ const TechStack = () => {
                     type="button"
                     onClick={() => setBubbleFilter(tab.id)}
                     data-cursor="disable"
-                    className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${
-                      active
-                        ? 'border border-[#c2a4ff]/60 bg-[#c2a4ff]/15 font-semibold text-[#c2a4ff]'
-                        : 'border border-white/12 bg-white/[0.03] text-[#eae5ec]/75 hover:border-white/25'
-                    }`}
+                    className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${active
+                      ? 'border border-[#c2a4ff]/60 bg-[#c2a4ff]/15 font-semibold text-[#c2a4ff]'
+                      : 'border border-white/12 bg-white/[0.03] text-[#eae5ec]/75 hover:border-white/25'
+                      }`}
                   >
                     {tab.label}
                   </button>
@@ -590,38 +698,40 @@ const TechStack = () => {
               </div>
             )}
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2" style={{ perspective: '1050px' }}>
               {visibleGroups.map((group, gIdx) => {
                 const tones: SpatialTone[] = ['violet', 'cyan', 'emerald', 'amber'];
                 const tone = tones[gIdx % tones.length];
                 return (
-                  <SpotlightCard key={group.id} tone={tone} innerClassName="p-5 space-y-4">
-                    <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-                      <p className="font-mono text-xs font-semibold uppercase tracking-wider text-white">
-                        {group.label}
-                      </p>
-                      <span className="font-mono text-[10.5px] text-[#eae5ec]/60">
-                        {group.items.length} Skills
-                      </span>
-                    </div>
+                  <div key={group.id} className="skill-group-card">
+                    <SpotlightCard tone={tone} innerClassName="p-5 space-y-4">
+                      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-white">
+                          {group.label}
+                        </p>
+                        <span className="font-mono text-[10.5px] text-[#eae5ec]/60">
+                          {group.items.length} Skills
+                        </span>
+                      </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      {group.items.map((item) => (
-                        <button
-                          key={item}
-                          type="button"
-                          onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
-                          onMouseLeave={() => setHoveredSkill(null)}
-                          onClick={() => setSelectedSkill(item)}
-                          data-cursor="disable"
-                          className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-black/40 px-3 py-1.5 text-xs font-medium text-[#eae5ec] transition hover:-translate-y-0.5 hover:border-[#c2a4ff]/60 hover:text-white"
-                        >
-                          <BrandIcon name={item} className="h-4 w-4 shrink-0" />
-                          <span>{item}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </SpotlightCard>
+                      <div className="flex flex-wrap gap-2">
+                        {group.items.map((item) => (
+                          <button
+                            key={item}
+                            type="button"
+                            onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
+                            onMouseLeave={() => setHoveredSkill(null)}
+                            onClick={() => setSelectedSkill(item)}
+                            data-cursor="disable"
+                            className="skill-chip-pill inline-flex items-center gap-2 rounded-lg border border-white/12 bg-black/40 px-3 py-1.5 text-xs font-medium text-[#eae5ec] transition hover:-translate-y-0.5 hover:border-[#c2a4ff]/60 hover:text-white"
+                          >
+                            <BrandIcon name={item} className="h-4 w-4 shrink-0" />
+                            <span>{item}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </SpotlightCard>
+                  </div>
                 );
               })}
             </div>
@@ -639,11 +749,10 @@ const TechStack = () => {
                       type="button"
                       onClick={() => setArenaMode(m.id)}
                       data-cursor="disable"
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${
-                        active
-                          ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                          : 'border border-white/15 bg-black/35 text-[#eae5ec]/80 hover:border-[#c2a4ff]/65'
-                      }`}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${active
+                        ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
+                        : 'border border-white/15 bg-black/35 text-[#eae5ec]/80 hover:border-[#c2a4ff]/65'
+                        }`}
                     >
                       <Icon className="h-3 w-3" />
                       {m.label}

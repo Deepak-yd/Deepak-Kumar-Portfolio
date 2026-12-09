@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -29,15 +29,14 @@ function CompactCareerCard({
   const isEdu = item.type === 'Education';
 
   return (
-    <div className="relative pl-6 sm:pl-7">
+    <div className="career-timeline-item relative pl-6 sm:pl-7">
       {/* Timeline Node Marker */}
       <span
         aria-hidden="true"
-        className={`absolute left-[-5px] top-6 h-2.5 w-2.5 rounded-full ring-4 ring-[#0d0914] ${
-          isEdu
-            ? 'bg-[#38bdf8] shadow-[0_0_12px_rgba(56,189,248,0.85)]'
-            : 'bg-[#c2a4ff] shadow-[0_0_12px_rgba(194,164,255,0.85)]'
-        }`}
+        className={`absolute left-[-5px] top-6 h-2.5 w-2.5 rounded-full ring-4 ring-[#0d0914] ${isEdu
+          ? 'bg-[#38bdf8] shadow-[0_0_12px_rgba(56,189,248,0.85)]'
+          : 'bg-[#c2a4ff] shadow-[0_0_12px_rgba(194,164,255,0.85)]'
+          }`}
       />
 
       <SpotlightCard
@@ -48,9 +47,8 @@ function CompactCareerCard({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-              isEdu ? 'text-[#38bdf8]' : 'text-[#c2a4ff]'
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${isEdu ? 'text-[#38bdf8]' : 'text-[#c2a4ff]'
+              }`}
           >
             {isEdu ? <GraduationCap className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
             {item.type}
@@ -87,12 +85,21 @@ const Career = () => {
   const [view, setView] = useState<CareerView>('split');
   const [activeItem, setActiveItem] = useState<CareerEntry | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const eduColRef = useRef<HTMLDivElement>(null);
   const leadColRef = useRef<HTMLDivElement>(null);
+  const eduRailRef = useRef<HTMLDivElement>(null);
+  const leadRailRef = useRef<HTMLDivElement>(null);
 
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll } = useSmoothScroll();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 90%', 'start 36%'],
+  });
+  const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
 
   useEffect(() => {
     if (activeItem) {
@@ -111,12 +118,33 @@ const Career = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Slow-Parallax Backdrop Grid (speed 0.2x) + Dual-Depth 3D Magnetic Column Cascade
+  // Slow-Parallax Backdrop Grid (0.2x) + Scroll-Drawn Timeline Rails + 3D Magnetic Column Cascade
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || shouldReduceMotion) return;
 
     const ctx = gsap.context(() => {
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { opacity: 0.25, y: 26 },
+          {
+            opacity: 1,
+            y: 0,
+            ease: 'power2.out',
+            scrollTrigger: {
+              id: 'career-header-reveal',
+              trigger: section,
+              start: 'top 88%',
+              end: 'top 56%',
+              scrub: 0.45,
+              refreshPriority: 4,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
       if (backdropRef.current) {
         gsap.fromTo(
           backdropRef.current,
@@ -140,7 +168,7 @@ const Career = () => {
       if (eduColRef.current) {
         gsap.fromTo(
           eduColRef.current,
-          { x: -16, y: 22, rotateX: 4, scale: 0.97, opacity: 0.45 },
+          { x: -24, y: 26, rotateX: 5, scale: 0.96, opacity: 0.4 },
           {
             x: 0,
             y: 0,
@@ -152,8 +180,8 @@ const Career = () => {
               id: 'career-edu-depth',
               trigger: section,
               start: 'top 90%',
-              end: 'top 52%',
-              scrub: 0.5,
+              end: 'top 50%',
+              scrub: 0.55,
               refreshPriority: 4,
               invalidateOnRefresh: true,
             },
@@ -164,7 +192,7 @@ const Career = () => {
       if (leadColRef.current) {
         gsap.fromTo(
           leadColRef.current,
-          { x: 16, y: 28, rotateX: 5, rotateY: -2, scale: 0.96, opacity: 0.4 },
+          { x: 24, y: 32, rotateX: 5, rotateY: -3, scale: 0.95, opacity: 0.35 },
           {
             x: 0,
             y: 0,
@@ -177,14 +205,51 @@ const Career = () => {
               id: 'career-lead-depth',
               trigger: section,
               start: 'top 88%',
-              end: 'top 48%',
-              scrub: 0.55,
+              end: 'top 46%',
+              scrub: 0.6,
               refreshPriority: 4,
               invalidateOnRefresh: true,
             },
           }
         );
       }
+
+      [eduRailRef.current, leadRailRef.current].forEach((rail, rIdx) => {
+        if (!rail) return;
+        gsap.fromTo(
+          rail,
+          { scaleY: 0.08 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              id: `career-rail-draw-${rIdx}`,
+              trigger: section,
+              start: 'top 76%',
+              end: 'bottom 70%',
+              scrub: 0.5,
+              refreshPriority: 4,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+
+      gsap.from('.career-timeline-item', {
+        opacity: 0.2,
+        x: 20,
+        duration: 0.45,
+        stagger: 0.1,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          id: 'career-items-stagger',
+          trigger: section,
+          start: 'top 78%',
+          toggleActions: 'play none none reverse',
+          refreshPriority: 4,
+        },
+      });
     }, section);
 
     return () => ctx.revert();
@@ -210,65 +275,72 @@ const Career = () => {
           }}
         />
         <div className="career-container section-container relative z-10 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/10 pb-6">
-            <div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
-                Academic &amp; Leadership Credentials
-              </span>
-              <h2 className="mt-2 text-left">
-                Education <span>&amp;</span> Leadership
-              </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
-                Degree progression and campus leadership roles—click any milestone to view structured details.
-              </p>
+          <div ref={headerRef} className="space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+              <div>
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+                  Academic &amp; Leadership Credentials
+                </span>
+                <h2 className="mt-2 text-left">
+                  Education <span>&amp;</span> Leadership
+                </h2>
+                <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
+                  Degree progression and campus leadership roles—click any milestone to view structured details.
+                </p>
+              </div>
+
+              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+                {[
+                  { key: 'split' as const, label: 'Split View' },
+                  {
+                    key: 'education' as const,
+                    label: `Education (${EDUCATION_ITEMS.length})`,
+                  },
+                  {
+                    key: 'leadership' as const,
+                    label: `Leadership (${LEADERSHIP_ITEMS.length})`,
+                  },
+                ].map((tab) => {
+                  const active = view === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setView(tab.key)}
+                      data-cursor="disable"
+                      className={`relative shrink-0 rounded-full px-4 py-1.5 font-mono text-[11px] transition ${
+                        active
+                          ? 'text-[#0b080c]'
+                          : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="career-split-tab"
+                          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                          className="absolute inset-0 rounded-full bg-[#c2a4ff]"
+                        />
+                      )}
+                      <span className={`relative z-10 ${active ? 'font-semibold' : ''}`}>
+                        {tab.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-              {[
-                { key: 'split' as const, label: 'Split View' },
-                {
-                  key: 'education' as const,
-                  label: `Education (${EDUCATION_ITEMS.length})`,
-                },
-                {
-                  key: 'leadership' as const,
-                  label: `Leadership (${LEADERSHIP_ITEMS.length})`,
-                },
-              ].map((tab) => {
-                const active = view === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setView(tab.key)}
-                    data-cursor="disable"
-                    className={`relative shrink-0 rounded-full px-4 py-1.5 font-mono text-[11px] transition ${
-                      active
-                        ? 'text-[#0b080c]'
-                        : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="career-split-tab"
-                        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                        className="absolute inset-0 rounded-full bg-[#c2a4ff]"
-                      />
-                    )}
-                    <span className={`relative z-10 ${active ? 'font-semibold' : ''}`}>
-                      {tab.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <motion.div
+              aria-hidden="true"
+              style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX }}
+              className="h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#38bdf8] via-[#c2a4ff] to-transparent"
+            />
           </div>
 
           <div
             style={{ perspective: 1150 }}
-            className={`grid gap-6 ${
-              view === 'split' ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1'
-            }`}
+            className={`grid gap-6 ${view === 'split' ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1'
+              }`}
           >
             {showEducation && (
               <div
@@ -295,7 +367,16 @@ const Career = () => {
                     </span>
                   </div>
 
-                  <div className="relative ml-2.5 space-y-4 border-l border-[#38bdf8]/35">
+                  <div className="relative ml-2.5 space-y-4">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-white/10 overflow-hidden"
+                    >
+                      <div
+                        ref={eduRailRef}
+                        className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#38bdf8] via-[#c2a4ff] to-transparent"
+                      />
+                    </div>
                     {EDUCATION_ITEMS.map((item) => (
                       <CompactCareerCard
                         key={item.id}
@@ -333,7 +414,16 @@ const Career = () => {
                     </span>
                   </div>
 
-                  <div className="relative ml-2.5 space-y-4 border-l border-[#c2a4ff]/35">
+                  <div className="relative ml-2.5 space-y-4">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-white/10 overflow-hidden"
+                    >
+                      <div
+                        ref={leadRailRef}
+                        className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#c2a4ff] via-[#38bdf8] to-transparent"
+                      />
+                    </div>
                     {LEADERSHIP_ITEMS.map((item) => (
                       <CompactCareerCard
                         key={item.id}

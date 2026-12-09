@@ -1,4 +1,6 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,7 +14,9 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+gsap.registerPlugin(ScrollTrigger);
 import { PROJECTS, ProjectItem } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
@@ -66,11 +70,22 @@ const ERP_API_ENDPOINTS = [
 ];
 
 const Work = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [modalTab, setModalTab] = useState<ModalTab>('overview');
   const [erpRole, setErpRole] = useState<ErpRole>('Student');
 
+  const prefersReducedMotion = useReducedMotion();
   const { pauseScroll, resumeScroll } = useSmoothScroll();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 90%', 'start 36%'],
+  });
+  const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
 
   const activeProject: ProjectItem | null =
     activeIndex !== null ? PROJECTS[activeIndex] ?? null : null;
@@ -104,14 +119,105 @@ const Work = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeIndex]);
 
+  useEffect(() => {
+    if (prefersReducedMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { y: 28, opacity: 0.25 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              id: 'work-header-reveal',
+              trigger: headerRef.current,
+              start: 'top 92%',
+              end: 'top 56%',
+              scrub: 0.45,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
+      if (gridRef.current) {
+        gsap.fromTo(
+          '.work-card-item',
+          { y: 42, opacity: 0, scale: 0.94, rotateX: 6 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            rotateX: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+            transformOrigin: 'center top',
+            transformPerspective: 1000,
+            stagger: { each: 0.08, from: 'start', grid: 'auto' },
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              id: 'work-cards-wave',
+              trigger: gridRef.current,
+              start: 'top 86%',
+              toggleActions: 'play none none reverse',
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          '.work-top-depth',
+          { y: 12 },
+          {
+            y: -6,
+            ease: 'none',
+            scrollTrigger: {
+              id: 'work-top-parallax',
+              trigger: gridRef.current,
+              start: 'top 90%',
+              end: 'bottom 25%',
+              scrub: 0.6,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          '.work-bottom-depth',
+          { y: 20 },
+          {
+            y: -8,
+            ease: 'none',
+            scrollTrigger: {
+              id: 'work-bottom-parallax',
+              trigger: gridRef.current,
+              start: 'top 82%',
+              end: 'bottom 15%',
+              scrub: 0.7,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
+
   // Put Flagship & Enterprise RAG leads first on top row, followed by 3 supporting builds below
   const orderedIndices = [1, 2, 3, 4, 0];
 
   return (
     <>
-      <section className="work-section" id="work">
+      <section ref={sectionRef} className="work-section overflow-x-clip" id="work">
         <div className="section-container space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
+          <div
+            ref={headerRef}
+            className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5"
+          >
             <div>
               <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
                 Software &amp; Systems Portfolio
@@ -128,37 +234,44 @@ const Work = () => {
               <Layers className="h-3.5 w-3.5 text-[#c2a4ff]" />
               {PROJECTS.length} Engineering Builds
             </span>
+
+            <motion.div
+              style={{ scaleX: dividerScaleX, transformOrigin: 'left center' }}
+              className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-[#c2a4ff]/80 via-[#38bdf8]/65 to-transparent"
+            />
           </div>
 
           {/* Scannable Executive Grid: 2 Flagship/System Cards on top, 3 Builds below */}
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6">
+          <div
+            ref={gridRef}
+            className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6"
+            style={{ perspective: '1100px' }}
+          >
             {orderedIndices.map((projIdx, pos) => {
               const project = PROJECTS[projIdx];
               const isTopRow = pos < 2;
               return (
-                <motion.div
+                <div
                   key={project.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.12 }}
-                  transition={{ duration: 0.4, delay: pos * 0.05 }}
-                  className={isTopRow ? 'lg:col-span-3' : 'lg:col-span-2'}
+                  className={`work-card-item ${isTopRow ? 'lg:col-span-3' : 'lg:col-span-2'}`}
                 >
-                  <WorkImage
-                    index={projIdx}
-                    title={project.title}
-                    subtitle={project.subtitle}
-                    category={project.category}
-                    badge={project.badge}
-                    isFlagship={project.isFlagship}
-                    featured={isTopRow}
-                    summary={project.summary}
-                    stack={project.stack}
-                    githubUrl={project.githubUrl}
-                    liveUrl={project.liveUrl}
-                    onInspect={() => setActiveIndex(projIdx)}
-                  />
-                </motion.div>
+                  <div className={isTopRow ? 'work-top-depth h-full' : 'work-bottom-depth h-full'}>
+                    <WorkImage
+                      index={projIdx}
+                      title={project.title}
+                      subtitle={project.subtitle}
+                      category={project.category}
+                      badge={project.badge}
+                      isFlagship={project.isFlagship}
+                      featured={isTopRow}
+                      summary={project.summary}
+                      stack={project.stack}
+                      githubUrl={project.githubUrl}
+                      liveUrl={project.liveUrl}
+                      onInspect={() => setActiveIndex(projIdx)}
+                    />
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -221,11 +334,10 @@ const Work = () => {
                         key={tab.id}
                         type="button"
                         onClick={() => setModalTab(tab.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] transition ${
-                          active
-                            ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                            : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]'
-                        }`}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] transition ${active
+                          ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
+                          : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]'
+                          }`}
                       >
                         <Icon className="h-3.5 w-3.5" />
                         {tab.label}
@@ -306,11 +418,10 @@ const Work = () => {
                             key={r}
                             type="button"
                             onClick={() => setErpRole(r)}
-                            className={`rounded-full px-3 py-1 font-mono text-[11px] transition ${
-                              erpRole === r
-                                ? 'bg-[#38bdf8] font-semibold text-[#0b080c]'
-                                : 'border border-white/15 bg-white/[0.04] text-[#eae5ec]/80'
-                            }`}
+                            className={`rounded-full px-3 py-1 font-mono text-[11px] transition ${erpRole === r
+                              ? 'bg-[#38bdf8] font-semibold text-[#0b080c]'
+                              : 'border border-white/15 bg-white/[0.04] text-[#eae5ec]/80'
+                              }`}
                           >
                             {r}
                           </button>

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -33,10 +33,18 @@ const WhatIDo = () => {
   const [activeFilter, setActiveFilter] = useState<string>('all');
 
   const sectionRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 90%', 'start 36%'],
+  });
+  const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
 
   useEffect(() => {
     if (selectedRole) {
@@ -61,33 +69,72 @@ const WhatIDo = () => {
     if (!section || !cards.length || shouldReduceMotion) return;
 
     const ctx = gsap.context(() => {
-      cards.forEach((card, idx) => {
-        const isLeft = idx % 2 === 0;
+      if (headerRef.current) {
         gsap.fromTo(
-          card,
-          {
-            opacity: 0.35,
-            x: window.innerWidth >= 768 ? (isLeft ? -34 : 34) : 0,
-            y: 22,
-          },
+          headerRef.current,
+          { opacity: 0.25, y: 26 },
           {
             opacity: 1,
-            x: 0,
             y: 0,
-            duration: 0.6,
             ease: 'power2.out',
-            clearProps: 'transform,opacity',
             scrollTrigger: {
-              id: `whatido-card-${idx}`,
-              trigger: card,
-              start: 'top 90%',
-              end: 'top 58%',
+              id: 'whatido-header-reveal',
+              trigger: section,
+              start: 'top 88%',
+              end: 'top 56%',
               scrub: 0.45,
               invalidateOnRefresh: true,
             },
           }
         );
+      }
+
+      cards.forEach((card, idx) => {
+        const isLeft = idx % 2 === 0;
+        gsap.fromTo(
+          card,
+          {
+            opacity: 0.3,
+            x: window.innerWidth >= 768 ? (isLeft ? -44 : 44) : 0,
+            y: 28,
+            rotateX: 5,
+            scale: 0.96,
+          },
+          {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            rotateX: 0,
+            scale: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              id: `whatido-card-${idx}`,
+              trigger: card,
+              start: 'top 92%',
+              end: 'top 56%',
+              scrub: 0.55,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
       });
+
+      if (gridRef.current) {
+        gsap.from('.whatido-tag', {
+          opacity: 0,
+          y: 8,
+          duration: 0.32,
+          stagger: 0.025,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            id: 'whatido-tags-stagger',
+            trigger: gridRef.current,
+            start: 'top 78%',
+            toggleActions: 'play none none reverse',
+          },
+        });
+      }
     }, section);
 
     return () => ctx.revert();
@@ -103,63 +150,72 @@ const WhatIDo = () => {
       <section ref={sectionRef} className="whatIDO overflow-x-clip" id="what-i-do">
         <div className="section-container space-y-6">
           {/* Clean Executive Header + Domain Filter */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
-            <div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
-                Core Engineering Competencies
-              </span>
-              <h2 className="mt-2 text-3xl sm:text-5xl font-semibold tracking-tight text-white">
-                Engineering <span className="text-[#c2a4ff]">Focus</span>
-              </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
-                Software engineering capabilities aligned with Computer Science &amp; Cloud Infrastructure training.
-              </p>
+          <div ref={headerRef} className="space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div>
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+                  Core Engineering Competencies
+                </span>
+                <h2 className="mt-2 text-3xl sm:text-5xl font-semibold tracking-tight text-white">
+                  Engineering <span className="text-[#c2a4ff]">Focus</span>
+                </h2>
+                <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
+                  Software engineering capabilities aligned with Computer Science &amp; Cloud Infrastructure training.
+                </p>
+              </div>
+
+              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+                {[
+                  { id: 'all', label: 'All Domains (4)' },
+                  ...WHAT_I_DO_ROLES.map((r) => ({
+                    id: r.id,
+                    label: r.shortTitle,
+                  })),
+                ].map((tab) => {
+                  const active = activeFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveFilter(tab.id)}
+                      data-cursor="disable"
+                      className={`relative shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${
+                        active
+                          ? 'text-[#0b080c]'
+                          : 'border border-white/12 bg-white/[0.03] text-[#eae5ec]/80 hover:border-white/25'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="whatido-filter-pill"
+                          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                          className="absolute inset-0 rounded-lg bg-[#c2a4ff]"
+                        />
+                      )}
+                      <span className={`relative z-10 ${active ? 'font-semibold' : ''}`}>
+                        {tab.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-              {[
-                { id: 'all', label: 'All Domains (4)' },
-                ...WHAT_I_DO_ROLES.map((r) => ({
-                  id: r.id,
-                  label: r.shortTitle,
-                })),
-              ].map((tab) => {
-                const active = activeFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveFilter(tab.id)}
-                    data-cursor="disable"
-                    className={`relative shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${
-                      active
-                        ? 'text-[#0b080c]'
-                        : 'border border-white/12 bg-white/[0.03] text-[#eae5ec]/80 hover:border-white/25'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="whatido-filter-pill"
-                        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                        className="absolute inset-0 rounded-lg bg-[#c2a4ff]"
-                      />
-                    )}
-                    <span className={`relative z-10 ${active ? 'font-semibold' : ''}`}>
-                      {tab.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <motion.div
+              aria-hidden="true"
+              style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX }}
+              className="h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-transparent"
+            />
           </div>
 
           {/* Clean Structured 2x2 Engineering Competency Grid */}
           <div
-            className={`grid gap-5 ${
-              visibleRoles.length === 1
-                ? 'grid-cols-1 max-w-2xl mx-auto w-full'
-                : 'grid-cols-1 md:grid-cols-2'
-            }`}
+            ref={gridRef}
+            style={{ perspective: 1100 }}
+            className={`grid gap-5 ${visibleRoles.length === 1
+              ? 'grid-cols-1 max-w-2xl mx-auto w-full'
+              : 'grid-cols-1 md:grid-cols-2'
+              }`}
           >
             {visibleRoles.map((role, idx) => {
               const Icon = ROLE_ICONS[role.id] || Code2;
@@ -207,7 +263,7 @@ const WhatIDo = () => {
                     {role.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-black/35 px-2.5 py-1 font-mono text-[11px] text-[#eae5ec]/90"
+                        className="whatido-tag inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-black/35 px-2.5 py-1 font-mono text-[11px] text-[#eae5ec]/90"
                       >
                         <BrandIcon name={tag} className="h-3.5 w-3.5 shrink-0" />
                         {tag}
