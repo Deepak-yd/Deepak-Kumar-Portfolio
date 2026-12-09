@@ -17,7 +17,7 @@
 .navbar-left {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   justify-self: start;
   min-width: 0;
 }
@@ -26,27 +26,6 @@
   align-items: center;
   justify-content: center;
   justify-self: center;
-}
-.header ul {
-  font-size: 11px;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  column-gap: 10px;
-  row-gap: 6px;
-  align-items: center;
-  justify-content: flex-end;
-  justify-self: end;
-}
-.header ul li {
-  margin-left: 0px;
-  letter-spacing: 0.8px;
-  color: #ccc;
-  font-weight: 600;
-  cursor: pointer;
 }
 .navbar-connect {
   display: none;
@@ -72,6 +51,147 @@
   white-space: nowrap;
 }
 
+/* Redesigned Glassmorphic 3D Floating Nav Dock */
+.nav-dock {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    145deg,
+    rgba(22, 16, 30, 0.76) 0%,
+    rgba(11, 8, 15, 0.86) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 12px 32px -10px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.nav-dock-list {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 2px;
+}
+.nav-dock-item {
+  position: relative;
+  margin: 0;
+}
+.nav-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.9px;
+  color: rgba(234, 229, 236, 0.72);
+  text-decoration: none;
+  transition: color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+}
+.nav-pill:hover,
+.nav-pill.is-active {
+  color: #ffffff;
+}
+.nav-pill:hover {
+  transform: translateY(-1px);
+}
+.nav-pill-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(194, 164, 255, 0.2) 0%,
+    rgba(127, 64, 255, 0.16) 55%,
+    rgba(56, 189, 248, 0.14) 100%
+  );
+  border: 1px solid rgba(194, 164, 255, 0.34);
+  box-shadow:
+    0 4px 16px -4px rgba(127, 64, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  z-index: 0;
+}
+.nav-pill-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.nav-pill-index {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: rgba(194, 164, 255, 0.7);
+  transition: color 0.25s ease;
+}
+.nav-pill:hover .nav-pill-index,
+.nav-pill.is-active .nav-pill-index {
+  color: #38bdf8;
+}
+.nav-pill-dot {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+  transform: translateX(-50%) scale(0);
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  z-index: 2;
+  pointer-events: none;
+}
+.nav-pill-dot.is-visible {
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+}
+
+.nav-dock-cmd-wrap {
+  display: flex;
+  align-items: center;
+  padding-left: 4px;
+  margin-left: 2px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+.nav-cmd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(194, 164, 255, 0.24);
+  background: rgba(194, 164, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #c2a4ff;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+.nav-cmd-btn:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(56, 189, 248, 0.14);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+}
+
 /* 3D Animated KL University Emblem Center Stage */
 .klu-3d-anchor {
   display: inline-flex;
@@ -86,8 +206,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 112px;
-  height: 46px;
+  width: 102px;
+  height: 42px;
   transform-style: preserve-3d;
   animation: kluShowcase3D 7s ease-in-out infinite;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -102,8 +222,8 @@
   border-radius: 999px;
   background: radial-gradient(
     ellipse at center,
-    rgba(225, 29, 56, 0.34) 0%,
-    rgba(127, 64, 255, 0.22) 52%,
+    rgba(225, 29, 56, 0.32) 0%,
+    rgba(127, 64, 255, 0.18) 52%,
     transparent 76%
   );
   filter: blur(12px);
@@ -114,23 +234,11 @@
 .klu-3d-stage.is-hovered .klu-3d-glow {
   background: radial-gradient(
     ellipse at center,
-    rgba(244, 42, 65, 0.52) 0%,
-    rgba(194, 164, 255, 0.32) 55%,
+    rgba(244, 42, 65, 0.5) 0%,
+    rgba(194, 164, 255, 0.3) 55%,
     transparent 78%
   );
   transform: translateZ(-14px) scale(1.15);
-}
-.klu-3d-orbit-ring {
-  position: absolute;
-  inset: -5px -12px;
-  border-radius: 999px;
-  border: 1px solid rgba(194, 164, 255, 0.22);
-  border-top-color: rgba(255, 68, 88, 0.55);
-  border-bottom-color: rgba(194, 164, 255, 0.45);
-  box-shadow: inset 0 0 14px rgba(194, 164, 255, 0.08);
-  transform: translateZ(-10px) rotateX(68deg);
-  pointer-events: none;
-  animation: kluRingPulse 5s ease-in-out infinite;
 }
 .klu-3d-img {
   position: absolute;
@@ -193,18 +301,6 @@
   }
 }
 
-@keyframes kluRingPulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: translateZ(-10px) rotateX(68deg) scale(1);
-  }
-  50% {
-    opacity: 0.95;
-    transform: translateZ(-10px) rotateX(62deg) scale(1.05);
-  }
-}
-
 @keyframes kluSheenSweep {
   0%,
   52% {
@@ -221,51 +317,61 @@
   }
 }
 
+@media only screen and (max-width: 639px) {
+  .nav-dock {
+    padding: 3px;
+  }
+  .nav-pill {
+    padding: 6px 7px;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+  }
+  .nav-cmd-btn {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+}
+
 @media only screen and (min-width: 500px) {
-  .header ul {
-    column-gap: 18px;
-    font-size: 12px;
-  }
-  .header ul li {
-    color: #eae5ec;
-  }
   .navbar-title {
     font-size: 16px;
   }
   .klu-3d-stage {
-    width: 136px;
-    height: 56px;
+    width: 128px;
+    height: 52px;
   }
 }
-@media only screen and (min-width: 1024px) {
+@media only screen and (min-width: 900px) {
+  .nav-pill {
+    padding: 8px 13px;
+    font-size: 12px;
+  }
+  .nav-pill-index {
+    display: inline-block;
+  }
   .klu-3d-stage {
-    width: 158px;
-    height: 64px;
-  }
-  .header ul {
-    column-gap: 24px;
-    font-size: 13px;
+    width: 152px;
+    height: 62px;
   }
 }
-@media only screen and (min-width: 1240px) {
+@media only screen and (min-width: 1280px) {
   .header {
     padding: 18px 0px;
   }
   .navbar-connect {
     display: block;
-  }
-  .header ul {
-    column-gap: 34px;
-    font-size: 14px;
-  }
-  .navbar-connect {
     font-size: 13px;
   }
   .navbar-title {
     font-size: 18px;
   }
+  .nav-pill {
+    padding: 8px 15px;
+    font-size: 12.5px;
+    letter-spacing: 1px;
+  }
   .klu-3d-stage {
-    width: 172px;
-    height: 70px;
+    width: 168px;
+    height: 68px;
   }
 }

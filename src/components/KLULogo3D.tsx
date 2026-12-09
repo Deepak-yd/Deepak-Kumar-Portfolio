@@ -53,8 +53,7 @@ const KLULogo3D = ({ href = '#about' }: KLULogo3DProps) => {
             : undefined
         }
       >
-        {/* 3D Orbital Halo & Ambient Aura */}
-        <div className="klu-3d-orbit-ring" aria-hidden="true" />
+        {/* Ambient 3D Aura */}
         <div className="klu-3d-glow" aria-hidden="true" />
 
         {/* Real 3D Z-Extruded Depth Stack */}

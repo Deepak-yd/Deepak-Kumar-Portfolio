@@ -1,20 +1,27 @@
 .hover-link {
   position: relative;
-  display: flex;
-  text-wrap: nowrap;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
   overflow: hidden;
+  line-height: 1.25;
 }
 .hover-in {
   position: relative;
-  transition: 0.3s;
+  display: inline-block;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
 }
-.hover-in div {
-  display: flex;
+.hover-in::after {
+  content: attr(data-label);
   position: absolute;
   top: 100%;
   left: 0;
-}
-.hover-link:hover .hover-in {
-  transform: translateY(-100%);
+  width: 100%;
   color: var(--accentColor);
+  pointer-events: none;
+  user-select: none;
+}
+.hover-link:hover .hover-in,
+.nav-pill:hover .hover-in {
+  transform: translateY(-100%);
 }
