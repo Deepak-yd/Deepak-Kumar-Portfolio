@@ -9,11 +9,11 @@
 }
 @media only screen and (min-width: 768px) {
   .whatIDO {
-    min-height: 100vh;
+    min-height: 88vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 72px 0 58px;
+    padding: 76px 0 64px;
   }
 }
 .whatIDO h2 {
@@ -21,8 +21,8 @@
   line-height: 1.06;
   margin: 0;
 }
-@media only screen and (max-width: 768px) {
+@media only screen and (max-width: 767px) {
   .whatIDO {
-    padding: 36px 0;
+    padding: 40px 0;
   }
 }

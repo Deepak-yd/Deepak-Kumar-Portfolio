@@ -254,7 +254,7 @@ const Work = () => {
           <div className="hidden md:block pt-5">
             <div
               style={{ perspective: 1300 }}
-              className="relative mx-auto mt-3 h-[295px] lg:h-[315px] w-full max-w-4xl"
+              className="relative mx-auto mt-3 h-[340px] lg:h-[355px] w-full max-w-4xl"
             >
               {PROJECTS.map((project, index) => {
                 const isTop = index === deckIndex;

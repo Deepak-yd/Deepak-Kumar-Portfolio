@@ -119,7 +119,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       setActiveSectionIndex(clamped);
       activeIdxRef.current = clamped;
 
-      if (clamped === 0 || sec.id === 'what-i-do' || sec.id === 'work') {
+      if (clamped === 0 || sec.id === 'work') {
         scrollWithTransition(clamped === 0 ? 0 : el, 0);
       } else {
         scrollWithTransition(el, -16);
