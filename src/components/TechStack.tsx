@@ -212,9 +212,27 @@ const TechStack = () => {
     arena.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('resize', resize);
 
+    // Position tokens initially so DOM buttons sit cleanly even before first visible tick
+    tokens.forEach((tk) => {
+      const domEl = tokenRefs.current[tk.id];
+      if (domEl) {
+        domEl.style.transform = `translate3d(${tk.x - tk.r}px, ${tk.y - tk.r}px, 0)`;
+      }
+    });
+
+    let isVisible = false;
+    const visObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? false;
+      },
+      { threshold: 0.02 }
+    );
+    visObserver.observe(arena);
+
     let rafId = 0;
     const step = () => {
       rafId = window.requestAnimationFrame(step);
+      if (document.hidden || !isVisible) return;
 
       if (resetPulseRef.current !== lastReset) {
         lastReset = resetPulseRef.current;
@@ -406,6 +424,7 @@ const TechStack = () => {
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      visObserver.disconnect();
       window.clearTimeout(comboResetTimer);
       arena.removeEventListener('pointermove', onPointerMove);
       arena.removeEventListener('pointerleave', onPointerLeave);
@@ -617,29 +636,15 @@ const TechStack = () => {
               </div>
 
               <div className="relative z-10 flex flex-wrap gap-2.5">
-                {group.items.map((item, bIdx) => (
+                {group.items.map((item) => (
                   <motion.button
                     key={item}
                     type="button"
                     onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
                     onMouseLeave={() => setHoveredSkill(null)}
                     onClick={() => setSelectedSkill(item)}
-                    animate={
-                      shouldReduceMotion
-                        ? undefined
-                        : { y: [0, bIdx % 2 === 0 ? -3 : 3, 0] }
-                    }
-                    transition={
-                      shouldReduceMotion
-                        ? undefined
-                        : {
-                            duration: 3.2 + (bIdx % 4) * 0.45,
-                            repeat: Infinity,
-                            ease: 'easeInOut',
-                            delay: bIdx * 0.14,
-                          }
-                    }
-                    whileHover={{ scale: 1.07, y: -4 }}
+                    whileHover={shouldReduceMotion ? undefined : { scale: 1.06, y: -3 }}
+                    transition={{ duration: 0.18 }}
                     data-cursor="disable"
                     className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-[#eae5ec] transition hover:border-[#c2a4ff] hover:text-white"
                   >

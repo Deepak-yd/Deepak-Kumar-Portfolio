@@ -24,16 +24,26 @@ const MainContainer = ({ children }: PropsWithChildren) => {
   const [resumeOpen, setResumeOpen] = useState(false);
 
   useEffect(() => {
+    let lastWidth = window.innerWidth;
+    setSplitText();
+    setIsDesktopView(lastWidth > 1024);
+
+    let resizeTimer = 0;
     const resizeHandler = () => {
-      setSplitText();
-      setIsDesktopView(window.innerWidth > 1024);
+      const nextWidth = window.innerWidth;
+      if (nextWidth === lastWidth) return;
+      lastWidth = nextWidth;
+      setIsDesktopView(nextWidth > 1024);
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => setSplitText(), 150);
     };
-    resizeHandler();
-    window.addEventListener('resize', resizeHandler);
+
+    window.addEventListener('resize', resizeHandler, { passive: true });
     return () => {
+      window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', resizeHandler);
     };
-  }, [isDesktopView]);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

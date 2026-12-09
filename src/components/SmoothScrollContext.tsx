@@ -49,14 +49,13 @@ export function useSmoothScroll() {
   return useContext(SmoothScrollContext);
 }
 
-const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
   const pausedRef = useRef(false);
   const transitionLockUntilRef = useRef(0);
-  const wheelAccumRef = useRef(0);
-  const wheelResetTimerRef = useRef<number>(0);
+  const lastDirRef = useRef<1 | -1 | 0>(0);
 
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const activeIdxRef = useRef(0);
@@ -76,8 +75,8 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     if (lenisRef.current) {
       lenisRef.current.scrollTo(target, {
         offset,
-        duration: 1.05,
-        easing: easeOutExpo,
+        duration: 0.68,
+        easing: easeOutQuart,
       });
       return;
     }
@@ -103,19 +102,17 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     let bestIdx = 0;
     let bestDist = Infinity;
 
-    els.forEach((el, idx) => {
-      const rect = el.getBoundingClientRect();
+    for (let idx = 0; idx < els.length; idx++) {
+      const rect = els[idx].getBoundingClientRect();
       if (rect.top <= probeY && rect.bottom >= probeY) {
-        bestIdx = idx;
-        bestDist = 0;
-      } else {
-        const dist = Math.min(Math.abs(rect.top - probeY), Math.abs(rect.bottom - probeY));
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = idx;
-        }
+        return idx;
       }
-    });
+      const dist = Math.min(Math.abs(rect.top - probeY), Math.abs(rect.bottom - probeY));
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    }
     return bestIdx;
   }, [getSectionElements]);
 
@@ -126,7 +123,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       const el = document.getElementById(sec.id);
       if (!el) return;
 
-      transitionLockUntilRef.current = performance.now() + 880;
+      transitionLockUntilRef.current = performance.now() + 520;
       setActiveSectionIndex(clamped);
       activeIdxRef.current = clamped;
 
@@ -155,10 +152,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     }
 
     const lenis = new Lenis({
-      lerp: 0.085,
-      smoothWheel: false, // Handled cleanly through our auto-step section orchestrator + Lenis easing
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.35,
+      lerp: 0.14,
+      smoothWheel: true,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.25,
     });
 
     lenisRef.current = lenis;
@@ -171,24 +168,32 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    const onScrollSync = () => {
-      const idx = computeClosestSectionIndex();
-      if (idx !== activeIdxRef.current) {
-        activeIdxRef.current = idx;
-        setActiveSectionIndex(idx);
-      }
-    };
-    window.addEventListener('scroll', onScrollSync, { passive: true });
+    // Lightweight async IntersectionObserver for active section HUD (no forced reflow per scroll frame)
+    const sectionEls = getSectionElements();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const best = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!best) return;
+        const foundIdx = PORTFOLIO_SECTIONS.findIndex((s) => s.id === best.target.id);
+        if (foundIdx >= 0 && foundIdx !== activeIdxRef.current) {
+          activeIdxRef.current = foundIdx;
+          setActiveSectionIndex(foundIdx);
+        }
+      },
+      { rootMargin: '-28% 0px -42% 0px', threshold: [0.1, 0.35, 0.65] }
+    );
+    sectionEls.forEach((el) => observer.observe(el));
 
-    // Intercept local hash links for weighted inertial scroll
+    // Intercept local hash links
     const handleAnchorClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
       if (!anchor) return;
       const href = anchor.getAttribute('href');
       if (!href || href === '#') return;
-      const targetId = href.slice(1);
-      const secIdx = PORTFOLIO_SECTIONS.findIndex((s) => s.id === targetId);
+      const secIdx = PORTFOLIO_SECTIONS.findIndex((s) => s.id === href.slice(1));
       if (secIdx >= 0) {
         e.preventDefault();
         goToSection(secIdx);
@@ -214,7 +219,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
         const overflowBottom = rect.bottom - vh;
         if (overflowBottom > 110) {
           const stepPx = Math.min(overflowBottom + 32, vh * 0.72);
-          transitionLockUntilRef.current = performance.now() + 680;
+          transitionLockUntilRef.current = performance.now() + 460;
           scrollWithTransition(window.scrollY + stepPx, 0);
           return true;
         }
@@ -227,7 +232,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
         const overflowTop = -rect.top;
         if (idx > 0 && overflowTop > 115) {
           const stepPx = Math.min(overflowTop + 56, vh * 0.72);
-          transitionLockUntilRef.current = performance.now() + 680;
+          transitionLockUntilRef.current = performance.now() + 460;
           scrollWithTransition(Math.max(0, window.scrollY - stepPx), 0);
           return true;
         }
@@ -239,7 +244,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       }
     };
 
-    // Wheel-driven automatic component transitions
     const handleWheel = (e: WheelEvent) => {
       if (!autoSnapRef.current || pausedRef.current) return;
       const target = e.target as HTMLElement | null;
@@ -248,23 +252,19 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
       e.preventDefault();
 
+      if (Math.abs(e.deltaY) < 8) return;
+      const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
       const now = performance.now();
-      if (now < transitionLockUntilRef.current) return;
 
-      wheelAccumRef.current += e.deltaY;
-      window.clearTimeout(wheelResetTimerRef.current);
-      wheelResetTimerRef.current = window.setTimeout(() => {
-        wheelAccumRef.current = 0;
-      }, 160);
+      // Allow instant reversal; throttle repeated momentum ticks in same direction
+      if (dir === lastDirRef.current && now < transitionLockUntilRef.current) {
+        return;
+      }
 
-      if (Math.abs(wheelAccumRef.current) < 22) return;
-      const dir: 1 | -1 = wheelAccumRef.current > 0 ? 1 : -1;
-      wheelAccumRef.current = 0;
-
+      lastDirRef.current = dir;
       handleDirectionalStep(dir);
     };
 
-    // Touch swipe transitions at section boundaries on mobile
     let touchStartY = 0;
     const onTouchStart = (e: TouchEvent) => {
       if (!autoSnapRef.current || pausedRef.current) return;
@@ -277,7 +277,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       if (target?.closest('[data-lenis-prevent]')) return;
       const endY = e.changedTouches[0]?.clientY ?? touchStartY;
       const diff = touchStartY - endY;
-      if (Math.abs(diff) < 55) return;
+      if (Math.abs(diff) < 50) return;
 
       const els = getSectionElements();
       const idx = computeClosestSectionIndex();
@@ -286,14 +286,13 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
       const rect = currentEl.getBoundingClientRect();
       const vh = window.innerHeight;
-      if (diff > 55 && rect.bottom <= vh + 95 && idx < els.length - 1) {
+      if (diff > 50 && rect.bottom <= vh + 95 && idx < els.length - 1) {
         goToSection(idx + 1);
-      } else if (diff < -55 && rect.top >= -85 && idx > 0) {
+      } else if (diff < -50 && rect.top >= -85 && idx > 0) {
         goToSection(idx - 1);
       }
     };
 
-    // Keyboard arrow / PageUp / PageDown chapter stepping
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!autoSnapRef.current || pausedRef.current) return;
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
@@ -315,13 +314,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      observer.disconnect();
       document.removeEventListener('click', handleAnchorClick);
-      window.removeEventListener('scroll', onScrollSync);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('keydown', handleKeyDown);
-      window.clearTimeout(wheelResetTimerRef.current);
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;

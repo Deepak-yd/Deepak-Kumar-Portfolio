@@ -883,6 +883,9 @@ const HeroPortraitStage = () => {
 
     const tick = () => {
       rafId = window.requestAnimationFrame(tick);
+      if (document.hidden || window.scrollY > window.innerHeight * 1.4) {
+        return;
+      }
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 

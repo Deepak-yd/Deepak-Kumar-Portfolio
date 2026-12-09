@@ -16,7 +16,7 @@ export function setPortraitTimeline() {
         trigger: '.landing-section',
         start: 'top top',
         end: 'bottom top',
-        scrub: 0.65,
+        scrub: 0.45,
         invalidateOnRefresh: true,
       },
     });
@@ -32,7 +32,7 @@ export function setPortraitTimeline() {
         trigger: '.about-section',
         start: 'bottom 60%',
         end: 'bottom top',
-        scrub: 0.65,
+        scrub: 0.45,
         invalidateOnRefresh: true,
       },
     });
@@ -47,36 +47,12 @@ export function setPortraitTimeline() {
 }
 
 export function setAllTimeline() {
-  ScrollTrigger.getById('velocity-skew-tl')?.kill();
   ScrollTrigger.getAll().forEach((st) => {
     if (String(st.vars.id || '').startsWith('section-stage-')) {
       st.kill();
     }
   });
 
-  // 1. Scroll-Velocity Kinetic Skew on Career split cards
-  if (window.innerWidth > 900) {
-    const skewSetter = gsap.quickTo('.career-info-box', 'skewY', {
-      duration: 0.35,
-      ease: 'power3.out',
-    });
-    const clampSkew = gsap.utils.clamp(-1.4, 1.4);
-
-    ScrollTrigger.create({
-      id: 'velocity-skew-tl',
-      trigger: '.career-section',
-      start: 'top bottom',
-      end: 'bottom top',
-      onUpdate: (self) => {
-        const skew = clampSkew(self.getVelocity() / -380);
-        skewSetter(skew);
-      },
-      onLeave: () => skewSetter(0),
-      onLeaveBack: () => skewSetter(0),
-    });
-  }
-
-  // 2. Cinematic Section-to-Section Scale & Depth Entrance Transitions
   const sectionIds = [
     'about',
     'what-i-do',
@@ -97,24 +73,24 @@ export function setAllTimeline() {
     gsap.fromTo(
       el,
       {
-        opacity: 0.65,
-        y: 44,
-        scale: 0.95,
+        opacity: 0.72,
+        y: 28,
+        scale: 0.98,
+        force3D: true,
       },
       {
         opacity: 1,
         y: 0,
         scale: 1,
-        duration: 0.72,
-        ease: 'power3.out',
-        clearProps: 'transform',
+        duration: 0.48,
+        ease: 'power2.out',
+        force3D: true,
+        clearProps: 'transform,opacity',
         scrollTrigger: {
           id: `section-stage-${id}`,
           trigger: el,
           start: 'top 92%',
-          end: 'top 35%',
-          toggleActions: 'play none none reverse',
-          invalidateOnRefresh: true,
+          once: true,
         },
       }
     );

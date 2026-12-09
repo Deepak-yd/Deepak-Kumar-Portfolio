@@ -1,16 +1,18 @@
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { PORTFOLIO_SECTIONS, useSmoothScroll } from './SmoothScrollContext';
 
 export function ScrollTelemetryHUD() {
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 26,
+    stiffness: 220,
+    damping: 28,
     restDelta: 0.001,
   });
+
+  const percentTextRef = useRef<HTMLSpanElement>(null);
 
   const {
     activeSectionIndex,
@@ -20,11 +22,11 @@ export function ScrollTelemetryHUD() {
     stepSection,
   } = useSmoothScroll();
 
-  const [percent, setPercent] = useState(0);
-
   useEffect(() => {
     return smoothProgress.on('change', (val) => {
-      setPercent(Math.round(val * 100));
+      if (percentTextRef.current) {
+        percentTextRef.current.textContent = `${Math.round(val * 100)}%`;
+      }
     });
   }, [smoothProgress]);
 
@@ -40,7 +42,7 @@ export function ScrollTelemetryHUD() {
       <motion.div
         aria-hidden="true"
         style={{ scaleX: smoothProgress }}
-        className="fixed top-0 left-0 right-0 z-[9998] h-[3px] origin-left bg-gradient-to-r from-[#7f40ff] via-[#c2a4ff] to-[#22d3ee] shadow-[0_0_16px_rgba(194,164,255,0.85)] pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-[9998] h-[3px] origin-left bg-gradient-to-r from-[#7f40ff] via-[#c2a4ff] to-[#22d3ee] shadow-[0_0_14px_rgba(194,164,255,0.8)] pointer-events-none"
       />
 
       {/* Right-Edge Interactive Section Stage Dots */}
@@ -63,7 +65,7 @@ export function ScrollTelemetryHUD() {
                 className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] tracking-wider transition-all duration-200 ${
                   isCurrent
                     ? 'liquid-glass-pill text-[#c2a4ff] opacity-100 translate-x-0'
-                    : 'bg-black/60 text-white/75 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'
+                    : 'bg-black/70 text-white/75 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'
                 }`}
               >
                 {sec.short}
@@ -71,7 +73,7 @@ export function ScrollTelemetryHUD() {
               <span
                 className={`block rounded-full transition-all duration-300 ${
                   isCurrent
-                    ? 'h-3.5 w-3.5 bg-[#c2a4ff] ring-4 ring-[#c2a4ff]/25 shadow-[0_0_14px_#c2a4ff]'
+                    ? 'h-3.5 w-3.5 bg-[#c2a4ff] ring-4 ring-[#c2a4ff]/25 shadow-[0_0_12px_#c2a4ff]'
                     : 'h-2 w-2 bg-white/30 group-hover:bg-[#38bdf8] group-hover:scale-125'
                 }`}
               />
@@ -84,8 +86,8 @@ export function ScrollTelemetryHUD() {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="liquid-glass-pill fixed bottom-14 md:bottom-5 left-1/2 z-[95] flex -translate-x-1/2 items-center gap-2 sm:gap-3 rounded-full px-3 sm:px-4 py-1.5 shadow-[0_10px_34px_rgba(0,0,0,0.72)]"
+        transition={{ duration: 0.3 }}
+        className="liquid-glass-pill fixed bottom-14 md:bottom-5 left-1/2 z-[95] flex -translate-x-1/2 items-center gap-2 sm:gap-3 rounded-full px-3 sm:px-4 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.68)]"
       >
         <svg className="hidden sm:block h-7 w-7 -rotate-90 shrink-0" viewBox="0 0 34 34">
           <circle
@@ -137,7 +139,9 @@ export function ScrollTelemetryHUD() {
             {activeSection.label}
           </span>
           <span className="hidden sm:inline text-white/25">|</span>
-          <span className="hidden sm:inline text-[#eae5ec]/80 w-8 text-right">{percent}%</span>
+          <span ref={percentTextRef} className="hidden sm:inline text-[#eae5ec]/80 w-8 text-right">
+            0%
+          </span>
         </div>
 
         <button
