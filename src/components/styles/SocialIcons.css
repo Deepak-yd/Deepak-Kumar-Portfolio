@@ -78,13 +78,15 @@
   align-items: center;
 }
 
-@media only screen and (min-width: 900px) {
+@media only screen and (min-width: 1180px) {
   .coding-profile-label {
     display: inline-block;
   }
   .coding-profile-pill {
     padding: 0 11px;
   }
+}
+@media only screen and (min-width: 900px) {
   .resume-button {
     padding: 9px 18px;
   }

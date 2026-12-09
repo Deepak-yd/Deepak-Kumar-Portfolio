@@ -47,9 +47,12 @@ export function setPortraitTimeline() {
 }
 
 export function setAllTimeline() {
-  ScrollTrigger.getById('career-tl')?.kill();
-  ScrollTrigger.getById('tech-parallax-tl')?.kill();
   ScrollTrigger.getById('velocity-skew-tl')?.kill();
+  ScrollTrigger.getAll().forEach((st) => {
+    if (String(st.vars.id || '').startsWith('section-stage-')) {
+      st.kill();
+    }
+  });
 
   // 1. Scroll-Velocity Kinetic Skew on Career split cards
   if (window.innerWidth > 900) {
@@ -73,26 +76,47 @@ export function setAllTimeline() {
     });
   }
 
-  // 3. TechStack Scrubbed Title Parallax
-  const techHeading = document.querySelector('.techstack h2');
-  if (techHeading) {
+  // 2. Cinematic Section-to-Section Scale & Depth Entrance Transitions
+  const sectionIds = [
+    'about',
+    'what-i-do',
+    'journey',
+    'work',
+    'skills',
+    'credentials',
+    'contact',
+  ];
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) return;
+
+  sectionIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+
     gsap.fromTo(
-      techHeading,
-      { y: -35, opacity: 0.35, scale: 0.94 },
+      el,
       {
-        y: 25,
+        opacity: 0.65,
+        y: 44,
+        scale: 0.95,
+      },
+      {
         opacity: 1,
+        y: 0,
         scale: 1,
-        ease: 'none',
+        duration: 0.72,
+        ease: 'power3.out',
+        clearProps: 'transform',
         scrollTrigger: {
-          id: 'tech-parallax-tl',
-          trigger: '.techstack',
-          start: 'top 80%',
-          end: 'bottom 35%',
-          scrub: 0.6,
+          id: `section-stage-${id}`,
+          trigger: el,
+          start: 'top 92%',
+          end: 'top 35%',
+          toggleActions: 'play none none reverse',
           invalidateOnRefresh: true,
         },
       }
     );
-  }
+  });
 }
