@@ -51,39 +51,13 @@ export function setAllTimeline() {
   ScrollTrigger.getById('tech-parallax-tl')?.kill();
   ScrollTrigger.getById('velocity-skew-tl')?.kill();
 
-  // 1. Glowing Career Spine + 3D Conveyor Focus
-  const careerTimeline = gsap.timeline({
-    scrollTrigger: {
-      id: 'career-tl',
-      trigger: '.career-section',
-      start: 'top 58%',
-      end: '90% center',
-      scrub: true,
-      invalidateOnRefresh: true,
-    },
-  });
-
-  careerTimeline
-    .fromTo(
-      '.career-timeline',
-      { maxHeight: '10%', opacity: 0.2 },
-      { maxHeight: '100%', opacity: 1, duration: 0.6 },
-      0
-    )
-    .fromTo(
-      '.career-info-box',
-      { opacity: 0.2, y: 24, scale: 0.96 },
-      { opacity: 1, y: 0, scale: 1, stagger: 0.12, duration: 0.5 },
-      0
-    );
-
-  // 2. Scroll-Velocity Kinetic Skew on Career rows
+  // 1. Scroll-Velocity Kinetic Skew on Career split cards
   if (window.innerWidth > 900) {
     const skewSetter = gsap.quickTo('.career-info-box', 'skewY', {
       duration: 0.35,
       ease: 'power3.out',
     });
-    const clampSkew = gsap.utils.clamp(-1.8, 1.8);
+    const clampSkew = gsap.utils.clamp(-1.4, 1.4);
 
     ScrollTrigger.create({
       id: 'velocity-skew-tl',
@@ -91,7 +65,7 @@ export function setAllTimeline() {
       start: 'top bottom',
       end: 'bottom top',
       onUpdate: (self) => {
-        const skew = clampSkew(self.getVelocity() / -350);
+        const skew = clampSkew(self.getVelocity() / -380);
         skewSetter(skew);
       },
       onLeave: () => skewSetter(0),
