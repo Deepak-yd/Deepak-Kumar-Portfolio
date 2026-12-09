@@ -783,11 +783,11 @@ const HeroPortraitStage = () => {
       const rimMesh = new THREE.Mesh(rimRingGeo, rimMat);
       medallionGroup.add(rimMesh);
 
-      const baseScale = (isMobile ? 0.56 : 0.72) + (idx % 3) * 0.07;
+      const baseScale = (isMobile ? 0.48 : 0.58) + (idx % 3) * 0.05;
       const angle = (idx / VECTOR_MEDALLIONS.length) * Math.PI * 2;
       const band = idx % 3;
-      const radiusX = (isMobile ? 2.6 : 3.8) + band * (isMobile ? 0.55 : 0.85);
-      const radiusY = (isMobile ? 1.55 : 2.0) + (idx % 2) * 0.5;
+      const radiusX = (isMobile ? 2.15 : 2.4) + band * (isMobile ? 0.35 : 0.45);
+      const radiusY = (isMobile ? 1.45 : 1.9) + (idx % 2) * 0.45;
       const baseY = ((idx % 5) - 2) * 0.65;
       const zDepth = -2.6 + (idx % 4) * 0.6;
 
