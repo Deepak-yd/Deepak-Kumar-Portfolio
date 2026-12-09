@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { RoleCapability, WHAT_I_DO_ROLES } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
+import { SpatialTone, SpotlightCard } from './ui/SpatialContainer';
 import './styles/WhatIDo.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -26,19 +27,15 @@ const ROLE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   ai: Bot,
 };
 
-const ROLE_ACCENTS = [
-  'from-[#c2a4ff]/14 via-transparent to-[#38bdf8]/10',
-  'from-[#38bdf8]/14 via-transparent to-[#c2a4ff]/10',
-  'from-emerald-400/12 via-transparent to-[#38bdf8]/10',
-  'from-[#c2a4ff]/14 via-transparent to-pink-400/10',
-];
+const ROLE_TONES: SpatialTone[] = ['violet', 'cyan', 'emerald', 'violet'];
+const BENTO_SPANS = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7'];
 
 const WhatIDo = () => {
   const [selectedRole, setSelectedRole] = useState<RoleCapability | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>('all');
 
   const sectionRef = useRef<HTMLElement>(null);
-  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
@@ -60,10 +57,9 @@ const WhatIDo = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Clean horizontal-inward scroll glide on desktop without trapping page scroll or clipping cards
   useEffect(() => {
     const section = sectionRef.current;
-    const cards = cardRefs.current.filter((el): el is HTMLButtonElement => Boolean(el));
+    const cards = cardRefs.current.filter((el): el is HTMLElement => Boolean(el));
     if (!section || !cards.length || shouldReduceMotion) return;
 
     const ctx = gsap.context(() => {
@@ -74,7 +70,7 @@ const WhatIDo = () => {
           {
             opacity: 0.35,
             x: window.innerWidth >= 768 ? (isLeft ? -34 : 34) : 0,
-            y: 24,
+            y: 22,
           },
           {
             opacity: 1,
@@ -108,85 +104,95 @@ const WhatIDo = () => {
     <>
       <section ref={sectionRef} className="whatIDO overflow-x-clip" id="what-i-do">
         <div className="section-container space-y-6">
-          {/* Header + Filter Controls */}
+          {/* Header + Spring Filter Dock */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
             <div>
               <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
                 <Sparkles className="h-3.5 w-3.5" />
-                02 / What I Do
+                02 / Architectural Bento
               </span>
               <h2 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-white">
                 Engineering <span className="text-[#c2a4ff]">Focus</span>
               </h2>
               <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
-                Core Computer Science &amp; Cloud Engineering pillars—hover to preview or click for stack details.
+                CSE &amp; Cloud Engineering capabilities—move across panels for spotlight borders or click for full stack modal.
               </p>
             </div>
 
             <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => setActiveFilter('all')}
-                data-cursor="disable"
-                className={`shrink-0 rounded-full px-3.5 py-1.5 font-mono text-[11px] transition ${
-                  activeFilter === 'all'
-                    ? 'bg-[#c2a4ff] font-semibold text-[#0b080c] shadow-[0_0_16px_-3px_rgba(194,164,255,0.65)]'
-                    : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]/65'
-                }`}
-              >
-                All (4)
-              </button>
-              {WHAT_I_DO_ROLES.map((r, i) => {
-                const active = activeFilter === r.id;
+              {[
+                { id: 'all', label: 'All (4)' },
+                ...WHAT_I_DO_ROLES.map((r, i) => ({
+                  id: r.id,
+                  label: `0${i + 1} · ${r.shortTitle}`,
+                })),
+              ].map((tab) => {
+                const active = activeFilter === tab.id;
                 return (
                   <button
-                    key={r.id}
+                    key={tab.id}
                     type="button"
-                    onClick={() => setActiveFilter(r.id)}
+                    onClick={() => setActiveFilter(tab.id)}
                     data-cursor="disable"
-                    className={`shrink-0 rounded-full px-3.5 py-1.5 font-mono text-[11px] transition ${
+                    className={`relative shrink-0 rounded-full px-3.5 py-1.5 font-mono text-[11px] transition ${
                       active
-                        ? 'bg-[#c2a4ff] font-semibold text-[#0b080c] shadow-[0_0_16px_-3px_rgba(194,164,255,0.65)]'
+                        ? 'text-[#0b080c]'
                         : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]/65'
                     }`}
                   >
-                    0{i + 1} · {r.shortTitle}
+                    {active && (
+                      <motion.span
+                        layoutId="whatido-filter-pill"
+                        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                        className="absolute inset-0 rounded-full bg-[#c2a4ff] shadow-[0_0_16px_-3px_rgba(194,164,255,0.65)]"
+                      />
+                    )}
+                    <span className={`relative z-10 ${active ? 'font-semibold' : ''}`}>
+                      {tab.label}
+                    </span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* 2x2 Collision-Free Bento Grid */}
+          {/* Asymmetric 7/5 + 5/7 Bento Grid */}
           <div
             className={`grid gap-5 ${
-              visibleRoles.length === 1 ? 'grid-cols-1 max-w-2xl mx-auto w-full' : 'grid-cols-1 md:grid-cols-2'
+              visibleRoles.length === 1
+                ? 'grid-cols-1 max-w-2xl mx-auto w-full'
+                : 'grid-cols-1 md:grid-cols-12'
             }`}
           >
             {visibleRoles.map((role, idx) => {
               const Icon = ROLE_ICONS[role.id] || Code2;
               const roleIndex = WHAT_I_DO_ROLES.findIndex((r) => r.id === role.id);
-              const gradientTint = ROLE_ACCENTS[roleIndex % ROLE_ACCENTS.length];
+              const tone = ROLE_TONES[roleIndex % ROLE_TONES.length];
+              const spanClass =
+                visibleRoles.length === 1
+                  ? 'col-span-1'
+                  : BENTO_SPANS[roleIndex % BENTO_SPANS.length];
+
               return (
-                <button
+                <SpotlightCard
                   key={role.id}
                   ref={(el) => {
                     cardRefs.current[idx] = el;
                   }}
-                  type="button"
+                  tone={tone}
                   onClick={() => setSelectedRole(role)}
-                  data-cursor="disable"
-                  className={`liquid-glass-card group relative flex w-full flex-col justify-between rounded-3xl bg-gradient-to-br ${gradientTint} p-5 sm:p-6 text-left transition-all duration-300 hover:-translate-y-1`}
+                  className={`${spanClass} hover:-translate-y-1`}
+                  innerClassName="flex flex-col justify-between p-5 sm:p-6"
                 >
-                  <div className="relative z-10 w-full">
+                  <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3.5">
-                        <span className="liquid-glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#c2a4ff] group-hover:text-[#38bdf8] transition-colors">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.04] text-[#c2a4ff] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] group-hover:border-[#38bdf8]/50 group-hover:text-[#38bdf8] transition-colors">
                           <Icon className="h-5 w-5" />
                         </span>
                         <div>
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-[#38bdf8]">
-                            0{roleIndex + 1} · {role.shortTitle}
+                          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#38bdf8]">
+                            Pillar 0{roleIndex + 1} · {role.shortTitle}
                           </span>
                           <h3 className="mt-0.5 text-lg sm:text-xl font-semibold text-white leading-snug group-hover:text-[#c2a4ff] transition-colors">
                             {role.title}
@@ -194,22 +200,23 @@ const WhatIDo = () => {
                         </div>
                       </div>
 
-                      <span className="liquid-glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/60 group-hover:border-[#c2a4ff] group-hover:text-[#c2a4ff] transition-colors">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/60 group-hover:border-[#c2a4ff] group-hover:text-[#c2a4ff] transition-colors">
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
                     </div>
 
-                    <p className="mt-3.5 text-xs sm:text-sm text-[#eae5ec]/80 leading-relaxed">
+                    <p className="mt-4 text-xs sm:text-sm text-[#eae5ec]/80 leading-relaxed">
                       {role.summary}
                     </p>
                   </div>
 
-                  <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5">
+                  {/* Recessed Technology Matrix Strip */}
+                  <div className="mt-5 rounded-2xl border border-white/[0.07] bg-black/40 p-3">
                     <div className="flex flex-wrap gap-1.5">
                       {role.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2.5 py-0.5 font-mono text-[10.5px] text-[#eae5ec]/90"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10.5px] text-[#eae5ec]/90"
                         >
                           <BrandIcon name={tag} className="h-3 w-3 shrink-0" />
                           {tag}
@@ -217,7 +224,7 @@ const WhatIDo = () => {
                       ))}
                     </div>
                   </div>
-                </button>
+                </SpotlightCard>
               );
             })}
           </div>

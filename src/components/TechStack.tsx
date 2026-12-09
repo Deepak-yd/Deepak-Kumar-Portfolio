@@ -22,6 +22,7 @@ import {
 } from '../data/resume';
 import { BrandIcon, getBrandMeta } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
+import { SpatialChassis, SpatialTone, SpotlightCard } from './ui/SpatialContainer';
 
 type ArenaMode = 'collect' | 'attract' | 'repel';
 type BubbleFilter = 'all' | 'languages' | 'frameworks' | 'db-cloud' | 'tools';
@@ -505,7 +506,7 @@ const TechStack = () => {
   return (
     <section id="skills" className="section-container py-16 sm:py-24 space-y-8 overflow-x-clip">
       {/* PART 1: Interactive Cursor Arena (Mini-Game with Official Logos) */}
-      <div className="liquid-glass rounded-3xl p-5 sm:p-8 space-y-5">
+      <SpatialChassis tone="violet" innerClassName="space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div>
             <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
@@ -627,10 +628,10 @@ const TechStack = () => {
             );
           })}
         </div>
-      </div>
+      </SpatialChassis>
 
       {/* PART 2: Interactive Floating Skill Bubble Cluster (Categorized with Official Logos) */}
-      <div className="liquid-glass rounded-3xl p-5 sm:p-8 space-y-6">
+      <SpatialChassis tone="cyan" innerClassName="space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4">
           <div>
             <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-[#c2a4ff]">
@@ -688,47 +689,55 @@ const TechStack = () => {
         </AnimatePresence>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {visibleGroups.map((group) => (
-            <div key={group.id} className="liquid-glass-card rounded-2xl p-5 space-y-4">
-              <div className="relative z-10 flex items-center justify-between gap-2">
-                <p className="font-mono text-xs uppercase tracking-wider text-[#c2a4ff]">
-                  {group.label}
-                </p>
-                <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#eae5ec]/65">
-                  {group.items.length}
-                </span>
-              </div>
+          {visibleGroups.map((group, gIdx) => {
+            const tones: SpatialTone[] = ['violet', 'cyan', 'emerald', 'amber'];
+            const tone = tones[gIdx % tones.length];
+            return (
+              <SpotlightCard
+                key={group.id}
+                tone={tone}
+                innerClassName="p-5 space-y-4"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                  <p className="font-mono text-xs uppercase tracking-wider text-[#c2a4ff]">
+                    {group.label}
+                  </p>
+                  <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#eae5ec]/65">
+                    {group.items.length} Tools
+                  </span>
+                </div>
 
-              <div className="relative z-10 flex flex-wrap gap-2.5">
-                {group.items.map((item, itemIdx) => (
-                  <motion.button
-                    key={item}
-                    type="button"
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: -22, scale: 0.88 }}
-                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    viewport={{ once: true, amount: 0.25 }}
-                    onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
-                    onMouseLeave={() => setHoveredSkill(null)}
-                    onClick={() => setSelectedSkill(item)}
-                    whileHover={shouldReduceMotion ? undefined : { scale: 1.06, y: -3 }}
-                    transition={{
-                      type: 'spring',
-                      stiffness: 280,
-                      damping: 17,
-                      delay: Math.min(itemIdx * 0.025, 0.2),
-                    }}
-                    data-cursor="disable"
-                    className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-[#eae5ec] transition-colors hover:border-[#c2a4ff] hover:text-white"
-                  >
-                    <BrandIcon name={item} className="h-4 w-4 shrink-0" />
-                    <span>{item}</span>
-                  </motion.button>
-                ))}
-              </div>
-            </div>
-          ))}
+                <div className="flex flex-wrap gap-2">
+                  {group.items.map((item, itemIdx) => (
+                    <motion.button
+                      key={item}
+                      type="button"
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: -22, scale: 0.88 }}
+                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                      viewport={{ once: true, amount: 0.25 }}
+                      onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
+                      onMouseLeave={() => setHoveredSkill(null)}
+                      onClick={() => setSelectedSkill(item)}
+                      whileHover={shouldReduceMotion ? undefined : { scale: 1.06, y: -3 }}
+                      transition={{
+                        type: 'spring',
+                        stiffness: 280,
+                        damping: 17,
+                        delay: Math.min(itemIdx * 0.025, 0.2),
+                      }}
+                      data-cursor="disable"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-2 text-xs font-medium text-[#eae5ec] transition-colors hover:border-[#c2a4ff] hover:text-white"
+                    >
+                      <BrandIcon name={item} className="h-4 w-4 shrink-0" />
+                      <span>{item}</span>
+                    </motion.button>
+                  ))}
+                </div>
+              </SpotlightCard>
+            );
+          })}
         </div>
-      </div>
+      </SpatialChassis>
 
       {/* Interactive Skill Pop-Up Modal */}
       <AnimatePresence>

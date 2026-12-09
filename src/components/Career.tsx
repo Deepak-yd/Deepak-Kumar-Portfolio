@@ -13,6 +13,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { CareerEntry, EDUCATION_ITEMS, LEADERSHIP_ITEMS } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
+import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
 import './styles/Career.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -29,50 +30,57 @@ function CompactCareerCard({
   const isEdu = item.type === 'Education';
 
   return (
-    <motion.button
-      type="button"
-      onClick={onSelect}
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      data-cursor="disable"
-      className="career-info-box liquid-glass-card group relative w-full text-left rounded-2xl p-4 sm:p-5 hover:-translate-y-0.5"
-    >
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-        <span
-          className={`liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-            isEdu ? 'text-[#38bdf8]' : 'text-[#c2a4ff]'
-          }`}
-        >
-          {isEdu ? <GraduationCap className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
-          {item.type}
-        </span>
+    <div className="relative pl-6 sm:pl-7">
+      {/* Timeline Node Marker */}
+      <span
+        aria-hidden="true"
+        className={`absolute left-[-5px] top-6 h-2.5 w-2.5 rounded-full ring-4 ring-[#0d0914] ${
+          isEdu
+            ? 'bg-[#38bdf8] shadow-[0_0_12px_rgba(56,189,248,0.85)]'
+            : 'bg-[#c2a4ff] shadow-[0_0_12px_rgba(194,164,255,0.85)]'
+        }`}
+      />
 
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#eae5ec]/75">
-          <Calendar className="h-3 w-3 text-[#c2a4ff]" />
-          {item.duration}
-        </span>
-      </div>
+      <SpotlightCard
+        tone={isEdu ? 'cyan' : 'violet'}
+        onClick={onSelect}
+        innerClassName="p-4 sm:p-5"
+        className="hover:-translate-y-0.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+              isEdu ? 'text-[#38bdf8]' : 'text-[#c2a4ff]'
+            }`}
+          >
+            {isEdu ? <GraduationCap className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
+            {item.type}
+          </span>
 
-      <h4 className="relative z-10 mt-3 text-base sm:text-lg font-semibold text-white group-hover:text-[#c2a4ff] transition-colors">
-        {item.title}
-      </h4>
-
-      <div className="relative z-10 mt-1 flex items-center justify-between gap-2">
-        <p className="text-xs sm:text-sm font-medium text-[#eae5ec]/80">
-          {item.institution}
-        </p>
-        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#c2a4ff]/65 group-hover:text-[#38bdf8] transition-colors" />
-      </div>
-
-      {/* Hover Quick Preview */}
-      <div className="relative z-10 mt-0 max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-14 group-hover:opacity-100">
-        <div className="rounded-xl border border-white/12 bg-black/40 px-3 py-1.5 font-mono text-[10.5px] text-[#38bdf8]">
-          {item.hoverHint} · Click for structured details
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#eae5ec]/75">
+            <Calendar className="h-3 w-3 text-[#c2a4ff]" />
+            {item.duration}
+          </span>
         </div>
-      </div>
-    </motion.button>
+
+        <h4 className="mt-2.5 text-base sm:text-lg font-semibold text-white group-hover:text-[#c2a4ff] transition-colors">
+          {item.title}
+        </h4>
+
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <p className="text-xs sm:text-sm font-medium text-[#eae5ec]/80">
+            {item.institution}
+          </p>
+          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#c2a4ff]/65 group-hover:text-[#38bdf8] transition-colors" />
+        </div>
+
+        <div className="mt-0 max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-14 group-hover:opacity-100">
+          <div className="rounded-xl border border-white/12 bg-black/45 px-3 py-1.5 font-mono text-[10.5px] text-[#38bdf8]">
+            {item.hoverHint} · Click for structured details
+          </div>
+        </div>
+      </SpotlightCard>
+    </div>
   );
 }
 
@@ -267,76 +275,76 @@ const Career = () => {
             {showEducation && (
               <div
                 ref={eduColRef}
-                className={`liquid-glass rounded-3xl p-5 sm:p-7 space-y-4 will-change-transform ${
-                  view === 'split' ? 'lg:col-span-7' : ''
-                }`}
+                className={`will-change-transform ${view === 'split' ? 'lg:col-span-7' : ''}`}
               >
-                <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-[#38bdf8]">
-                      <GraduationCap className="h-4 w-4" />
+                <SpatialChassis tone="cyan" innerClassName="space-y-5">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-[#38bdf8]">
+                        <GraduationCap className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
+                          Education Track
+                        </h3>
+                        <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
+                          University &amp; School Credentials
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
-                        Education
-                      </h3>
-                      <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
-                        University &amp; School Credentials
-                      </p>
-                    </div>
+                    <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#38bdf8]">
+                      {EDUCATION_ITEMS.length} Milestones
+                    </span>
                   </div>
-                  <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#38bdf8]">
-                    {EDUCATION_ITEMS.length} Milestones
-                  </span>
-                </div>
 
-                <div className="space-y-3.5">
-                  {EDUCATION_ITEMS.map((item) => (
-                    <CompactCareerCard
-                      key={item.id}
-                      item={item}
-                      onSelect={() => setActiveItem(item)}
-                    />
-                  ))}
-                </div>
+                  <div className="relative ml-2.5 space-y-4 border-l border-[#38bdf8]/35">
+                    {EDUCATION_ITEMS.map((item) => (
+                      <CompactCareerCard
+                        key={item.id}
+                        item={item}
+                        onSelect={() => setActiveItem(item)}
+                      />
+                    ))}
+                  </div>
+                </SpatialChassis>
               </div>
             )}
 
             {showLeadership && (
               <div
                 ref={leadColRef}
-                className={`liquid-glass rounded-3xl p-5 sm:p-7 space-y-4 will-change-transform ${
-                  view === 'split' ? 'lg:col-span-5' : ''
-                }`}
+                className={`will-change-transform ${view === 'split' ? 'lg:col-span-5' : ''}`}
               >
-                <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-[#c2a4ff]">
-                      <Trophy className="h-4 w-4" />
+                <SpatialChassis tone="violet" innerClassName="space-y-5">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-[#c2a4ff]">
+                        <Trophy className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
+                          Leadership Track
+                        </h3>
+                        <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
+                          eSports Strategy &amp; Campus Coordination
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
-                        Leadership Experience
-                      </h3>
-                      <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
-                        eSports Strategy &amp; Campus Coordination
-                      </p>
-                    </div>
+                    <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#c2a4ff]">
+                      {LEADERSHIP_ITEMS.length} Roles
+                    </span>
                   </div>
-                  <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#c2a4ff]">
-                    {LEADERSHIP_ITEMS.length} Roles
-                  </span>
-                </div>
 
-                <div className="space-y-3.5">
-                  {LEADERSHIP_ITEMS.map((item) => (
-                    <CompactCareerCard
-                      key={item.id}
-                      item={item}
-                      onSelect={() => setActiveItem(item)}
-                    />
-                  ))}
-                </div>
+                  <div className="relative ml-2.5 space-y-4 border-l border-[#c2a4ff]/35">
+                    {LEADERSHIP_ITEMS.map((item) => (
+                      <CompactCareerCard
+                        key={item.id}
+                        item={item}
+                        onSelect={() => setActiveItem(item)}
+                      />
+                    ))}
+                  </div>
+                </SpatialChassis>
               </div>
             )}
           </div>

@@ -13,6 +13,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { COURSEWORK, EDUCATION_ITEMS, HIGHLIGHTS, PROFILE } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
+import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
 import './styles/About.css';
 
 const ICONS = [GraduationCap, Layers, School, Cloud];
@@ -114,84 +115,90 @@ const About = () => {
   return (
     <>
       <section ref={sectionRef} className="about-section" id="about">
-        <div className="about-me liquid-glass rounded-3xl p-5 sm:p-6 lg:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#c2a4ff]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
-              01 / About Me
-            </span>
+        <div className="about-me">
+          <SpatialChassis tone="violet">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
+              <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#c2a4ff]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] animate-pulse" />
+                01 / Profile Dossier
+              </span>
 
-            <button
-              type="button"
-              onClick={() => setDossierTopic('University · 2024–2028')}
-              data-cursor="disable"
-              className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-semibold text-[#eae5ec] transition hover:border-[#c2a4ff] hover:text-[#c2a4ff]"
-            >
-              <Sparkles className="h-3 w-3 text-[#c2a4ff]" />
-              Profile Pop-Up
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => setDossierTopic('University · 2024–2028')}
+                data-cursor="disable"
+                className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-semibold text-[#eae5ec] transition hover:border-[#c2a4ff] hover:text-[#c2a4ff]"
+              >
+                <Sparkles className="h-3 w-3 text-[#c2a4ff]" />
+                Inspect Dossier
+              </button>
+            </div>
 
-          <h3 className="title !mt-3">About Me</h3>
+            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="title !m-0">About Me</h3>
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#38bdf8]">
+                CSE Cloud · 2024–2028
+              </span>
+            </div>
 
-          <p className="about-lead mt-2.5 font-medium text-[#eae5ec]">
-            {shouldReduceMotion
-              ? PROFILE.summary
-              : words.map((word, idx) => {
-                  const start = idx / words.length;
-                  const end = Math.min(start + 1.8 / words.length, 1);
-                  return (
-                    <ScrubWord
-                      key={`${word}-${idx}`}
-                      word={word}
-                      range={[start, end]}
-                      progress={scrollYProgress}
-                    />
-                  );
-                })}
-          </p>
+            <div className="mt-3.5 rounded-2xl border border-white/[0.07] bg-black/35 p-4">
+              <p className="about-lead font-medium text-[#eae5ec]">
+                {shouldReduceMotion
+                  ? PROFILE.summary
+                  : words.map((word, idx) => {
+                      const start = idx / words.length;
+                      const end = Math.min(start + 1.8 / words.length, 1);
+                      return (
+                        <ScrubWord
+                          key={`${word}-${idx}`}
+                          word={word}
+                          range={[start, end]}
+                          progress={scrollYProgress}
+                        />
+                      );
+                    })}
+              </p>
 
-          <p className="mt-2.5 text-xs sm:text-[13px] text-[#c2a4ff]/90 leading-relaxed">
-            {PROFILE.schoolSummary}
-          </p>
+              <p className="mt-2.5 border-t border-white/[0.07] pt-2.5 text-xs sm:text-[13px] text-[#c2a4ff]/90 leading-relaxed">
+                {PROFILE.schoolSummary}
+              </p>
+            </div>
 
-          <motion.div
-            aria-hidden="true"
-            style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX }}
-            className="mt-4 h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-transparent"
-          />
+            <motion.div
+              aria-hidden="true"
+              style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX }}
+              className="mt-4 h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-transparent"
+            />
 
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {HIGHLIGHTS.map((item, idx) => {
-              const Icon = ICONS[idx % ICONS.length];
-              return (
-                <motion.button
-                  key={item.label}
-                  type="button"
-                  onClick={() => setDossierTopic(item.label)}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.35, delay: idx * 0.04 }}
-                  data-cursor="disable"
-                  className="liquid-glass-card group text-left rounded-xl px-3.5 py-2.5 hover:-translate-y-0.5"
-                >
-                  <div className="relative z-10 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#c2a4ff]">
-                      {item.label}
-                    </span>
-                    <Icon className="h-3.5 w-3.5 text-[#c2a4ff]/75 group-hover:text-[#38bdf8] transition-colors" />
-                  </div>
-                  <div className="relative z-10 mt-1 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#eae5ec] truncate">
-                      {item.value}
-                    </span>
-                    <ArrowUpRight className="h-3 w-3 shrink-0 text-white/40 group-hover:text-[#c2a4ff] transition-colors" />
-                  </div>
-                </motion.button>
-              );
-            })}
-          </div>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {HIGHLIGHTS.map((item, idx) => {
+                const Icon = ICONS[idx % ICONS.length];
+                const tone = idx % 2 === 0 ? 'violet' : 'cyan';
+                return (
+                  <SpotlightCard
+                    key={item.label}
+                    tone={tone}
+                    onClick={() => setDossierTopic(item.label)}
+                    innerClassName="px-3.5 py-3"
+                    className="hover:-translate-y-0.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#c2a4ff]">
+                        {item.label}
+                      </span>
+                      <Icon className="h-3.5 w-3.5 text-[#c2a4ff]/80 group-hover:text-[#38bdf8] transition-colors" />
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#eae5ec] truncate">
+                        {item.value}
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/40 group-hover:text-[#c2a4ff] transition-colors" />
+                    </div>
+                  </SpotlightCard>
+                );
+              })}
+            </div>
+          </SpatialChassis>
         </div>
       </section>
 

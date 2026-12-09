@@ -19,6 +19,7 @@ import {
 } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
+import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
 
 const ALL_CREDENTIAL_SLOTS: CertificationItem[] = [...CERTIFICATIONS, ...CERT_PLACEHOLDERS];
 
@@ -74,28 +75,20 @@ const CredentialsSection = () => {
 
       {/* Verified Certifications + Modular Placeholder Slots */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {ALL_CREDENTIAL_SLOTS.map((cert, idx) => {
+        {ALL_CREDENTIAL_SLOTS.map((cert) => {
           const isPlaceholder = Boolean(cert.isPlaceholder);
 
           return (
-            <motion.button
+            <SpotlightCard
               key={cert.id}
-              type="button"
+              tone={cert.verified ? 'emerald' : isPlaceholder ? 'amber' : 'violet'}
               onClick={() => setActiveCert(cert)}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.25) }}
-              data-cursor="disable"
-              className={`group relative flex flex-col justify-between rounded-2xl p-5 text-left transition-all duration-300 hover:-translate-y-1 ${
-                isPlaceholder
-                  ? 'border border-dashed border-white/20 bg-white/[0.02] hover:border-[#c2a4ff]/65'
-                  : 'liquid-glass-card'
-              }`}
+              className={`hover:-translate-y-1 ${isPlaceholder ? 'border-dashed opacity-85 hover:opacity-100' : ''}`}
+              innerClassName="flex flex-col justify-between p-5"
             >
-              <div className="relative z-10 w-full">
+              <div>
                 <div className="flex items-start justify-between gap-3">
-                  <div className="liquid-glass-pill flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-transform duration-300 group-hover:scale-110">
                     {isPlaceholder ? (
                       <FolderPlus className="h-5 w-5 text-[#c2a4ff]/75" />
                     ) : (
@@ -125,41 +118,40 @@ const CredentialsSection = () => {
                   {cert.title}
                 </h3>
 
-                <p className="mt-1 text-xs text-[#eae5ec]/65">{cert.issuer}</p>
+                <p className="mt-1 font-mono text-[11px] text-[#eae5ec]/65">{cert.issuer}</p>
               </div>
 
-              <div className="relative z-10 mt-4 w-full">
-                {/* Hover Tooltip Preview */}
+              <div className="mt-4 w-full">
                 <div className="max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:max-h-20 group-hover:opacity-100">
-                  <p className="mb-2.5 rounded-xl border border-white/10 bg-black/45 px-3 py-1.5 font-mono text-[10px] text-[#38bdf8]">
+                  <p className="mb-2.5 rounded-xl border border-white/10 bg-black/50 px-3 py-1.5 font-mono text-[10px] text-[#38bdf8]">
                     {cert.hoverHint}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[10.5px]">
+                <div className="flex items-center justify-between border-t border-white/[0.08] pt-3 font-mono text-[10.5px]">
                   <span className="text-[#c2a4ff]">
                     {isPlaceholder ? 'Modular Template Slot' : 'Tap to preview badge'}
                   </span>
                   <span className="text-white/60 group-hover:text-white transition-colors">
-                    Pop-Up View
+                    Inspect →
                   </span>
                 </div>
               </div>
-            </motion.button>
+            </SpotlightCard>
           );
         })}
       </div>
 
-      {/* Compact Core CS & Coursework */}
-      <div className="liquid-glass rounded-3xl p-5 sm:p-7">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      {/* Compact Core CS & Coursework Chassis */}
+      <SpatialChassis tone="cyan">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-white/[0.08] pb-3.5">
           <div className="flex items-center gap-2.5">
-            <BookOpen className="h-4 w-4 text-[#c2a4ff]" />
+            <BookOpen className="h-4 w-4 text-[#38bdf8]" />
             <h3 className="text-base sm:text-lg font-medium text-white">
-              Core CS &amp; Coursework
+              Core CS &amp; Coursework Matrix
             </h3>
           </div>
-          <span className="font-mono text-xs text-[#eae5ec]/55">
+          <span className="font-mono text-xs text-[#eae5ec]/60">
             {COURSEWORK.length} Subjects · KL University CSE
           </span>
         </div>
@@ -171,7 +163,7 @@ const CredentialsSection = () => {
               layout
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="liquid-glass-pill rounded-full px-3 py-1 text-xs text-[#eae5ec]/85"
+              className="rounded-full border border-white/12 bg-black/40 px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85"
             >
               {course}
             </motion.span>
@@ -186,7 +178,7 @@ const CredentialsSection = () => {
         >
           {showAllCourses ? 'Show Fewer' : `Show All ${COURSEWORK.length} Subjects`}
         </button>
-      </div>
+      </SpatialChassis>
 
       {/* Certificate / Badge Pop-Up Modal with Preview Image Slot */}
       <AnimatePresence>

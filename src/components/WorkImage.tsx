@@ -1,5 +1,6 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { BrandIcon } from './BrandIcon';
+import { SpotlightCard } from './ui/SpatialContainer';
 
 interface WorkImageProps {
   index: number;
@@ -33,93 +34,100 @@ const WorkImage = ({
   onInspect,
 }: WorkImageProps) => {
   return (
-    <div
+    <SpotlightCard
+      tone={isFlagship ? 'violet' : index % 2 === 1 ? 'cyan' : 'violet'}
+      active={isDeckActive}
       onClick={onInspect}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') onInspect();
-      }}
-      data-cursor="disable"
-      style={{
-        backgroundColor: 'rgba(14, 10, 22, 0.94)',
-        backdropFilter: 'blur(18px) saturate(140%)',
-      }}
-      className={`liquid-glass-card group relative flex h-full w-full cursor-pointer flex-col justify-between rounded-3xl bg-gradient-to-br ${accentFrom} ${accentTo} p-5 sm:p-6 transition-all duration-300 ${
-        isDeckActive
-          ? 'border-[#c2a4ff]/50 shadow-[0_24px_60px_-16px_rgba(194,164,255,0.42)] hover:-translate-y-1'
-          : 'border-white/10 opacity-90'
+      className={`h-full w-full bg-gradient-to-br ${accentFrom} ${accentTo} ${
+        isDeckActive ? 'hover:-translate-y-1' : 'opacity-90'
       }`}
+      innerClassName="flex h-full flex-col justify-between p-4 sm:p-6"
     >
-      <div className="relative z-10">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-xs font-semibold text-[#c2a4ff]">
-            0{index + 1} · {category}
-          </span>
-          <span
-            className={`liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] ${
-              isFlagship ? 'border-[#c2a4ff]/60 text-[#c2a4ff] font-semibold' : 'text-white/90'
-            }`}
-          >
-            {isFlagship && <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] animate-pulse" />}
-            {badge}
-          </span>
-        </div>
+      {/* Top Console Header Strip */}
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#c2a4ff]">
+              <Sparkles className="h-2.5 w-2.5 text-[#38bdf8]" />
+              BUILD // 0{index + 1}
+            </span>
+            <span className="font-mono text-[10.5px] uppercase tracking-wider text-white/70">
+              {category}
+            </span>
+          </div>
 
-        <h3 className="mt-3 text-lg sm:text-xl font-semibold text-white leading-snug group-hover:text-[#c2a4ff] transition-colors">
-          {title}
-        </h3>
-        <p className="mt-0.5 font-mono text-[11px] text-[#eae5ec]/65">{subtitle}</p>
-
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {stack.map((tech) => (
+          <div className="flex items-center gap-2">
             <span
-              key={tech}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] transition-all duration-300 ${
-                isDeckActive
-                  ? 'border-[#c2a4ff]/40 bg-black/45 text-white shadow-[0_0_14px_-4px_rgba(194,164,255,0.5)]'
-                  : 'border-white/15 bg-black/30 text-white/75'
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${
+                isFlagship
+                  ? 'border-[#c2a4ff]/60 bg-[#c2a4ff]/15 font-semibold text-[#c2a4ff]'
+                  : 'border-white/15 bg-white/[0.04] text-white/85'
               }`}
             >
-              <BrandIcon name={tech} className="h-3 w-3 shrink-0" />
-              {tech}
+              {isFlagship && <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] animate-pulse" />}
+              {badge}
             </span>
-          ))}
+
+            <a
+              href={link}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              aria-label={`GitHub repository for ${title}`}
+              data-cursor="disable"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white/80 transition hover:border-[#c2a4ff] hover:text-[#c2a4ff]"
+            >
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </div>
+
+        {/* Two-Pane Console Layout inside card */}
+        <div className="mt-3.5 grid gap-4 md:grid-cols-12 md:items-start">
+          <div className="md:col-span-7 space-y-2">
+            <h3 className="text-lg sm:text-xl font-semibold text-white leading-snug group-hover:text-[#c2a4ff] transition-colors">
+              {title}
+            </h3>
+            <p className="font-mono text-[11px] text-[#38bdf8]/90">{subtitle}</p>
+            <p className="rounded-xl border border-white/[0.07] bg-black/40 px-3 py-2 text-xs text-[#eae5ec]/80 leading-relaxed line-clamp-2 sm:line-clamp-3">
+              {summary}
+            </p>
+          </div>
+
+          {/* Recessed Tech Matrix Bay */}
+          <div className="md:col-span-5 rounded-2xl border border-white/[0.08] bg-black/45 p-3">
+            <p className="mb-2 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#c2a4ff]/85">
+              Core Stack Matrix
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {stack.map((tech) => (
+                <span
+                  key={tech}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] transition ${
+                    isDeckActive
+                      ? 'border-[#c2a4ff]/35 bg-white/[0.06] text-white'
+                      : 'border-white/12 bg-black/30 text-white/75'
+                  }`}
+                >
+                  <BrandIcon name={tech} className="h-3 w-3 shrink-0" />
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Progressive Disclosure Summary & Action Row */}
-      <div className="relative z-10 mt-3.5 space-y-2.5">
-        <div
-          className={`overflow-hidden transition-all duration-300 ${
-            isDeckActive
-              ? 'max-h-20 opacity-95'
-              : 'max-h-0 opacity-0 group-hover:max-h-24 group-hover:opacity-100'
-          }`}
-        >
-          <p className="rounded-xl border border-white/12 bg-black/50 px-3 py-2 text-xs text-[#eae5ec]/85 leading-relaxed line-clamp-2">
-            {summary}
-          </p>
-        </div>
-
-        <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
-          <span className="liquid-glass-pill rounded-full px-3 py-1 font-mono text-[10.5px] text-[#c2a4ff] group-hover:border-[#c2a4ff]">
-            Hover preview · Click architecture
-          </span>
-          <a
-            href={link}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            aria-label={`GitHub repository for ${title}`}
-            data-cursor="disable"
-            className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:border-[#c2a4ff] hover:text-[#c2a4ff]"
-          >
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
-        </div>
+      {/* Bottom Interactive Prompt Footer */}
+      <div className="mt-3 flex items-center justify-between border-t border-white/[0.08] pt-2.5 text-xs">
+        <span className="font-mono text-[10.5px] text-[#eae5ec]/65">
+          Interactive Breakdown · Problem / Solution / Repo
+        </span>
+        <span className="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold text-[#c2a4ff] group-hover:text-[#38bdf8] transition-colors">
+          Inspect Architecture <ArrowUpRight className="h-3.5 w-3.5" />
+        </span>
       </div>
-    </div>
+    </SpotlightCard>
   );
 };
 
