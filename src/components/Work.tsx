@@ -179,15 +179,15 @@ const Work = () => {
           tAt
         );
 
-        // Layer up to 2 earlier cards smoothly behind without colliding into the header above
+        // Layer up to 2 earlier cards smoothly behind without colliding into header
         for (let prev = 0; prev < step; prev++) {
           const depth = step - prev;
           tl.to(
             cards[prev],
             {
-              y: -Math.min(depth, 3) * 10,
-              scale: Math.max(0.86, 1 - depth * 0.042),
-              opacity: depth >= 3 ? 0 : Math.max(0.32, 1 - depth * 0.28),
+              y: -Math.min(depth, 2) * 9,
+              scale: Math.max(0.88, 1 - depth * 0.042),
+              opacity: depth >= 3 ? 0 : Math.max(0.36, 1 - depth * 0.28),
               duration: 1,
               ease: 'power2.out',
             },
@@ -223,8 +223,8 @@ const Work = () => {
   return (
     <>
       <section ref={sectionRef} className="work-section" id="work">
-        <div className="section-container space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
+        <div className="section-container space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-3.5">
             <div>
               <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
                 <Layers className="h-3.5 w-3.5" />
@@ -254,7 +254,7 @@ const Work = () => {
           <div className="hidden md:block pt-5">
             <div
               style={{ perspective: 1300 }}
-              className="relative mx-auto mt-6 h-[350px] lg:h-[370px] w-full max-w-4xl"
+              className="relative mx-auto mt-3 h-[295px] lg:h-[315px] w-full max-w-4xl"
             >
               {PROJECTS.map((project, index) => {
                 const isTop = index === deckIndex;
@@ -289,7 +289,7 @@ const Work = () => {
             </div>
 
             {/* Interactive Deck Selector Rail */}
-            <div className="mx-auto mt-6 flex max-w-4xl flex-wrap items-center justify-between gap-2">
+            <div className="mx-auto mt-4 flex max-w-4xl flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 {PROJECTS.map((proj, idx) => {
                   const active = idx === deckIndex;

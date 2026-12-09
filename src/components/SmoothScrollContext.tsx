@@ -119,10 +119,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       setActiveSectionIndex(clamped);
       activeIdxRef.current = clamped;
 
-      if (clamped === 0) {
-        scrollWithTransition(0, 0);
+      if (clamped === 0 || sec.id === 'what-i-do' || sec.id === 'work') {
+        scrollWithTransition(clamped === 0 ? 0 : el, 0);
       } else {
-        scrollWithTransition(el, -48);
+        scrollWithTransition(el, -16);
       }
     },
     [scrollWithTransition]
@@ -160,8 +160,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    // Sync active section index cleanly without forced reflows during scroll
-    const sectionEls = getSectionElements();
+    // Sync active section index cleanly even after async Suspense resolves
     const observer = new IntersectionObserver(
       (entries) => {
         const best = entries
@@ -176,7 +175,21 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       },
       { rootMargin: '-28% 0px -42% 0px', threshold: [0.1, 0.35, 0.65] }
     );
-    sectionEls.forEach((el) => observer.observe(el));
+
+    const observeAllSections = () => {
+      observer.disconnect();
+      getSectionElements().forEach((el) => observer.observe(el));
+    };
+    observeAllSections();
+
+    const syncAfterMount = () => {
+      observeAllSections();
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    };
+
+    const refreshId = window.setTimeout(syncAfterMount, 450);
+    document.fonts?.ready.then(syncAfterMount).catch(() => {});
 
     // Intercept local hash links so Lenis glides accurately even past pinned ScrollTriggers
     const handleAnchorClick = (e: MouseEvent) => {
@@ -194,13 +207,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       const el = document.querySelector(href);
       if (el) {
         e.preventDefault();
-        scrollWithTransition(el as HTMLElement, -32);
+        scrollWithTransition(el as HTMLElement, -16);
       }
     };
-
-    const refreshId = window.setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 350);
 
     document.addEventListener('click', handleAnchorClick);
 

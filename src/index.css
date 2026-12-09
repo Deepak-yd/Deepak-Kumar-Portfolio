@@ -125,6 +125,12 @@ main {
   margin-right: auto;
 }
 
+@media screen and (min-width: 1025px) {
+  .section-container {
+    width: min(1140px, calc(100% - 300px));
+  }
+}
+
 .split-line {
   overflow: hidden;
   display: block;

@@ -127,7 +127,7 @@ const WhatIDo = () => {
     <>
       <section ref={sectionRef} className="whatIDO" id="what-i-do">
         <div className="section-container">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-4">
           <div>
             <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">
               <Sparkles className="h-3.5 w-3.5" />
@@ -153,10 +153,10 @@ const WhatIDo = () => {
         </div>
 
         {/* Horizontal Bento Slide Track on Desktop, Vertical Stack on Mobile */}
-        <div ref={viewportRef} className="mt-7 overflow-x-clip py-2">
+        <div ref={viewportRef} className="mt-5 overflow-x-clip py-2">
           <div
             ref={trackRef}
-            className="flex flex-col gap-4 md:flex-row md:flex-nowrap md:gap-6 will-change-transform"
+            className="flex flex-col gap-4 md:w-max md:flex-row md:flex-nowrap md:gap-6 will-change-transform"
           >
             {WHAT_I_DO_ROLES.map((role, idx) => {
               const Icon = ROLE_ICONS[role.id] || Code2;
@@ -167,7 +167,7 @@ const WhatIDo = () => {
                   type="button"
                   onClick={() => setSelectedRole(role)}
                   data-cursor="disable"
-                  className={`liquid-glass-card group flex w-full shrink-0 flex-col justify-between rounded-3xl p-5 sm:p-7 text-left transition-all duration-300 hover:-translate-y-1 md:w-[58vw] lg:w-[44vw] max-w-[540px] md:min-h-[260px] ${
+                  className={`liquid-glass-card group flex w-full shrink-0 flex-col justify-between rounded-3xl p-5 sm:p-6 text-left transition-all duration-300 hover:-translate-y-1 md:w-[52vw] lg:w-[42vw] max-w-[520px] md:min-h-[225px] ${
                     isHighlighted
                       ? 'md:border-[#c2a4ff]/50 md:shadow-[0_18px_46px_-14px_rgba(194,164,255,0.34)]'
                       : 'md:opacity-85 hover:md:opacity-100'

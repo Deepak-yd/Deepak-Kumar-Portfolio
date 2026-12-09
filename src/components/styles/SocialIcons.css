@@ -1,8 +1,8 @@
 .icons-section {
   position: fixed;
-  max-width: var(--cMaxWidth);
-  width: var(--cWidth);
-  bottom: 14px;
+  width: calc(100% - 24px);
+  max-width: 1920px;
+  bottom: 12px;
   z-index: 99;
   left: 50%;
   transform: translateX(-50%);
@@ -17,20 +17,20 @@
   display: inline-flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 3px;
-  padding: 6px;
-  border-radius: 16px;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 14px;
   pointer-events: auto;
-  min-width: 122px;
+  min-width: 112px;
 }
 
 .coding-profile-pill {
   display: flex;
   align-items: center;
-  gap: 7px;
-  height: 28px;
-  padding: 0 9px;
-  border-radius: 10px;
+  gap: 6px;
+  height: 25px;
+  padding: 0 8px;
+  border-radius: 9px;
   color: rgba(234, 229, 236, 0.9);
   text-decoration: none;
   transition:
@@ -108,18 +108,18 @@
 
 @media only screen and (min-width: 768px) {
   .social-icons {
-    gap: 4px;
-    padding: 7px;
-    border-radius: 18px;
-    min-width: 146px;
+    gap: 3px;
+    padding: 6px;
+    border-radius: 16px;
+    min-width: 132px;
   }
   .coding-profile-pill {
-    height: 31px;
-    padding: 0 10px;
-    gap: 8px;
+    height: 28px;
+    padding: 0 9px;
+    gap: 7px;
   }
   .coding-profile-label {
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 

@@ -76,8 +76,8 @@ export function setPortraitTimeline() {
       scrollTrigger: {
         id: 'portrait-tl2',
         trigger: '.about-section',
-        start: 'bottom 95%',
-        end: 'bottom 38%',
+        start: 'bottom 92%',
+        end: 'bottom 58%',
         scrub: 0.45,
         refreshPriority: 8,
         invalidateOnRefresh: true,
@@ -87,7 +87,7 @@ export function setPortraitTimeline() {
     tl2.fromTo(
       '.character-container',
       { y: 0, autoAlpha: 1 },
-      { y: '-65%', autoAlpha: 0, duration: 1, ease: 'power2.in', immediateRender: false },
+      { y: '-45%', autoAlpha: 0, duration: 1, ease: 'power2.in', immediateRender: false },
       0
     );
 

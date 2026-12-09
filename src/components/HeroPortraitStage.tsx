@@ -893,7 +893,7 @@ const HeroPortraitStage = () => {
 
     const tick = () => {
       rafId = window.requestAnimationFrame(tick);
-      if (document.hidden || window.scrollY > window.innerHeight * 2.45) {
+      if (document.hidden || window.scrollY > window.innerHeight * 3.1) {
         return;
       }
       const dt = Math.min(clock.getDelta(), 0.05);

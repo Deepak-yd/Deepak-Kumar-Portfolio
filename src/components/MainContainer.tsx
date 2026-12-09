@@ -1,3 +1,4 @@
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PropsWithChildren, useEffect, useState } from 'react';
 import About from './About';
 import Career from './Career';
@@ -33,7 +34,10 @@ const MainContainer = ({ children }: PropsWithChildren) => {
       lastWidth = nextWidth;
       setIsDesktopView(nextWidth > 1024);
       window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => setSplitText(), 150);
+      resizeTimer = window.setTimeout(() => {
+        setSplitText();
+        ScrollTrigger.refresh();
+      }, 150);
     };
 
     window.addEventListener('resize', resizeHandler, { passive: true });

@@ -32,8 +32,7 @@ function CompactCareerCard({
     <motion.button
       type="button"
       onClick={onSelect}
-      layout
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -189,7 +188,7 @@ const Career = () => {
 
   return (
     <>
-      <section ref={sectionRef} className="career-section section-container overflow-hidden" id="journey">
+      <section ref={sectionRef} className="career-section overflow-hidden" id="journey">
         <div
           ref={backdropRef}
           aria-hidden="true"
@@ -203,7 +202,7 @@ const Career = () => {
             WebkitMaskImage: 'radial-gradient(ellipse at center, black 44%, transparent 82%)',
           }}
         />
-        <div className="career-container relative z-10 space-y-8">
+        <div className="career-container section-container relative z-10 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/10 pb-6">
             <div>
               <span className="liquid-glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#c2a4ff]">

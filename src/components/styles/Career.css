@@ -1,13 +1,16 @@
 .career-section {
   position: relative;
-  z-index: 20;
+  z-index: 22;
+  isolation: isolate;
+  width: 100%;
   opacity: 1;
   height: auto;
   margin: 0 auto;
   padding: 56px 0;
+  background-color: #0b080c;
 }
 .career-container {
-  width: min(1240px, 100%);
+  width: 100%;
   margin: 0 auto;
 }
 .career-section h2 {
@@ -26,7 +29,16 @@
   font-family: var(--font-display);
   font-weight: 500;
 }
-@media only screen and (max-width: 768px) {
+@media only screen and (min-width: 768px) {
+  .career-section {
+    min-height: 94vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 78px 0 68px;
+  }
+}
+@media only screen and (max-width: 767px) {
   .career-section {
     padding: 36px 0;
   }
