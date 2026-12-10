@@ -164,7 +164,7 @@ const TechStack = () => {
             scrollTrigger: {
               id: 'skills-groups-reveal',
               trigger: matrixRef.current,
-              start: 'top 86%',
+              start: 'top 90%',
               toggleActions: 'play none none reverse',
               invalidateOnRefresh: true,
             },
@@ -185,7 +185,7 @@ const TechStack = () => {
             scrollTrigger: {
               id: 'skills-chips-cascade',
               trigger: matrixRef.current,
-              start: 'top 84%',
+              start: 'top 88%',
               toggleActions: 'play none none reverse',
               invalidateOnRefresh: true,
             },
@@ -688,15 +688,21 @@ const TechStack = () => {
               })}
             </div>
 
-            {hoveredSkill && (
-              <div className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-black/45 px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]">
-                <BrandIcon name={hoveredSkill.label} className="h-3.5 w-3.5" />
-                <span className="font-semibold text-[#c2a4ff]">{hoveredSkill.label}</span>
-                <span className="text-white/40">·</span>
-                <span className="text-white/75">{hoveredSkill.group}</span>
-                <span className="text-[#38bdf8]">(Click for project evidence)</span>
-              </div>
-            )}
+            <div className="min-h-[34px] flex items-center">
+              {hoveredSkill ? (
+                <div className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-black/45 px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]">
+                  <BrandIcon name={hoveredSkill.label} className="h-3.5 w-3.5" />
+                  <span className="font-semibold text-[#c2a4ff]">{hoveredSkill.label}</span>
+                  <span className="text-white/40">·</span>
+                  <span className="text-white/75">{hoveredSkill.group}</span>
+                  <span className="text-[#38bdf8]">(Click for project evidence)</span>
+                </div>
+              ) : (
+                <p className="font-mono text-[11px] text-[#eae5ec]/50">
+                  Hover any skill pill to inspect its category · Click to view matching project proof
+                </p>
+              )}
+            </div>
 
             <div className="grid gap-4 md:grid-cols-2" style={{ perspective: '1050px' }}>
               {visibleGroups.map((group, gIdx) => {
@@ -716,18 +722,19 @@ const TechStack = () => {
 
                       <div className="flex flex-wrap gap-2">
                         {group.items.map((item) => (
-                          <button
-                            key={item}
-                            type="button"
-                            onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
-                            onMouseLeave={() => setHoveredSkill(null)}
-                            onClick={() => setSelectedSkill(item)}
-                            data-cursor="disable"
-                            className="skill-chip-pill inline-flex items-center gap-2 rounded-lg border border-white/12 bg-black/40 px-3 py-1.5 text-xs font-medium text-[#eae5ec] transition hover:-translate-y-0.5 hover:border-[#c2a4ff]/60 hover:text-white"
-                          >
-                            <BrandIcon name={item} className="h-4 w-4 shrink-0" />
-                            <span>{item}</span>
-                          </button>
+                          <span key={item} className="skill-chip-pill inline-flex">
+                            <button
+                              type="button"
+                              onMouseEnter={() => setHoveredSkill({ label: item, group: group.label })}
+                              onMouseLeave={() => setHoveredSkill(null)}
+                              onClick={() => setSelectedSkill(item)}
+                              data-cursor="disable"
+                              className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-black/40 px-3 py-1.5 text-xs font-medium text-[#eae5ec] transition-[transform,border-color,color,background-color] duration-150 hover:-translate-y-0.5 hover:border-[#c2a4ff]/60 hover:text-white"
+                            >
+                              <BrandIcon name={item} className="h-4 w-4 shrink-0" />
+                              <span>{item}</span>
+                            </button>
+                          </span>
                         ))}
                       </div>
                     </SpotlightCard>

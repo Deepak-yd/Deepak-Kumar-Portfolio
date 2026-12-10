@@ -126,7 +126,7 @@ export const SpotlightCard = React.forwardRef<HTMLElement, SpotlightCardBaseProp
       onMouseLeave?.();
     };
 
-    const outerCls = `group relative overflow-hidden rounded-2xl border text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2a4ff] ${
+    const outerCls = `group relative overflow-hidden rounded-2xl border text-left transition-[transform,border-color,background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2a4ff] ${
       active
         ? 'border-[#c2a4ff]/45 bg-[#141020]/96 shadow-[0_16px_42px_-16px_rgba(0,0,0,0.85)]'
         : 'border-white/[0.09] bg-[#110e19]/94 shadow-[0_12px_32px_-18px_rgba(0,0,0,0.78)] hover:border-white/[0.18]'

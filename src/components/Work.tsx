@@ -161,7 +161,7 @@ const Work = () => {
             scrollTrigger: {
               id: 'work-cards-wave',
               trigger: gridRef.current,
-              start: 'top 86%',
+              start: 'top 90%',
               toggleActions: 'play none none reverse',
               invalidateOnRefresh: true,
             },

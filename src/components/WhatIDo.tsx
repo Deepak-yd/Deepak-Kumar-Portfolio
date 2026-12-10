@@ -35,7 +35,6 @@ const WhatIDo = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
@@ -65,8 +64,7 @@ const WhatIDo = () => {
 
   useEffect(() => {
     const section = sectionRef.current;
-    const cards = cardRefs.current.filter((el): el is HTMLElement => Boolean(el));
-    if (!section || !cards.length || shouldReduceMotion) return;
+    if (!section || shouldReduceMotion) return;
 
     const ctx = gsap.context(() => {
       if (headerRef.current) {
@@ -89,7 +87,8 @@ const WhatIDo = () => {
         );
       }
 
-      cards.forEach((card, idx) => {
+      const cardShells = gsap.utils.toArray<HTMLElement>('.whatido-card-shell');
+      cardShells.forEach((card, idx) => {
         const isLeft = idx % 2 === 0;
         gsap.fromTo(
           card,
@@ -130,14 +129,20 @@ const WhatIDo = () => {
           scrollTrigger: {
             id: 'whatido-tags-stagger',
             trigger: gridRef.current,
-            start: 'top 78%',
+            start: 'top 88%',
             toggleActions: 'play none none reverse',
+            invalidateOnRefresh: true,
           },
         });
       }
     }, section);
 
-    return () => ctx.revert();
+    const refreshRaf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+
+    return () => {
+      window.cancelAnimationFrame(refreshRaf);
+      ctx.revert();
+    };
   }, [activeFilter, shouldReduceMotion]);
 
   const visibleRoles =
@@ -217,22 +222,19 @@ const WhatIDo = () => {
               : 'grid-cols-1 md:grid-cols-2'
               }`}
           >
-            {visibleRoles.map((role, idx) => {
+            {visibleRoles.map((role) => {
               const Icon = ROLE_ICONS[role.id] || Code2;
               const roleIndex = WHAT_I_DO_ROLES.findIndex((r) => r.id === role.id);
               const tone = ROLE_TONES[roleIndex % ROLE_TONES.length];
 
               return (
-                <SpotlightCard
-                  key={role.id}
-                  ref={(el) => {
-                    cardRefs.current[idx] = el;
-                  }}
-                  tone={tone}
-                  onClick={() => setSelectedRole(role)}
-                  className="hover:-translate-y-0.5"
-                  innerClassName="flex flex-col justify-between p-5 sm:p-6"
-                >
+                <div key={role.id} className="whatido-card-shell">
+                  <SpotlightCard
+                    tone={tone}
+                    onClick={() => setSelectedRole(role)}
+                    className="h-full hover:-translate-y-0.5"
+                    innerClassName="flex flex-col justify-between p-5 sm:p-6"
+                  >
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3.5">
@@ -270,7 +272,8 @@ const WhatIDo = () => {
                       </span>
                     ))}
                   </div>
-                </SpotlightCard>
+                  </SpotlightCard>
+                </div>
               );
             })}
           </div>

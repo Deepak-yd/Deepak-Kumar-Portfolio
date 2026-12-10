@@ -245,14 +245,20 @@ const Career = () => {
         scrollTrigger: {
           id: 'career-items-stagger',
           trigger: section,
-          start: 'top 78%',
+          start: 'top 86%',
           toggleActions: 'play none none reverse',
           refreshPriority: 4,
+          invalidateOnRefresh: true,
         },
       });
     }, section);
 
-    return () => ctx.revert();
+    const refreshRaf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+
+    return () => {
+      window.cancelAnimationFrame(refreshRaf);
+      ctx.revert();
+    };
   }, [view, shouldReduceMotion]);
 
   const showLeadership = view === 'split' || view === 'leadership';
