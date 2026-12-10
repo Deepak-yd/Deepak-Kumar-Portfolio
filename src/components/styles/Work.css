@@ -9,16 +9,25 @@
   justify-content: center;
   padding: 76px 0 44px;
   height: auto;
-  background-color: #0b080c;
+  background: radial-gradient(
+    ellipse 75% 52% at 50% 20%,
+    rgba(129, 140, 248, 0.08) 0%,
+    rgba(52, 211, 153, 0.03) 45%,
+    #060913 100%
+  );
 }
 .work-section h2 {
   margin-top: 0;
-  font-size: clamp(1.85rem, 4vw, 3.25rem);
-  font-weight: 600;
-  line-height: 1.06;
+  font-family: "Syne", var(--font-display);
+  font-size: clamp(1.9rem, 4.1vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.04;
 }
 .work-section h2 > span {
-  color: var(--accentColor);
+  background: linear-gradient(105deg, #67e8f9 0%, #818cf8 55%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 @media only screen and (min-width: 768px) {
   .work-section {

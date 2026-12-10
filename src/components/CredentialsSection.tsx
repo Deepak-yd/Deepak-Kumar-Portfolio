@@ -165,23 +165,24 @@ const CredentialsSection = () => {
       {/* Header */}
       <div
         ref={headerRef}
-        className="relative flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6"
+        className="relative flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-cyan-200/12 pb-6"
       >
         <div data-assemble="tl">
-          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
-            Verified Certifications &amp; Coursework
+          <span className="stage-eyebrow">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            06 · Verified Badges &amp; Coursework
           </span>
-          <h2 className="mt-2 text-3xl sm:text-5xl font-medium tracking-tight">
-            Certifications <span>&amp; Coursework</span>
+          <h2 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight text-slate-50">
+            Certifications <span className="stage-heading-gradient">&amp; Coursework</span>
           </h2>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
-            Industry-recognized certifications paired with Computer Science &amp; Cloud coursework from KL University.
+          <p className="mt-1.5 text-xs sm:text-sm text-slate-300/80">
+            Official industry certifications paired with Core Computer Science &amp; Cloud coursework at KL University.
           </p>
         </div>
 
         <span
           data-assemble="tr"
-          className="inline-flex w-fit items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85"
+          className="inline-flex w-fit items-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-3.5 py-2 font-mono text-[11px] font-semibold text-emerald-300"
         >
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
           {CERTIFICATIONS.length} Verified Credentials
@@ -189,7 +190,7 @@ const CredentialsSection = () => {
 
         <motion.div
           style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX, transformOrigin: 'left center' }}
-          className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-[#c2a4ff]/80 via-[#38bdf8]/65 to-transparent"
+          className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-emerald-400/80 via-[#22d3ee]/70 to-amber-300/50"
         />
       </div>
 
@@ -209,18 +210,20 @@ const CredentialsSection = () => {
               style={{ transformStyle: 'preserve-3d' }}
             >
               <SpotlightCard
-                tone={cert.verified ? 'emerald' : isPlaceholder ? 'amber' : 'violet'}
+                tone={cert.verified ? 'emerald' : isPlaceholder ? 'amber' : 'indigo'}
+                variant="blueprint"
+                showCorners={!isPlaceholder}
                 onClick={() => setActiveCert(cert)}
                 className={`h-full hover:-translate-y-1 ${isPlaceholder ? 'border-dashed opacity-85 hover:opacity-100' : ''}`}
                 innerClassName="flex h-full flex-col justify-between p-5"
               >
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-transform duration-300 group-hover:scale-110">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-200/20 bg-slate-950/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_6px_20px_-6px_rgba(34,211,238,0.3)] transition-transform duration-300 group-hover:scale-110">
                     {isPlaceholder ? (
-                      <FolderPlus className="h-5 w-5 text-[#c2a4ff]/75" />
+                      <FolderPlus className="h-5 w-5 text-amber-300/80" />
                     ) : (
-                      <BrandIcon name={cert.badgeKey} className="h-5 w-5" />
+                      <BrandIcon name={cert.badgeKey} className="h-6 w-6" />
                     )}
                   </div>
 
@@ -273,15 +276,15 @@ const CredentialsSection = () => {
 
       {/* Compact Core CS & Coursework Chassis */}
       <div ref={courseworkWrapRef} style={{ perspective: 1000 }}>
-        <SpatialChassis tone="cyan">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-white/[0.08] pb-3.5">
+        <SpatialChassis tone="cyan" variant="blueprint">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-cyan-200/10 pb-3.5">
           <div className="flex items-center gap-2.5">
-            <BookOpen className="h-4 w-4 text-[#38bdf8]" />
-            <h3 className="text-base sm:text-lg font-medium text-white">
+            <BookOpen className="h-4 w-4 text-[#22d3ee]" />
+            <h3 className="text-base sm:text-lg font-bold text-slate-50">
               Core CS &amp; Coursework Matrix
             </h3>
           </div>
-          <span className="font-mono text-xs text-[#eae5ec]/60">
+          <span className="font-mono text-xs text-slate-400">
             {COURSEWORK.length} Subjects · KL University CSE
           </span>
         </div>
@@ -293,7 +296,7 @@ const CredentialsSection = () => {
               layout
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="rounded-full border border-white/12 bg-black/40 px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85"
+              className="rounded-lg border border-cyan-200/12 bg-slate-950/75 px-3.5 py-1.5 font-mono text-[11px] text-slate-200"
             >
               {course}
             </motion.span>
@@ -304,7 +307,7 @@ const CredentialsSection = () => {
           type="button"
           onClick={() => setShowAllCourses((prev) => !prev)}
           data-cursor="disable"
-          className="liquid-glass-pill mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-xs text-[#c2a4ff] hover:border-[#c2a4ff]"
+          className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/25 bg-cyan-400/10 px-4 py-1.5 font-mono text-xs font-semibold text-[#67e8f9] transition hover:border-[#22d3ee] hover:bg-cyan-400/20"
         >
           {showAllCourses ? 'Show Fewer' : `Show All ${COURSEWORK.length} Subjects`}
         </button>

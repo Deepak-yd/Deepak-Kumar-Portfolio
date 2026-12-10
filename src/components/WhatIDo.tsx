@@ -27,7 +27,7 @@ const ROLE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   ai: Bot,
 };
 
-const ROLE_TONES: SpatialTone[] = ['violet', 'cyan', 'emerald', 'violet'];
+const ROLE_TONES: SpatialTone[] = ['cyan', 'indigo', 'emerald', 'violet'];
 
 const WhatIDo = () => {
   const [selectedRole, setSelectedRole] = useState<RoleCapability | null>(null);
@@ -241,20 +241,21 @@ const WhatIDo = () => {
 
   return (
     <>
-      <section ref={sectionRef} className="whatIDO overflow-x-clip" id="what-i-do">
+      <section ref={sectionRef} className="whatIDO stage-grid-bg overflow-x-clip" id="what-i-do">
         <div className="section-container space-y-6">
           {/* Clean Executive Header + Domain Filter */}
           <div ref={headerRef} className="space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div data-assemble="tl">
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
-                  Core Engineering Competencies
+                <span className="stage-eyebrow">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#22d3ee]" />
+                  02 · Engineering Capabilities
                 </span>
-                <h2 className="mt-2 text-3xl sm:text-5xl font-semibold tracking-tight text-white">
-                  Engineering <span className="text-[#c2a4ff]">Focus</span>
+                <h2 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight text-slate-50">
+                  Engineering <span className="stage-heading-gradient">Focus</span>
                 </h2>
-                <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
-                  Software engineering capabilities aligned with Computer Science &amp; Cloud Infrastructure training.
+                <p className="mt-2 text-xs sm:text-sm text-slate-300/80 max-w-2xl">
+                  Core software architecture domains shaped around Computer Science, Distributed Backends &amp; Cloud Infrastructure.
                 </p>
               </div>
 
@@ -276,20 +277,20 @@ const WhatIDo = () => {
                       type="button"
                       onClick={() => setActiveFilter(tab.id)}
                       data-cursor="disable"
-                      className={`relative shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${
+                      className={`relative shrink-0 rounded-xl px-3.5 py-1.5 font-mono text-[11px] transition ${
                         active
-                          ? 'text-[#0b080c]'
-                          : 'border border-white/12 bg-white/[0.03] text-[#eae5ec]/80 hover:border-white/25'
+                          ? 'text-[#050914]'
+                          : 'border border-cyan-200/15 bg-slate-900/70 text-slate-300 hover:border-cyan-300/40 hover:text-white'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="whatido-filter-pill"
                           transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                          className="absolute inset-0 rounded-lg bg-[#c2a4ff]"
+                          className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#818cf8]"
                         />
                       )}
-                      <span className={`relative z-10 ${active ? 'font-semibold' : ''}`}>
+                      <span className={`relative z-10 ${active ? 'font-bold' : ''}`}>
                         {tab.label}
                       </span>
                     </button>
@@ -301,7 +302,7 @@ const WhatIDo = () => {
             <motion.div
               aria-hidden="true"
               style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX }}
-              className="h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-transparent"
+              className="h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#22d3ee] via-[#818cf8] to-transparent"
             />
           </div>
 
@@ -339,42 +340,44 @@ const WhatIDo = () => {
                   >
                     <SpotlightCard
                       tone={tone}
+                      variant="blueprint"
+                      showCorners={true}
                       active={isHorizontalMode && activeRailIndex === idx}
                       onClick={() => setSelectedRole(role)}
                       className="h-full hover:-translate-y-0.5"
-                      innerClassName="flex flex-col justify-between p-5 sm:p-6"
+                      innerClassName="flex flex-col justify-between p-6 sm:p-7"
                     >
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3.5">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] text-[#c2a4ff] group-hover:text-[#38bdf8] transition-colors">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cyan-300/25 bg-cyan-400/10 text-[#22d3ee] shadow-[0_0_24px_-6px_rgba(34,211,238,0.45)] group-hover:scale-105 transition-transform">
                           <Icon className="h-5 w-5" />
                         </span>
                         <div>
-                          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#38bdf8]">
-                            {role.shortTitle}
+                          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#67e8f9]">
+                            0{roleIndex + 1} · {role.shortTitle}
                           </span>
-                          <h3 className="mt-0.5 text-lg sm:text-xl font-semibold text-white leading-snug group-hover:text-[#c2a4ff] transition-colors">
+                          <h3 className="mt-0.5 text-lg sm:text-[21px] font-bold text-slate-50 leading-snug group-hover:text-[#67e8f9] transition-colors">
                             {role.title}
                           </h3>
                         </div>
                       </div>
 
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-black/30 text-white/55 group-hover:border-[#c2a4ff]/50 group-hover:text-[#c2a4ff] transition-colors">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cyan-200/15 bg-slate-950/70 text-slate-400 group-hover:border-[#22d3ee]/60 group-hover:text-[#22d3ee] transition-colors">
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
                     </div>
 
-                    <p className="mt-3.5 text-xs sm:text-sm text-[#eae5ec]/80 leading-relaxed">
+                    <p className="mt-4 text-xs sm:text-sm text-slate-300/85 leading-relaxed">
                       {role.summary}
                     </p>
                   </div>
 
-                  <div className="mt-5 flex flex-wrap gap-1.5 border-t border-white/[0.07] pt-3.5">
+                  <div className="mt-5 flex flex-wrap gap-1.5 border-t border-cyan-200/10 pt-4">
                     {role.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="whatido-tag inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-black/35 px-2.5 py-1 font-mono text-[11px] text-[#eae5ec]/90"
+                        className="whatido-tag inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/18 bg-slate-950/75 px-2.5 py-1 font-mono text-[11px] text-slate-200"
                       >
                         <BrandIcon name={tag} className="h-3.5 w-3.5 shrink-0" />
                         {tag}
@@ -390,12 +393,12 @@ const WhatIDo = () => {
 
           {isHorizontalMode && (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-              <div className="flex items-center gap-2 font-mono text-[11px] text-[#eae5ec]/70">
-                <span className="font-semibold text-[#c2a4ff]">
+              <div className="flex items-center gap-2 font-mono text-[11px] text-slate-300">
+                <span className="font-bold text-[#22d3ee]">
                   0{activeRailIndex + 1} / 0{WHAT_I_DO_ROLES.length}
                 </span>
-                <span className="text-white/30">·</span>
-                <span>Scroll to glide panoramic rail</span>
+                <span className="text-slate-600">·</span>
+                <span>Panoramic blueprint rail</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
@@ -405,10 +408,10 @@ const WhatIDo = () => {
                     type="button"
                     onClick={() => jumpToRailCard(rIdx)}
                     data-cursor="disable"
-                    className={`rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
+                    className={`rounded-full px-3 py-1 font-mono text-[10px] transition ${
                       activeRailIndex === rIdx
-                        ? 'border border-[#c2a4ff]/60 bg-[#c2a4ff]/18 font-semibold text-[#c2a4ff]'
-                        : 'border border-white/10 bg-white/[0.03] text-white/55 hover:border-white/25 hover:text-white'
+                        ? 'border border-[#22d3ee]/60 bg-[#22d3ee]/18 font-semibold text-[#67e8f9]'
+                        : 'border border-slate-700/60 bg-slate-900/60 text-slate-400 hover:border-slate-500 hover:text-white'
                     }`}
                   >
                     0{rIdx + 1} · {r.shortTitle}
@@ -416,11 +419,11 @@ const WhatIDo = () => {
                 ))}
               </div>
 
-              <div className="h-1 w-full sm:w-44 overflow-hidden rounded-full bg-white/10">
+              <div className="h-1.5 w-full sm:w-44 overflow-hidden rounded-full bg-slate-800/80">
                 <div
                   ref={railProgressRef}
                   style={{ transform: 'scaleX(0.08)', transformOrigin: 'left center' }}
-                  className="h-full w-full rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-emerald-400"
+                  className="h-full w-full rounded-full bg-gradient-to-r from-[#22d3ee] via-[#818cf8] to-[#34d399]"
                 />
               </div>
             </div>

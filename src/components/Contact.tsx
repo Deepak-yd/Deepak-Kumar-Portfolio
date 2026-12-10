@@ -194,25 +194,28 @@ const Contact = () => {
           className="pointer-events-none absolute inset-0 z-0 opacity-85"
         />
         <div ref={chassisWrapRef} className="relative z-10 will-change-transform">
-          <SpatialChassis tone="violet" innerClassName="sm:p-8">
-          <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/[0.1] pb-6">
+          <SpatialChassis tone="indigo" variant="blueprint" innerClassName="sm:p-8">
+          <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-cyan-200/12 pb-6">
             <div data-assemble="tl">
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
-                Recruiter &amp; Hiring Inquiries
+              <span className="stage-eyebrow">
+                <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+                07 · Recruiter &amp; Hiring Connect
               </span>
-              <h3 className="mt-2">Get in Touch</h3>
+              <h3 className="mt-3 text-slate-50">
+                Get in <span className="stage-heading-gradient">Touch</span>
+              </h3>
             </div>
 
             <div data-assemble="tr" className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/90">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-3.5 py-1.5 font-mono text-[11px] font-medium text-emerald-200">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                 {PROFILE.availability}
               </span>
               <button
                 type="button"
                 onClick={() => setComposerOpen(true)}
                 data-cursor="disable"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#c2a4ff] px-4 py-1.5 text-xs font-semibold text-[#0b080c] transition hover:brightness-110"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#818cf8] px-4 py-2 text-xs font-bold text-[#050914] transition hover:brightness-110"
               >
                 <Mail className="h-3.5 w-3.5" /> Direct Inquiry Modal
               </button>
@@ -223,16 +226,16 @@ const Contact = () => {
             {/* Exact Resume Contact Channels */}
             <div className="space-y-4 lg:col-span-5">
               <div data-assemble="left">
-                <SpotlightCard tone="cyan" innerClassName="p-4 sm:p-5 space-y-4">
+                <SpotlightCard tone="cyan" variant="blueprint" showCorners={true} innerClassName="p-4 sm:p-5 space-y-4">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#38bdf8] flex items-center gap-1.5">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#22d3ee] flex items-center gap-1.5">
                     <Mail className="h-3 w-3" /> Email Address
                   </p>
                   <div className="mt-1.5 flex items-center justify-between gap-2">
                     <a
                       href={`mailto:${PROFILE.email}`}
                       data-cursor="disable"
-                      className="truncate text-sm font-medium text-[#eae5ec] hover:text-[#38bdf8]"
+                      className="truncate text-sm font-medium text-slate-100 hover:text-[#22d3ee]"
                     >
                       {PROFILE.email}
                     </a>
@@ -241,7 +244,7 @@ const Contact = () => {
                       onClick={() => copyValue(PROFILE.email, 'email')}
                       aria-label="Copy email"
                       data-cursor="disable"
-                      className="liquid-glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#c2a4ff] hover:border-[#c2a4ff]"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-300/25 bg-slate-900/80 text-[#22d3ee] hover:border-[#22d3ee]"
                     >
                       {copiedField === 'email' ? (
                         <Check className="h-3.5 w-3.5 text-emerald-400" />
@@ -252,15 +255,15 @@ const Contact = () => {
                   </div>
                 </div>
 
-                <div className="border-t border-white/[0.08] pt-3.5">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff] flex items-center gap-1.5">
+                <div className="border-t border-cyan-200/10 pt-3.5">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#818cf8] flex items-center gap-1.5">
                     <Phone className="h-3 w-3" /> Phone Number
                   </p>
                   <div className="mt-1.5 flex items-center justify-between gap-2">
                     <a
                       href={`tel:${PROFILE.phone}`}
                       data-cursor="disable"
-                      className="truncate text-sm font-medium text-[#eae5ec] hover:text-[#38bdf8]"
+                      className="truncate text-sm font-medium text-slate-100 hover:text-[#22d3ee]"
                     >
                       {PROFILE.phone}
                     </a>
@@ -269,7 +272,7 @@ const Contact = () => {
                       onClick={() => copyValue(PROFILE.phone, 'phone')}
                       aria-label="Copy phone"
                       data-cursor="disable"
-                      className="liquid-glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#c2a4ff] hover:border-[#c2a4ff]"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-indigo-400/25 bg-slate-900/80 text-[#818cf8] hover:border-[#22d3ee] hover:text-[#22d3ee]"
                     >
                       {copiedField === 'phone' ? (
                         <Check className="h-3.5 w-3.5 text-emerald-400" />
@@ -285,28 +288,30 @@ const Contact = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div data-assemble="bl">
                   <SpotlightCard
-                    tone="violet"
+                    tone="indigo"
+                    variant="blueprint"
                     href={PROFILE.githubUrl}
                     target="_blank"
                     rel="noreferrer"
-                    innerClassName="flex items-center justify-between px-4 py-3 text-xs sm:text-sm font-medium"
+                    innerClassName="flex items-center justify-between px-4 py-3 text-xs sm:text-sm font-semibold text-slate-100"
                     className="h-full hover:-translate-y-0.5"
                   >
                     <span>GitHub</span>
-                    <MdArrowOutward className="text-[#c2a4ff]" />
+                    <MdArrowOutward className="text-[#818cf8]" />
                   </SpotlightCard>
                 </div>
                 <div data-assemble="bottom">
                   <SpotlightCard
                     tone="cyan"
+                    variant="blueprint"
                     href={PROFILE.linkedinUrl}
                     target="_blank"
                     rel="noreferrer"
-                    innerClassName="flex items-center justify-between px-4 py-3 text-xs sm:text-sm font-medium"
+                    innerClassName="flex items-center justify-between px-4 py-3 text-xs sm:text-sm font-semibold text-slate-100"
                     className="h-full hover:-translate-y-0.5"
                   >
                     <span>LinkedIn</span>
-                    <MdArrowOutward className="text-[#38bdf8]" />
+                    <MdArrowOutward className="text-[#22d3ee]" />
                   </SpotlightCard>
                 </div>
               </div>
@@ -314,7 +319,7 @@ const Contact = () => {
 
             {/* Inline Recessed Message Composer */}
             <div data-assemble="right" className="lg:col-span-7">
-              <SpotlightCard tone="violet" showCorners={true} innerClassName="p-4 sm:p-6">
+              <SpotlightCard tone="indigo" variant="blueprint" showCorners={true} innerClassName="p-4 sm:p-6">
                 <form onSubmit={handleSend} className="space-y-4">
                   <div className="flex flex-wrap gap-2">
                     {TOPICS.map((item) => {
@@ -324,19 +329,19 @@ const Contact = () => {
                           key={item}
                           type="button"
                           onClick={() => setTopic(item)}
-                          className={`relative rounded-full px-3 py-1 font-mono text-[10.5px] transition ${selected
-                            ? 'text-[#0b080c]'
-                            : 'liquid-glass-pill text-[#eae5ec]/75 hover:border-[#c2a4ff]'
+                          className={`relative rounded-xl px-3 py-1 font-mono text-[10.5px] transition ${selected
+                            ? 'text-[#050914]'
+                            : 'border border-cyan-200/15 bg-slate-950/75 text-slate-300 hover:border-[#22d3ee]/50 hover:text-white'
                             }`}
                         >
                           {selected && (
                             <motion.span
                               layoutId="contact-topic-pill"
                               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                              className="absolute inset-0 rounded-full bg-[#c2a4ff]"
+                              className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#818cf8]"
                             />
                           )}
-                          <span className={`relative z-10 ${selected ? 'font-semibold' : ''}`}>
+                          <span className={`relative z-10 ${selected ? 'font-bold' : ''}`}>
                             {item}
                           </span>
                         </button>
@@ -351,7 +356,7 @@ const Contact = () => {
                       value={formState.name}
                       onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                       placeholder="Your Name"
-                      className="w-full rounded-xl border border-white/15 bg-black/45 px-4 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-[#c2a4ff]"
+                      className="w-full rounded-xl border border-slate-700/75 bg-slate-950/80 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-[#22d3ee]"
                     />
                     <input
                       type="email"
@@ -359,7 +364,7 @@ const Contact = () => {
                       value={formState.email}
                       onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                       placeholder="Your Email"
-                      className="w-full rounded-xl border border-white/15 bg-black/45 px-4 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-[#c2a4ff]"
+                      className="w-full rounded-xl border border-slate-700/75 bg-slate-950/80 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-[#22d3ee]"
                     />
                   </div>
 
@@ -369,14 +374,14 @@ const Contact = () => {
                     value={formState.message}
                     onChange={(e) => setFormState({ ...formState, message: e.target.value })}
                     placeholder={`Write a message regarding ${topic}...`}
-                    className="w-full rounded-xl border border-white/15 bg-black/45 px-4 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-[#c2a4ff]"
+                    className="w-full rounded-xl border border-slate-700/75 bg-slate-950/80 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-[#22d3ee]"
                   />
 
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <button
                       type="submit"
                       data-cursor="disable"
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#c2a4ff] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#0b080c] transition hover:brightness-110"
+                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#818cf8] px-5 py-2.5 text-xs sm:text-sm font-bold text-[#050914] transition hover:brightness-110"
                     >
                       <Send className="h-3.5 w-3.5" /> Send Message
                     </button>
@@ -391,10 +396,10 @@ const Contact = () => {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-white/[0.08] pt-5 text-xs text-[#eae5ec]/65 text-center sm:text-left">
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-cyan-200/10 pt-5 text-xs text-slate-400 text-center sm:text-left">
             <p>
               Designed &amp; Engineered by{' '}
-              <span className="text-[#c2a4ff] font-medium">{PROFILE.name}</span>
+              <span className="text-[#67e8f9] font-semibold">{PROFILE.name}</span>
             </p>
             <p className="inline-flex items-center gap-1 font-mono">
               <MdCopyright /> {new Date().getFullYear()} · All Rights Reserved

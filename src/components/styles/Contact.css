@@ -1,18 +1,20 @@
 .contact-section {
   margin: auto;
-  padding-bottom: 64px;
-  margin-top: 64px;
+  padding-top: 32px;
+  padding-bottom: 72px;
+  margin-top: 48px;
 }
 .contact-section h3 {
-  font-size: clamp(1.75rem, 4.2vw, 3.35rem);
-  font-weight: 500;
+  font-family: "Syne", var(--font-display);
+  font-size: clamp(1.85rem, 4.2vw, 3.35rem);
+  font-weight: 700;
   text-transform: uppercase;
-  line-height: 1.08;
+  line-height: 1.04;
   margin: 0;
 }
 @media only screen and (max-width: 768px) {
   .contact-section {
-    margin-top: 32px;
-    padding-bottom: 40px;
+    margin-top: 24px;
+    padding-bottom: 48px;
   }
 }

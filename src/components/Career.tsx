@@ -34,9 +34,9 @@ function CompactCareerCard({
       {/* Timeline Node Marker */}
       <span
         aria-hidden="true"
-        className={`absolute left-[-5px] top-6 h-2.5 w-2.5 rounded-full ring-4 ring-[#0d0914] ${isEdu
-          ? 'bg-[#38bdf8] shadow-[0_0_12px_rgba(56,189,248,0.85)]'
-          : 'bg-[#c2a4ff] shadow-[0_0_12px_rgba(194,164,255,0.85)]'
+        className={`absolute left-[-5px] top-6 h-2.5 w-2.5 rounded-full ring-4 ring-[#070b15] ${isEdu
+          ? 'bg-[#22d3ee] shadow-[0_0_12px_rgba(34,211,238,0.9)]'
+          : 'bg-[#fbbf24] shadow-[0_0_12px_rgba(251,191,36,0.9)]'
           }`}
       />
 
@@ -47,38 +47,42 @@ function CompactCareerCard({
         transition={{ type: 'spring', stiffness: 360, damping: 24 }}
       >
         <SpotlightCard
-          tone={isEdu ? 'cyan' : 'violet'}
+          tone={isEdu ? 'cyan' : 'amber'}
+          variant="blueprint"
           onClick={onSelect}
           innerClassName="p-4 sm:p-5"
         >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${isEdu ? 'text-[#38bdf8]' : 'text-[#c2a4ff]'
-              }`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+              isEdu
+                ? 'border-cyan-400/30 bg-cyan-400/10 text-[#67e8f9]'
+                : 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+            }`}
           >
             {isEdu ? <GraduationCap className="h-3 w-3" /> : <Trophy className="h-3 w-3" />}
             {item.type}
           </span>
 
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#eae5ec]/75">
-            <Calendar className="h-3 w-3 text-[#c2a4ff]" />
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-300">
+            <Calendar className={`h-3 w-3 ${isEdu ? 'text-[#22d3ee]' : 'text-amber-300'}`} />
             {item.duration}
           </span>
         </div>
 
-        <h4 className="mt-2.5 text-base sm:text-lg font-semibold text-white group-hover:text-[#c2a4ff] transition-colors">
+        <h4 className="mt-2.5 text-base sm:text-lg font-bold text-slate-50 group-hover:text-white transition-colors">
           {item.title}
         </h4>
 
         <div className="mt-1 flex items-center justify-between gap-2">
-          <p className="text-xs sm:text-sm font-medium text-[#eae5ec]/80">
+          <p className="text-xs sm:text-sm font-medium text-slate-300/85">
             {item.institution}
           </p>
-          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#c2a4ff]/65 group-hover:text-[#38bdf8] transition-colors" />
+          <ArrowUpRight className={`h-3.5 w-3.5 shrink-0 transition-colors ${isEdu ? 'text-cyan-400/75 group-hover:text-cyan-300' : 'text-amber-400/75 group-hover:text-amber-300'}`} />
         </div>
 
         <div className="mt-0 max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-14 group-hover:opacity-100">
-          <div className="rounded-xl border border-white/12 bg-black/45 px-3 py-1.5 font-mono text-[10.5px] text-[#38bdf8]">
+          <div className="rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 py-1.5 font-mono text-[10.5px] text-[#67e8f9]">
             {item.hoverHint} · Click for structured details
           </div>
         </div>
@@ -330,14 +334,15 @@ const Career = () => {
           <div ref={headerRef} className="space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
               <div data-assemble="tl">
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
-                  Academic &amp; Leadership Credentials
+                <span className="stage-eyebrow">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                  03 · Academic &amp; Campus Track
                 </span>
-                <h2 className="mt-2 text-left">
+                <h2 className="mt-3 text-left">
                   Education <span>&amp;</span> Leadership
                 </h2>
-                <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
-                  Degree progression and campus leadership roles—click any milestone to view structured details.
+                <p className="mt-1.5 text-xs sm:text-sm text-slate-300/80">
+                  Academic milestones &amp; student leadership roles—click any card to view verified details.
                 </p>
               </div>
 
@@ -363,20 +368,20 @@ const Career = () => {
                       type="button"
                       onClick={() => setView(tab.key)}
                       data-cursor="disable"
-                      className={`relative shrink-0 rounded-full px-4 py-1.5 font-mono text-[11px] transition ${
+                      className={`relative shrink-0 rounded-xl px-4 py-1.5 font-mono text-[11px] transition ${
                         active
-                          ? 'text-[#0b080c]'
-                          : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]'
+                          ? 'text-[#050914]'
+                          : 'border border-slate-700/70 bg-slate-900/70 text-slate-300 hover:border-cyan-400/50'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="career-split-tab"
                           transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                          className="absolute inset-0 rounded-full bg-[#c2a4ff]"
+                          className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#fbbf24]"
                         />
                       )}
-                      <span className={`relative z-10 ${active ? 'font-semibold' : ''}`}>
+                      <span className={`relative z-10 ${active ? 'font-bold' : ''}`}>
                         {tab.label}
                       </span>
                     </button>
@@ -388,7 +393,7 @@ const Career = () => {
             <motion.div
               aria-hidden="true"
               style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX }}
-              className="h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#38bdf8] via-[#c2a4ff] to-transparent"
+              className="h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#22d3ee] via-[#a78bfa] to-[#fbbf24]"
             />
           </div>
 
@@ -402,11 +407,11 @@ const Career = () => {
                 aria-hidden="true"
                 className="pointer-events-none absolute left-1/2 top-2 bottom-2 hidden -translate-x-1/2 lg:flex flex-col items-center z-0"
               >
-                <span className="h-3.5 w-3.5 rounded-full border border-white/40 bg-gradient-to-br from-[#38bdf8] to-[#c2a4ff] shadow-[0_0_18px_rgba(194,164,255,0.9)]" />
-                <div className="mt-1 h-full w-[2px] overflow-hidden rounded-full bg-white/10">
+                <span className="h-3.5 w-3.5 rounded-full border border-white/40 bg-gradient-to-br from-[#22d3ee] to-[#fbbf24] shadow-[0_0_18px_rgba(34,211,238,0.85)]" />
+                <div className="mt-1 h-full w-[2px] overflow-hidden rounded-full bg-slate-800/80">
                   <div
                     ref={centralSpineRef}
-                    className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#38bdf8] via-[#c2a4ff] to-transparent shadow-[0_0_14px_rgba(56,189,248,0.65)]"
+                    className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#22d3ee] via-[#a78bfa] to-[#fbbf24] shadow-[0_0_14px_rgba(56,189,248,0.55)]"
                   />
                 </div>
               </div>
@@ -417,22 +422,22 @@ const Career = () => {
                 ref={eduColRef}
                 className={`will-change-transform ${view === 'split' ? 'lg:col-span-6' : ''}`}
               >
-                <SpatialChassis tone="cyan" innerClassName="space-y-5">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+                <SpatialChassis tone="cyan" variant="blueprint" innerClassName="space-y-5">
+                  <div className="flex items-center justify-between border-b border-cyan-200/10 pb-3.5">
                     <div className="flex items-center gap-2.5">
-                      <div className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-[#38bdf8]">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/25 bg-cyan-400/10 text-[#22d3ee]">
                         <GraduationCap className="h-4 w-4" />
                       </div>
                       <div>
-                        <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
+                        <h3 className="!text-base sm:!text-lg !font-bold !leading-tight text-slate-50">
                           Education
                         </h3>
-                        <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
-                          Academic Background
+                        <p className="font-mono text-[10.5px] text-slate-400">
+                          Academic Track
                         </p>
                       </div>
                     </div>
-                    <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#38bdf8]">
+                    <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#67e8f9]">
                       {EDUCATION_ITEMS.length} Milestones
                     </span>
                   </div>
@@ -440,11 +445,11 @@ const Career = () => {
                   <div className="relative ml-2.5 space-y-4">
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-white/10 overflow-hidden"
+                      className="pointer-events-none absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-slate-800 overflow-hidden"
                     >
                       <div
                         ref={eduRailRef}
-                        className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#38bdf8] via-[#c2a4ff] to-transparent"
+                        className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#22d3ee] via-[#818cf8] to-transparent"
                       />
                     </div>
                     {EDUCATION_ITEMS.map((item) => (
@@ -464,22 +469,22 @@ const Career = () => {
                 ref={leadColRef}
                 className={`will-change-transform ${view === 'split' ? 'lg:col-span-6' : ''}`}
               >
-                <SpatialChassis tone="violet" innerClassName="space-y-5">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+                <SpatialChassis tone="amber" variant="blueprint" innerClassName="space-y-5">
+                  <div className="flex items-center justify-between border-b border-amber-200/10 pb-3.5">
                     <div className="flex items-center gap-2.5">
-                      <div className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-[#c2a4ff]">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-400/10 text-amber-300">
                         <Trophy className="h-4 w-4" />
                       </div>
                       <div>
-                        <h3 className="!text-base sm:!text-lg !font-semibold !leading-tight text-white">
+                        <h3 className="!text-base sm:!text-lg !font-bold !leading-tight text-slate-50">
                           Leadership Experience
                         </h3>
-                        <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
-                          Team Management &amp; Event Coordination
+                        <p className="font-mono text-[10.5px] text-slate-400">
+                          Team Management &amp; Coordination
                         </p>
                       </div>
                     </div>
-                    <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#c2a4ff]">
+                    <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
                       {LEADERSHIP_ITEMS.length} Roles
                     </span>
                   </div>
@@ -487,11 +492,11 @@ const Career = () => {
                   <div className="relative ml-2.5 space-y-4">
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-white/10 overflow-hidden"
+                      className="pointer-events-none absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-slate-800 overflow-hidden"
                     >
                       <div
                         ref={leadRailRef}
-                        className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#c2a4ff] via-[#38bdf8] to-transparent"
+                        className="h-full w-full origin-top rounded-full bg-gradient-to-b from-amber-300 via-indigo-400 to-transparent"
                       />
                     </div>
                     {LEADERSHIP_ITEMS.map((item) => (

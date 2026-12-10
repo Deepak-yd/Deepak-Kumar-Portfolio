@@ -300,6 +300,60 @@ main {
   }
 }
 
+/* Redesigned Architectural Stage (All sections after About Me) */
+.post-about-stage {
+  --stage-bg: #070b14;
+  --stage-surface: rgba(11, 17, 32, 0.88);
+  --stage-border: rgba(148, 163, 184, 0.16);
+  --stage-cyan: #22d3ee;
+  --stage-indigo: #818cf8;
+  --stage-amber: #fbbf24;
+  --stage-emerald: #34d399;
+  font-family: "Plus Jakarta Sans", "Exo 2", ui-sans-serif, system-ui, sans-serif;
+  background: linear-gradient(180deg, #0b080c 0%, #070b14 5%, #060913 100%);
+}
+
+.post-about-stage h2,
+.post-about-stage h3,
+.post-about-stage h4 {
+  font-family: "Syne", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.post-about-stage .font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.stage-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(99, 102, 241, 0.08));
+  padding: 5px 12px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #67e8f9;
+}
+
+.stage-heading-gradient {
+  background: linear-gradient(105deg, #f8fafc 0%, #67e8f9 48%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.stage-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(129, 140, 248, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
 /* Print / Save-as-PDF Styles for Interactive Web Resume Modal */
 @media print {
   body {

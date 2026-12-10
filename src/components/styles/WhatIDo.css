@@ -9,7 +9,12 @@
   justify-content: center;
   padding: 76px 0 44px;
   height: auto;
-  background-color: #0b080c;
+  background: radial-gradient(
+    ellipse 75% 55% at 50% 10%,
+    rgba(34, 211, 238, 0.08) 0%,
+    rgba(7, 11, 20, 0.96) 58%,
+    #070b14 100%
+  );
 }
 @media only screen and (min-width: 768px) {
   .whatIDO {
@@ -17,7 +22,7 @@
   }
 }
 .whatIDO h2 {
-  font-size: clamp(2rem, 4.2vw, 3.4rem);
-  line-height: 1.06;
+  font-size: clamp(2rem, 4.3vw, 3.5rem);
+  line-height: 1.04;
   margin: 0;
 }

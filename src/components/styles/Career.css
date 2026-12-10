@@ -7,18 +7,23 @@
   height: auto;
   margin: 0 auto;
   padding: 56px 0;
-  background-color: #0b080c;
+  background: radial-gradient(
+    ellipse 80% 55% at 50% 45%,
+    rgba(56, 189, 248, 0.06) 0%,
+    rgba(251, 191, 36, 0.03) 42%,
+    transparent 76%
+  );
 }
 .career-container {
   width: 100%;
   margin: 0 auto;
 }
 .career-section h2 {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.2vw, 3.5rem);
-  line-height: 1.06;
+  font-family: "Syne", var(--font-display);
+  font-size: clamp(2rem, 4.3vw, 3.5rem);
+  line-height: 1.04;
   font-weight: 700;
-  background: linear-gradient(90deg, #ffffff 0%, #c2a4ff 65%, #38bdf8 100%);
+  background: linear-gradient(100deg, #f8fafc 0%, #38bdf8 55%, #fbbf24 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -26,8 +31,8 @@
   margin: 0;
 }
 .career-section h2 > span {
-  font-family: var(--font-display);
-  font-weight: 500;
+  font-family: "Syne", var(--font-display);
+  font-weight: 600;
 }
 @media only screen and (min-width: 768px) {
   .career-section {
@@ -40,6 +45,6 @@
 }
 @media only screen and (max-width: 767px) {
   .career-section {
-    padding: 36px 0;
+    padding: 40px 0;
   }
 }

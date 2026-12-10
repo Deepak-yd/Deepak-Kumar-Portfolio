@@ -616,27 +616,28 @@ const TechStack = () => {
       id="skills"
       className="section-container py-16 sm:py-24 space-y-6 overflow-x-clip"
     >
-      <SpatialChassis tone="violet" innerClassName="space-y-6">
+      <SpatialChassis tone="cyan" variant="blueprint" innerClassName="space-y-6">
         {/* Clean Recruiter Header + Mode Switcher */}
         <div
           ref={headerRef}
-          className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5"
+          className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-cyan-200/12 pb-5"
         >
           <div data-assemble="tl">
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
-              Technical Capabilities &amp; Stack
+            <span className="stage-eyebrow">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              05 · Capabilities &amp; Physics Arena
             </span>
-            <h2 className="mt-2 text-3xl sm:text-5xl font-semibold tracking-tight text-white">
-              Technical <span className="text-[#c2a4ff]">Skills</span>
+            <h2 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight text-slate-50">
+              Technical <span className="stage-heading-gradient">Skills</span>
             </h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
-              Organized competency matrix across languages, frameworks, cloud, and tooling—click any skill to inspect matching project evidence.
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-300/80">
+              Interactive Matter.js physics arena paired with a structured engineering matrix—click any badge for project evidence.
             </p>
           </div>
 
           <div
             data-assemble="tr"
-            className="flex items-center gap-1.5 rounded-xl border border-white/12 bg-black/35 p-1 w-fit"
+            className="flex items-center gap-1.5 rounded-xl border border-cyan-200/15 bg-slate-950/75 p-1 w-fit"
           >
             {[
               { id: 'all' as const, label: 'Arena + Matrix' },
@@ -651,8 +652,8 @@ const TechStack = () => {
                   onClick={() => setSkillsTab(tab.id)}
                   data-cursor="disable"
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${active
-                    ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                    : 'text-[#eae5ec]/75 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#22d3ee] to-[#34d399] font-bold text-[#050914]'
+                    : 'text-slate-300 hover:text-white'
                     }`}
                 >
                   {(tab.id === 'all' || tab.id === 'playground') && (
@@ -666,7 +667,7 @@ const TechStack = () => {
 
           <motion.div
             style={{ scaleX: dividerScaleX, transformOrigin: 'left center' }}
-            className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-[#c2a4ff]/80 via-[#38bdf8]/65 to-transparent"
+            className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-[#22d3ee]/85 via-emerald-400/75 to-indigo-400/50"
           />
         </div>
 
@@ -684,8 +685,8 @@ const TechStack = () => {
                       onClick={() => setArenaMode(m.id)}
                       data-cursor="disable"
                       className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${active
-                        ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                        : 'border border-white/15 bg-black/35 text-[#eae5ec]/80 hover:border-[#c2a4ff]/65'
+                        ? 'bg-gradient-to-r from-[#22d3ee] to-[#818cf8] font-bold text-[#050914]'
+                        : 'border border-cyan-200/15 bg-slate-950/75 text-slate-300 hover:border-[#22d3ee]/60 hover:text-white'
                         }`}
                     >
                       <Icon className="h-3 w-3" />
@@ -747,7 +748,7 @@ const TechStack = () => {
 
             <div
               ref={arenaRef}
-              className="relative h-[290px] sm:h-[330px] w-full overflow-hidden rounded-2xl border border-white/12 bg-[radial-gradient(ellipse_at_center,rgba(127,64,255,0.12)_0%,rgba(11,8,14,0.94)_74%)] select-none"
+              className="relative h-[290px] sm:h-[330px] w-full overflow-hidden rounded-2xl border border-cyan-300/15 bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.12)_0%,rgba(6,11,22,0.96)_74%)] select-none"
             >
               <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />
 
@@ -841,16 +842,21 @@ const TechStack = () => {
 
             <div className="grid gap-4 md:grid-cols-2" style={{ perspective: '1050px' }}>
               {visibleGroups.map((group, gIdx) => {
-                const tones: SpatialTone[] = ['violet', 'cyan', 'emerald', 'amber'];
+                const tones: SpatialTone[] = ['cyan', 'indigo', 'emerald', 'amber'];
                 const tone = tones[gIdx % tones.length];
                 return (
                   <div key={group.id} className="skill-group-card">
-                    <SpotlightCard tone={tone} innerClassName="p-5 space-y-4">
-                      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-                        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-white">
+                    <SpotlightCard
+                      tone={tone}
+                      variant="blueprint"
+                      showCorners={true}
+                      innerClassName="p-5 space-y-4"
+                    >
+                      <div className="flex items-center justify-between gap-2 border-b border-cyan-200/10 pb-3">
+                        <p className="font-mono text-xs font-bold uppercase tracking-wider text-slate-50">
                           {group.label}
                         </p>
-                        <span className="font-mono text-[10.5px] text-[#eae5ec]/60">
+                        <span className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#67e8f9]">
                           {group.items.length} Skills
                         </span>
                       </div>
@@ -864,7 +870,7 @@ const TechStack = () => {
                               onMouseLeave={() => setHoveredSkill(null)}
                               onClick={() => setSelectedSkill(item)}
                               data-cursor="disable"
-                              className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-black/40 px-3 py-1.5 text-xs font-medium text-[#eae5ec] transition-[transform,border-color,color,background-color] duration-150 hover:-translate-y-0.5 hover:border-[#c2a4ff]/60 hover:text-white"
+                              className="inline-flex items-center gap-2 rounded-lg border border-slate-700/75 bg-slate-950/85 px-3 py-1.5 text-xs font-medium text-slate-100 transition-[transform,border-color,color,background-color] duration-150 hover:-translate-y-0.5 hover:border-[#22d3ee]/65 hover:text-white"
                             >
                               <BrandIcon name={item} className="h-4 w-4 shrink-0" />
                               <span>{item}</span>

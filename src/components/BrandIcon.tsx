@@ -1,13 +1,10 @@
 import {
-  Award,
   Bot,
-  Cloud,
   Code2,
   Cpu,
   Database,
   FileCode2,
   Globe,
-  ShieldCheck,
   Terminal,
   Webhook,
 } from 'lucide-react';
@@ -216,19 +213,68 @@ const BRAND_MAP: Record<string, BrandMeta> = {
   },
   aicte: {
     color: '#34D399',
-    render: (cls) => <ShieldCheck className={cls} style={{ color: '#34D399' }} />,
+    render: (cls) => (
+      <svg viewBox="0 0 24 24" className={cls} fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" stroke="#34D399" strokeWidth="1.75" />
+        <path
+          d="M12 4.5v15M4.5 12h15M6.7 6.7l10.6 10.6M17.3 6.7L6.7 17.3"
+          stroke="#67E8F9"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+        />
+        <circle cx="12" cy="12" r="3.2" fill="#0B1120" stroke="#34D399" strokeWidth="1.6" />
+      </svg>
+    ),
   },
   eduskills: {
-    color: '#C2A4FF',
-    render: (cls) => <ShieldCheck className={cls} style={{ color: '#C2A4FF' }} />,
+    color: '#A78BFA',
+    render: (cls) => (
+      <svg viewBox="0 0 24 24" className={cls} fill="none" aria-hidden="true">
+        <path
+          d="M12 2.8L20 7.4v9.2L12 21.2 4 16.6V7.4L12 2.8z"
+          stroke="#A78BFA"
+          strokeWidth="1.8"
+          fill="rgba(167,139,250,0.12)"
+        />
+        <path
+          d="M8.5 11.2L12 9l3.5 2.2M8.5 14.2L12 16.4l3.5-2.2"
+          stroke="#38BDF8"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
   },
   ibm: {
     color: '#38BDF8',
-    render: (cls) => <Cloud className={cls} style={{ color: '#38BDF8' }} />,
+    render: (cls) => (
+      <svg viewBox="0 0 24 24" className={cls} fill="none" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="2.2" rx="0.8" fill="#38BDF8" />
+        <rect x="5" y="8.6" width="14" height="2.2" rx="0.8" fill="#60A5FA" />
+        <rect x="3" y="12.2" width="18" height="2.2" rx="0.8" fill="#38BDF8" />
+        <rect x="5" y="15.8" width="14" height="2.2" rx="0.8" fill="#93C5FD" />
+      </svg>
+    ),
   },
   cambridge: {
     color: '#FBBF24',
-    render: (cls) => <Award className={cls} style={{ color: '#FBBF24' }} />,
+    render: (cls) => (
+      <svg viewBox="0 0 24 24" className={cls} fill="none" aria-hidden="true">
+        <path
+          d="M5 4.5h14v7.2c0 4.6-3.1 7.9-7 9.8-3.9-1.9-7-5.2-7-9.8V4.5z"
+          stroke="#FBBF24"
+          strokeWidth="1.8"
+          fill="rgba(251,191,36,0.12)"
+        />
+        <path
+          d="M9 11.5h6M12 8.5v6"
+          stroke="#FDE68A"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
   },
 };
 

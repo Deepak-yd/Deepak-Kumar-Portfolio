@@ -76,12 +76,14 @@ const MainContainer = ({ children }: PropsWithChildren) => {
           <div className="container-main">
             <Landing>{!isDesktopView && children}</Landing>
             <About />
-            <WhatIDo />
-            <Career />
-            <Work />
-            <TechStack />
-            <CredentialsSection />
-            <Contact />
+            <div className="post-about-stage">
+              <WhatIDo />
+              <Career />
+              <Work />
+              <TechStack />
+              <CredentialsSection />
+              <Contact />
+            </div>
           </div>
         </div>
       </div>

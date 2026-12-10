@@ -265,31 +265,32 @@ const Work = () => {
         <div className="section-container space-y-5 sm:space-y-6">
           <div
             ref={headerRef}
-            className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4"
+            className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-cyan-200/12 pb-4"
           >
             <div data-assemble="tl">
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
-                Software &amp; Systems Portfolio
+              <span className="stage-eyebrow">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                04 · Featured Engineering Builds
               </span>
-              <h2 className="!mt-1.5">
+              <h2 className="!mt-2.5 text-slate-50">
                 Featured <span>Projects</span>
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-[#eae5ec]/75">
-                Layered project deck—scroll to stack builds sequentially or click the active card for full architecture &amp; links.
+              <p className="mt-1 text-xs sm:text-sm text-slate-300/80">
+                Stacked architecture deck—scroll to flip through builds or click the focused card to inspect deep design details.
               </p>
             </div>
 
             <span
               data-assemble="tr"
-              className="inline-flex w-fit items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85"
+              className="inline-flex w-fit items-center gap-2 rounded-xl border border-indigo-400/25 bg-slate-900/75 px-3.5 py-2 font-mono text-[11px] text-slate-200"
             >
-              <Layers className="h-3.5 w-3.5 text-[#c2a4ff]" />
+              <Layers className="h-3.5 w-3.5 text-[#22d3ee]" />
               0{activeDeckIdx + 1} / 0{PROJECTS.length} · {PROJECTS[activeDeckIdx]?.title}
             </span>
 
             <motion.div
               style={{ scaleX: dividerScaleX, transformOrigin: 'left center' }}
-              className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-[#c2a4ff]/80 via-[#38bdf8]/65 to-transparent"
+              className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-[#22d3ee]/80 via-[#818cf8]/75 to-emerald-400/60"
             />
           </div>
 
@@ -320,7 +321,7 @@ const Work = () => {
             <div className="space-y-4">
               <div
                 ref={deckStageRef}
-                className="relative mx-auto w-full max-w-4xl h-[395px] sm:h-[405px] md:h-[420px]"
+                className="relative mx-auto w-full max-w-4xl h-[415px] sm:h-[430px] md:h-[445px]"
               >
                 {PROJECTS.map((project, projIdx) => {
                   const isFocused = activeDeckIdx === projIdx;
@@ -364,8 +365,8 @@ const Work = () => {
                       data-cursor="disable"
                       className={`shrink-0 rounded-full px-3 py-1 font-mono text-[10.5px] transition ${
                         activeDeckIdx === idx
-                          ? 'border border-[#c2a4ff]/65 bg-[#c2a4ff]/18 font-semibold text-[#c2a4ff]'
-                          : 'border border-white/10 bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white'
+                          ? 'border border-[#22d3ee]/65 bg-[#22d3ee]/18 font-semibold text-[#67e8f9]'
+                          : 'border border-slate-700/70 bg-slate-900/65 text-slate-400 hover:border-slate-500 hover:text-white'
                       }`}
                     >
                       0{idx + 1} · {p.title.split(' ')[0]}
@@ -373,11 +374,11 @@ const Work = () => {
                   ))}
                 </div>
 
-                <div className="h-1 w-full sm:w-44 overflow-hidden rounded-full bg-white/10 shrink-0">
+                <div className="h-1.5 w-full sm:w-44 overflow-hidden rounded-full bg-slate-800/80 shrink-0">
                   <div
                     ref={deckProgressRef}
                     style={{ transform: 'scaleX(0.08)', transformOrigin: 'left center' }}
-                    className="h-full w-full rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-emerald-400"
+                    className="h-full w-full rounded-full bg-gradient-to-r from-[#22d3ee] via-[#818cf8] to-[#34d399]"
                   />
                 </div>
               </div>
