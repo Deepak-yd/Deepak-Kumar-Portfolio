@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CareerEntry, EDUCATION_ITEMS, LEADERSHIP_ITEMS } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
 import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
+import { bindScrollAssemble } from './utils/scrollAssemble';
 import './styles/Career.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -132,24 +133,14 @@ const Career = () => {
 
     const ctx = gsap.context(() => {
       if (headerRef.current) {
-        gsap.fromTo(
-          headerRef.current,
-          { opacity: 0.25, y: 26 },
-          {
-            opacity: 1,
-            y: 0,
-            ease: 'power2.out',
-            scrollTrigger: {
-              id: 'career-header-reveal',
-              trigger: section,
-              start: 'top 88%',
-              end: 'top 56%',
-              scrub: 0.45,
-              refreshPriority: 6,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
+        bindScrollAssemble(headerRef.current, {
+          idPrefix: 'career-head-asm',
+          trigger: section,
+          start: 'top 90%',
+          end: 'top 46%',
+          scrub: 0.45,
+          refreshPriority: 6,
+        });
       }
 
       if (backdropRef.current) {
@@ -338,7 +329,7 @@ const Career = () => {
         <div className="career-container section-container relative z-10 space-y-6">
           <div ref={headerRef} className="space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-              <div>
+              <div data-assemble="tl">
                 <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
                   Academic &amp; Leadership Credentials
                 </span>
@@ -350,7 +341,10 @@ const Career = () => {
                 </p>
               </div>
 
-              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+              <div
+                data-assemble="tr"
+                className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1"
+              >
                 {[
                   { key: 'split' as const, label: 'Split View' },
                   {

@@ -29,12 +29,15 @@ import {
 import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
 import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
+import { bindScrollAssemble } from './utils/scrollAssemble';
 
 const ALL_CREDENTIAL_SLOTS: CertificationItem[] = [...CERTIFICATIONS, ...CERT_PLACEHOLDERS];
 
 const CredentialsSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const courseworkWrapRef = useRef<HTMLDivElement>(null);
   const [activeCert, setActiveCert] = useState<CertificationItem | null>(null);
   const [showAllCourses, setShowAllCourses] = useState(false);
   const shouldReduceMotion = useReducedMotion();
@@ -51,18 +54,32 @@ const CredentialsSection = () => {
     if (!section || shouldReduceMotion) return;
 
     const ctx = gsap.context(() => {
+      if (headerRef.current) {
+        bindScrollAssemble(headerRef.current, {
+          idPrefix: 'creds-head-asm',
+          trigger: section,
+          start: 'top 92%',
+          end: 'top 50%',
+          scrub: 0.45,
+          refreshPriority: 2,
+        });
+      }
+
       const cards = gsap.utils.toArray<HTMLElement>('.cert-card-3d');
       cards.forEach((card, idx) => {
+        const colIdx = idx % 3;
         gsap.fromTo(
           card,
           {
+            x: colIdx === 0 ? -42 : colIdx === 2 ? 42 : 0,
             rotateX: 18,
-            rotateY: idx % 2 === 0 ? -9 : 9,
-            y: 36,
-            scale: 0.94,
-            opacity: 0.25,
+            rotateY: colIdx === 0 ? 12 : colIdx === 2 ? -12 : 0,
+            y: 44,
+            scale: 0.9,
+            opacity: 0.2,
           },
           {
+            x: 0,
             rotateX: 0,
             rotateY: 0,
             y: 0,
@@ -74,8 +91,8 @@ const CredentialsSection = () => {
             scrollTrigger: {
               id: `cert-3d-tilt-${idx}`,
               trigger: card,
-              start: 'top 92%',
-              end: 'top 56%',
+              start: 'top 94%',
+              end: 'top 58%',
               scrub: 0.5,
               refreshPriority: 2,
               invalidateOnRefresh: true,
@@ -83,6 +100,30 @@ const CredentialsSection = () => {
           }
         );
       });
+
+      if (courseworkWrapRef.current) {
+        gsap.fromTo(
+          courseworkWrapRef.current,
+          { y: 38, rotateX: 10, scale: 0.94, opacity: 0.2 },
+          {
+            y: 0,
+            rotateX: 0,
+            scale: 1,
+            opacity: 1,
+            ease: 'power2.out',
+            transformPerspective: 1000,
+            scrollTrigger: {
+              id: 'creds-coursework-asm',
+              trigger: courseworkWrapRef.current,
+              start: 'top 94%',
+              end: 'top 62%',
+              scrub: 0.5,
+              refreshPriority: 2,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
     }, section);
 
     const refreshRaf = window.requestAnimationFrame(() => {
@@ -122,8 +163,11 @@ const CredentialsSection = () => {
       className="section-container relative py-16 sm:py-24 space-y-8 overflow-x-clip"
     >
       {/* Header */}
-      <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
-        <div>
+      <div
+        ref={headerRef}
+        className="relative flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6"
+      >
+        <div data-assemble="tl">
           <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
             Verified Certifications &amp; Coursework
           </span>
@@ -135,7 +179,10 @@ const CredentialsSection = () => {
           </p>
         </div>
 
-        <span className="inline-flex w-fit items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85">
+        <span
+          data-assemble="tr"
+          className="inline-flex w-fit items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85"
+        >
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
           {CERTIFICATIONS.length} Verified Credentials
         </span>
@@ -225,7 +272,8 @@ const CredentialsSection = () => {
       </div>
 
       {/* Compact Core CS & Coursework Chassis */}
-      <SpatialChassis tone="cyan">
+      <div ref={courseworkWrapRef} style={{ perspective: 1000 }}>
+        <SpatialChassis tone="cyan">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-white/[0.08] pb-3.5">
           <div className="flex items-center gap-2.5">
             <BookOpen className="h-4 w-4 text-[#38bdf8]" />
@@ -260,7 +308,8 @@ const CredentialsSection = () => {
         >
           {showAllCourses ? 'Show Fewer' : `Show All ${COURSEWORK.length} Subjects`}
         </button>
-      </SpatialChassis>
+        </SpatialChassis>
+      </div>
 
       {/* Certificate / Badge Pop-Up Modal with Preview Image Slot */}
       <AnimatePresence>

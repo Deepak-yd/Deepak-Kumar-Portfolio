@@ -32,6 +32,7 @@ import {
 import { BrandIcon, getBrandMeta } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
 import { SpatialChassis, SpatialTone, SpotlightCard } from './ui/SpatialContainer';
+import { bindScrollAssemble } from './utils/scrollAssemble';
 
 type ArenaMode = 'collect' | 'attract' | 'repel';
 type BubbleFilter = 'all' | 'languages' | 'frameworks' | 'db-cloud' | 'tools';
@@ -135,51 +136,52 @@ const TechStack = () => {
 
     const ctx = gsap.context(() => {
       if (headerRef.current) {
-        gsap.fromTo(
-          headerRef.current,
-          { y: 28, opacity: 0.25 },
-          {
-            y: 0,
-            opacity: 1,
-            ease: 'none',
-            scrollTrigger: {
-              id: 'skills-header-reveal',
-              trigger: headerRef.current,
-              start: 'top 92%',
-              end: 'top 56%',
-              scrub: 0.45,
-              refreshPriority: 3,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
+        bindScrollAssemble(headerRef.current, {
+          idPrefix: 'skills-head-asm',
+          trigger: sectionRef.current,
+          start: 'top 92%',
+          end: 'top 48%',
+          scrub: 0.45,
+          refreshPriority: 3,
+        });
       }
 
       if ((skillsTab === 'all' || skillsTab === 'matrix') && matrixRef.current) {
-        gsap.fromTo(
-          '.skill-group-card',
-          { y: 34, opacity: 0, scale: 0.95, rotateX: 5 },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            rotateX: 0,
-            duration: 0.6,
-            ease: 'power3.out',
-            transformOrigin: 'center top',
-            transformPerspective: 1000,
-            stagger: { each: 0.09, from: 'start', grid: 'auto' },
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              id: 'skills-groups-reveal',
-              trigger: matrixRef.current,
-              start: 'top 90%',
-              toggleActions: 'play none none reverse',
-              refreshPriority: 3,
-              invalidateOnRefresh: true,
+        const groupCards = gsap.utils.toArray<HTMLElement>('.skill-group-card');
+        groupCards.forEach((card, gIdx) => {
+          const isLeft = gIdx % 2 === 0;
+          gsap.fromTo(
+            card,
+            {
+              x: isLeft ? -42 : 42,
+              y: 34,
+              rotateX: 8,
+              rotateY: isLeft ? 8 : -8,
+              scale: 0.9,
+              opacity: 0.16,
             },
-          }
-        );
+            {
+              x: 0,
+              y: 0,
+              rotateX: 0,
+              rotateY: 0,
+              scale: 1,
+              opacity: 1,
+              ease: 'power2.out',
+              transformOrigin: 'center center',
+              transformPerspective: 1050,
+              scrollTrigger: {
+                id: `skills-group-asm-${gIdx}`,
+                trigger: card,
+                start: 'top 95%',
+                end: 'top 62%',
+                scrub: 0.5,
+                refreshPriority: 3,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
 
         gsap.fromTo(
           '.skill-chip-pill',
@@ -620,7 +622,7 @@ const TechStack = () => {
           ref={headerRef}
           className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5"
         >
-          <div>
+          <div data-assemble="tl">
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
               Technical Capabilities &amp; Stack
             </span>
@@ -632,7 +634,10 @@ const TechStack = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-xl border border-white/12 bg-black/35 p-1 w-fit">
+          <div
+            data-assemble="tr"
+            className="flex items-center gap-1.5 rounded-xl border border-white/12 bg-black/35 p-1 w-fit"
+          >
             {[
               { id: 'all' as const, label: 'Arena + Matrix' },
               { id: 'playground' as const, label: 'Physics Arena' },

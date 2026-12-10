@@ -87,7 +87,7 @@ const WorkImage = ({
             {architecturePreview.slice(0, 3).map((layer, lIdx) => (
               <div
                 key={layer}
-                className="flex items-start gap-2 rounded-lg border border-white/[0.07] bg-white/[0.025] px-2.5 py-1.5 text-[10.5px] text-[#eae5ec]/75"
+                className="work-arch-chip flex items-start gap-2 rounded-lg border border-white/[0.07] bg-white/[0.025] px-2.5 py-1.5 text-[10.5px] text-[#eae5ec]/75"
               >
                 <span className="font-mono text-[10px] font-semibold text-[#38bdf8]">
                   0{lIdx + 1}

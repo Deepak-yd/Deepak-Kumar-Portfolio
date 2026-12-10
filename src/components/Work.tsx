@@ -20,6 +20,7 @@ gsap.registerPlugin(ScrollTrigger);
 import { PROJECTS, ProjectItem } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
+import { bindScrollAssemble } from './utils/scrollAssemble';
 import WorkImage from './WorkImage';
 import './styles/Work.css';
 
@@ -127,24 +128,14 @@ const Work = () => {
 
     const ctx = gsap.context(() => {
       if (headerRef.current) {
-        gsap.fromTo(
-          headerRef.current,
-          { y: 26, opacity: 0.25 },
-          {
-            y: 0,
-            opacity: 1,
-            ease: 'none',
-            scrollTrigger: {
-              id: 'work-header-reveal',
-              trigger: section,
-              start: 'top 92%',
-              end: 'top 56%',
-              scrub: 0.45,
-              refreshPriority: 4,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
+        bindScrollAssemble(headerRef.current, {
+          idPrefix: 'work-head-asm',
+          trigger: section,
+          start: 'top 92%',
+          end: 'top 48%',
+          scrub: 0.45,
+          refreshPriority: 4,
+        });
       }
 
       const cards = gsap.utils.toArray<HTMLElement>('.work-deck-card');
@@ -208,6 +199,23 @@ const Work = () => {
             stepStart
           );
 
+          const archChips = gsap.utils.toArray<HTMLElement>('.work-arch-chip', cards[i]);
+          if (archChips.length) {
+            deckTl.fromTo(
+              archChips,
+              { y: 16, scale: 0.88, opacity: 0.15 },
+              {
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.55,
+                stagger: 0.08,
+                ease: 'power2.out',
+              },
+              stepStart + 0.22
+            );
+          }
+
           for (let p = 0; p < i; p++) {
             const depth = i - p;
             const targetScale = Math.max(0.86, 1 - depth * 0.04);
@@ -259,7 +267,7 @@ const Work = () => {
             ref={headerRef}
             className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4"
           >
-            <div>
+            <div data-assemble="tl">
               <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
                 Software &amp; Systems Portfolio
               </span>
@@ -271,7 +279,10 @@ const Work = () => {
               </p>
             </div>
 
-            <span className="inline-flex w-fit items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85">
+            <span
+              data-assemble="tr"
+              className="inline-flex w-fit items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85"
+            >
               <Layers className="h-3.5 w-3.5 text-[#c2a4ff]" />
               0{activeDeckIdx + 1} / 0{PROJECTS.length} · {PROJECTS[activeDeckIdx]?.title}
             </span>

@@ -15,6 +15,7 @@ import { RoleCapability, WHAT_I_DO_ROLES } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
 import { SpatialTone, SpotlightCard } from './ui/SpatialContainer';
+import { bindScrollAssemble } from './utils/scrollAssemble';
 import './styles/WhatIDo.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -73,24 +74,14 @@ const WhatIDo = () => {
 
     const ctx = gsap.context(() => {
       if (headerRef.current) {
-        gsap.fromTo(
-          headerRef.current,
-          { opacity: 0.25, y: 26 },
-          {
-            opacity: 1,
-            y: 0,
-            ease: 'power2.out',
-            scrollTrigger: {
-              id: 'whatido-header-reveal',
-              trigger: section,
-              start: 'top 88%',
-              end: 'top 56%',
-              scrub: 0.45,
-              refreshPriority: 8,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
+        bindScrollAssemble(headerRef.current, {
+          idPrefix: 'whatido-head-asm',
+          trigger: section,
+          start: 'top 90%',
+          end: 'top 46%',
+          scrub: 0.5,
+          refreshPriority: 8,
+        });
       }
 
       if (isHorizontalMode && railViewportRef.current && trackRef.current) {
@@ -148,10 +139,10 @@ const WhatIDo = () => {
                 },
               }
             );
-          } else {
+            } else {
             gsap.fromTo(
               card,
-              { opacity: 0.38, rotateY: -10, rotateX: 5, y: 20, scale: 0.92 },
+              { opacity: 0.32, rotateY: -12, rotateX: 6, y: 24, scale: 0.9 },
               {
                 opacity: 1,
                 rotateY: 0,
@@ -171,6 +162,29 @@ const WhatIDo = () => {
                 },
               }
             );
+            const innerTags = gsap.utils.toArray<HTMLElement>('.whatido-tag', card);
+            if (innerTags.length) {
+              gsap.fromTo(
+                innerTags,
+                { y: 12, scale: 0.86, opacity: 0.15 },
+                {
+                  y: 0,
+                  scale: 1,
+                  opacity: 1,
+                  stagger: 0.05,
+                  ease: 'power2.out',
+                  scrollTrigger: {
+                    id: `whatido-card-tags-${idx}`,
+                    trigger: card,
+                    containerAnimation: railTween,
+                    start: 'left 88%',
+                    end: 'left 52%',
+                    scrub: true,
+                    invalidateOnRefresh: true,
+                  },
+                }
+              );
+            }
           }
         });
       } else {
@@ -232,7 +246,7 @@ const WhatIDo = () => {
           {/* Clean Executive Header + Domain Filter */}
           <div ref={headerRef} className="space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-              <div>
+              <div data-assemble="tl">
                 <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
                   Core Engineering Competencies
                 </span>
@@ -244,7 +258,10 @@ const WhatIDo = () => {
                 </p>
               </div>
 
-              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+              <div
+                data-assemble="tr"
+                className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1"
+              >
                 {[
                   { id: 'all', label: 'All Domains (4)' },
                   ...WHAT_I_DO_ROLES.map((r) => ({

@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, MotionValue, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import gsap from 'gsap';
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -14,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { COURSEWORK, EDUCATION_ITEMS, HIGHLIGHTS, PROFILE } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
 import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
+import { bindScrollAssemble } from './utils/scrollAssemble';
 import './styles/About.css';
 
 const ICONS = [GraduationCap, Layers, School, Cloud];
@@ -110,20 +112,42 @@ const About = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || shouldReduceMotion) return;
+
+    const ctx = gsap.context(() => {
+      bindScrollAssemble(section, {
+        idPrefix: 'about-asm',
+        trigger: section,
+        start: 'top 92%',
+        end: 'top 38%',
+        scrub: 0.5,
+        refreshPriority: 11,
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, [shouldReduceMotion]);
+
   const activeDossier = dossierTopic ? DOSSIER_SECTIONS[dossierTopic] : null;
 
   return (
     <>
-      <section ref={sectionRef} className="about-section" id="about">
+      <section ref={sectionRef} className="about-section overflow-x-clip" id="about">
         <div className="about-me">
           <SpatialChassis tone="violet">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
-              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
+              <span
+                data-assemble="tl"
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]"
+              >
                 <span className="h-2 w-2 rounded-full bg-emerald-400" />
                 Candidate Overview
               </span>
 
               <a
+                data-assemble="tr"
                 href="/Deepak_Kumar_Resume.pdf"
                 download="Deepak_Kumar_Resume.pdf"
                 data-cursor="disable"
@@ -134,29 +158,29 @@ const About = () => {
               </a>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
+            <div data-assemble="left" className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="title !m-0">About Me</h3>
               <span className="font-mono text-[11px] text-[#eae5ec]/70">
                 Open to SWE Internships &amp; New Grad Roles
               </span>
             </div>
 
-            <div className="mt-3.5 rounded-xl border border-white/[0.07] bg-black/30 p-4">
+            <div data-assemble="right" className="mt-3.5 rounded-xl border border-white/[0.07] bg-black/30 p-4">
               <p className="about-lead font-medium text-[#eae5ec]">
                 {shouldReduceMotion
                   ? PROFILE.summary
                   : words.map((word, idx) => {
-                      const start = idx / words.length;
-                      const end = Math.min(start + 1.8 / words.length, 1);
-                      return (
-                        <ScrubWord
-                          key={`${word}-${idx}`}
-                          word={word}
-                          range={[start, end]}
-                          progress={scrollYProgress}
-                        />
-                      );
-                    })}
+                    const start = idx / words.length;
+                    const end = Math.min(start + 1.8 / words.length, 1);
+                    return (
+                      <ScrubWord
+                        key={`${word}-${idx}`}
+                        word={word}
+                        range={[start, end]}
+                        progress={scrollYProgress}
+                      />
+                    );
+                  })}
               </p>
 
               <p className="mt-2.5 border-t border-white/[0.07] pt-2.5 text-xs sm:text-[13px] text-[#c2a4ff]/90 leading-relaxed">
@@ -170,31 +194,33 @@ const About = () => {
               className="mt-4 h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-transparent"
             />
 
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3" style={{ perspective: 1000 }}>
               {HIGHLIGHTS.map((item, idx) => {
                 const Icon = ICONS[idx % ICONS.length];
                 const tone = idx % 2 === 0 ? 'violet' : 'cyan';
+                const dirs = ['tl', 'tr', 'bl', 'br'] as const;
                 return (
-                  <SpotlightCard
-                    key={item.label}
-                    tone={tone}
-                    onClick={() => setDossierTopic(item.label)}
-                    innerClassName="px-3.5 py-3"
-                    className="hover:-translate-y-0.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#c2a4ff]">
-                        {item.label}
-                      </span>
-                      <Icon className="h-3.5 w-3.5 text-[#c2a4ff]/80 group-hover:text-[#38bdf8] transition-colors" />
-                    </div>
-                    <div className="mt-1.5 flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#eae5ec] truncate">
-                        {item.value}
-                      </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/40 group-hover:text-[#c2a4ff] transition-colors" />
-                    </div>
-                  </SpotlightCard>
+                  <div key={item.label} data-assemble={dirs[idx % dirs.length]}>
+                    <SpotlightCard
+                      tone={tone}
+                      onClick={() => setDossierTopic(item.label)}
+                      innerClassName="px-3.5 py-3"
+                      className="h-full hover:-translate-y-0.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#c2a4ff]">
+                          {item.label}
+                        </span>
+                        <Icon className="h-3.5 w-3.5 text-[#c2a4ff]/80 group-hover:text-[#38bdf8] transition-colors" />
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#eae5ec] truncate">
+                          {item.value}
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/40 group-hover:text-[#c2a4ff] transition-colors" />
+                      </div>
+                    </SpotlightCard>
+                  </div>
                 );
               })}
             </div>
@@ -249,11 +275,10 @@ const About = () => {
                       key={item.label}
                       type="button"
                       onClick={() => setDossierTopic(item.label)}
-                      className={`shrink-0 rounded-full px-3 py-1 font-mono text-[11px] transition ${
-                        selected
-                          ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                          : 'border border-white/15 bg-white/[0.04] text-[#eae5ec]/75 hover:border-[#c2a4ff]/60'
-                      }`}
+                      className={`shrink-0 rounded-full px-3 py-1 font-mono text-[11px] transition ${selected
+                        ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
+                        : 'border border-white/15 bg-white/[0.04] text-[#eae5ec]/75 hover:border-[#c2a4ff]/60'
+                        }`}
                     >
                       {item.label}
                     </button>

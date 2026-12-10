@@ -7,6 +7,7 @@ import { MdArrowOutward, MdCopyright } from 'react-icons/md';
 import { PROFILE } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
 import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
+import { bindScrollAssemble } from './utils/scrollAssemble';
 import './styles/Contact.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -52,6 +53,15 @@ const Contact = () => {
           },
         }
       );
+
+      bindScrollAssemble(chassis, {
+        idPrefix: 'contact-asm',
+        trigger: section,
+        start: 'top 90%',
+        end: 'top 44%',
+        scrub: 0.55,
+        refreshPriority: 1,
+      });
     }, section);
 
     return () => ctx.revert();
@@ -186,14 +196,14 @@ const Contact = () => {
         <div ref={chassisWrapRef} className="relative z-10 will-change-transform">
           <SpatialChassis tone="violet" innerClassName="sm:p-8">
           <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/[0.1] pb-6">
-            <div>
+            <div data-assemble="tl">
               <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
                 Recruiter &amp; Hiring Inquiries
               </span>
               <h3 className="mt-2">Get in Touch</h3>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div data-assemble="tr" className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/90">
                 <span className="h-2 w-2 rounded-full bg-emerald-400" />
                 {PROFILE.availability}
@@ -209,10 +219,11 @@ const Contact = () => {
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div className="grid gap-6 lg:grid-cols-12" style={{ perspective: 1050 }}>
             {/* Exact Resume Contact Channels */}
             <div className="space-y-4 lg:col-span-5">
-              <SpotlightCard tone="cyan" innerClassName="p-4 sm:p-5 space-y-4">
+              <div data-assemble="left">
+                <SpotlightCard tone="cyan" innerClassName="p-4 sm:p-5 space-y-4">
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-wider text-[#38bdf8] flex items-center gap-1.5">
                     <Mail className="h-3 w-3" /> Email Address
@@ -268,36 +279,41 @@ const Contact = () => {
                     </button>
                   </div>
                 </div>
-              </SpotlightCard>
+                </SpotlightCard>
+              </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <SpotlightCard
-                  tone="violet"
-                  href={PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  innerClassName="flex items-center justify-between px-4 py-3 text-xs sm:text-sm font-medium"
-                  className="hover:-translate-y-0.5"
-                >
-                  <span>GitHub</span>
-                  <MdArrowOutward className="text-[#c2a4ff]" />
-                </SpotlightCard>
-                <SpotlightCard
-                  tone="cyan"
-                  href={PROFILE.linkedinUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  innerClassName="flex items-center justify-between px-4 py-3 text-xs sm:text-sm font-medium"
-                  className="hover:-translate-y-0.5"
-                >
-                  <span>LinkedIn</span>
-                  <MdArrowOutward className="text-[#38bdf8]" />
-                </SpotlightCard>
+                <div data-assemble="bl">
+                  <SpotlightCard
+                    tone="violet"
+                    href={PROFILE.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    innerClassName="flex items-center justify-between px-4 py-3 text-xs sm:text-sm font-medium"
+                    className="h-full hover:-translate-y-0.5"
+                  >
+                    <span>GitHub</span>
+                    <MdArrowOutward className="text-[#c2a4ff]" />
+                  </SpotlightCard>
+                </div>
+                <div data-assemble="bottom">
+                  <SpotlightCard
+                    tone="cyan"
+                    href={PROFILE.linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    innerClassName="flex items-center justify-between px-4 py-3 text-xs sm:text-sm font-medium"
+                    className="h-full hover:-translate-y-0.5"
+                  >
+                    <span>LinkedIn</span>
+                    <MdArrowOutward className="text-[#38bdf8]" />
+                  </SpotlightCard>
+                </div>
               </div>
             </div>
 
             {/* Inline Recessed Message Composer */}
-            <div className="lg:col-span-7">
+            <div data-assemble="right" className="lg:col-span-7">
               <SpotlightCard tone="violet" showCorners={true} innerClassName="p-4 sm:p-6">
                 <form onSubmit={handleSend} className="space-y-4">
                   <div className="flex flex-wrap gap-2">
