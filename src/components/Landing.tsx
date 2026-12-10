@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { PropsWithChildren, useEffect, useState } from 'react';
 import { MdArrowDownward, MdArrowOutward, MdAutoAwesome, MdVerified } from 'react-icons/md';
+import { CODING_PROFILES } from '../data/resume';
+import { BrandIcon } from './BrandIcon';
 import './styles/Landing.css';
 
 const HERO_ROLES = [
@@ -103,6 +105,144 @@ const Landing = ({ children }: PropsWithChildren) => {
         </div>
       </div>
       {children}
+
+      {/* Desktop Pinned Stage (hidden at scrollY = 0; animates in right as Hero docks left before #about) */}
+      <div
+        className="hero-coding-stage hidden lg:flex"
+        aria-label="Coding platforms linked from Hero"
+      >
+        <div className="hcp-bridge">
+          {/* Origin reticle emitting directly from the left-docked Hero portrait */}
+          <div className="hcp-origin-cluster" aria-hidden="true">
+            <div className="hcp-hero-origin">
+              <span className="hcp-origin-ring" />
+              <span className="hcp-origin-core" />
+              <span className="hcp-origin-chevron" />
+            </div>
+            <div className="hcp-master-wrap">
+              <span className="hcp-master-tag">HERO // PROFILES</span>
+              <div className="hcp-master-beam" />
+            </div>
+          </div>
+
+          {/* Right column: Header + Vertical Spine + Branch Pointers + Platform Cards */}
+          <div className="hcp-stack-wrap">
+            <div className="hcp-header">
+              <span className="hcp-header-dot" aria-hidden="true" />
+              <span className="hcp-header-kicker">CODING PLATFORMS // TELEMETRY</span>
+              <span className="hcp-header-sub">4 VERIFIED ARENAS</span>
+            </div>
+
+            <div className="hcp-rows">
+              <div className="hcp-vertical-spine" aria-hidden="true" />
+
+              {CODING_PROFILES.map((profile) => (
+                <div key={profile.id} className="hcp-row">
+                  <div className="hcp-branch" aria-hidden="true">
+                    <span
+                      className="hcp-branch-node"
+                      style={{
+                        borderColor: profile.accent,
+                        boxShadow: `0 0 10px ${profile.accent}`,
+                      }}
+                    />
+                    <div
+                      className="hcp-branch-line"
+                      style={{
+                        background: `linear-gradient(90deg, #22d3ee, ${profile.accent})`,
+                        boxShadow: `0 0 12px ${profile.accent}66`,
+                      }}
+                    />
+                    <span
+                      className="hcp-branch-tip"
+                      style={{
+                        backgroundColor: profile.accent,
+                        boxShadow: `0 0 12px ${profile.accent}`,
+                      }}
+                    />
+                  </div>
+
+                  <a
+                    href={profile.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-cursor="disable"
+                    style={{ '--plat-accent': profile.accent } as React.CSSProperties}
+                    className="hcp-card group"
+                  >
+                    <span className="hcp-card-logo">
+                      <BrandIcon name={profile.id} className="h-6 w-6 shrink-0" />
+                    </span>
+
+                    <div className="hcp-card-body">
+                      <div className="hcp-card-top">
+                        <span className="hcp-card-name">{profile.name}</span>
+                        <span className="hcp-card-tag">{profile.codeTag}</span>
+                      </div>
+                      <div className="hcp-card-sub">
+                        <span className="hcp-card-handle">@{profile.handle}</span>
+                        <span className="hcp-card-sep" aria-hidden="true">
+                          •
+                        </span>
+                        <span className="hcp-card-focus">{profile.focus}</span>
+                      </div>
+                    </div>
+
+                    <span className="hcp-card-action">
+                      <span>Visit</span>
+                      <MdArrowOutward className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile & Tablet (<1025px): Pointer chain descending from Hero portrait before #about */}
+      <div className="lg:hidden w-[var(--cWidth)] max-w-[540px] mx-auto pt-2 pb-4 px-2">
+        <div className="flex flex-col items-center mb-3" aria-hidden="true">
+          <div className="relative flex h-5 w-5 items-center justify-center rounded-full border border-[#22d3ee]/80 bg-[#090414]/90 shadow-[0_0_12px_rgba(34,211,238,0.6)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#22d3ee]" />
+          </div>
+          <div className="h-6 w-[2px] bg-gradient-to-b from-[#22d3ee] via-[#c2a4ff] to-transparent" />
+          <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#67e8f9]">
+            HERO // CODING PLATFORMS
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          {CODING_PROFILES.map((profile, idx) => (
+            <motion.a
+              key={profile.id}
+              href={profile.url}
+              target="_blank"
+              rel="noreferrer"
+              initial={{ opacity: 0, x: -18, y: 12 }}
+              whileInView={{ opacity: 1, x: 0, y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.42, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              style={{ '--plat-accent': profile.accent } as React.CSSProperties}
+              className="hcp-card !h-auto !py-2.5 !px-3.5"
+            >
+              <span className="hcp-card-logo !h-10 !w-10">
+                <BrandIcon name={profile.id} className="h-5 w-5 shrink-0" />
+              </span>
+              <div className="hcp-card-body">
+                <div className="hcp-card-top">
+                  <span className="hcp-card-name !text-sm">{profile.name}</span>
+                  <span className="hcp-card-tag">{profile.codeTag}</span>
+                </div>
+                <div className="hcp-card-sub">
+                  <span className="hcp-card-handle">@{profile.handle}</span>
+                </div>
+              </div>
+              <MdArrowOutward className="h-4 w-4 text-[#c2a4ff] shrink-0" />
+            </motion.a>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

@@ -4,6 +4,8 @@ export interface CodingProfileItem {
   handle: string;
   url: string;
   accent: string;
+  focus: string;
+  codeTag: string;
 }
 
 export interface RoleCapability {
@@ -120,6 +122,8 @@ export const CODING_PROFILES: CodingProfileItem[] = [
     handle: 'klu2400031114',
     url: 'https://leetcode.com/u/klu2400031114/',
     accent: '#FFA116',
+    focus: 'DSA & Algorithms',
+    codeTag: 'NODE-01',
   },
   {
     id: 'codechef',
@@ -127,6 +131,8 @@ export const CODING_PROFILES: CodingProfileItem[] = [
     handle: 'kl2400031114',
     url: 'https://www.codechef.com/users/kl2400031114',
     accent: '#E2B07E',
+    focus: 'Competitive Coding',
+    codeTag: 'NODE-02',
   },
   {
     id: 'codeforces',
@@ -134,6 +140,8 @@ export const CODING_PROFILES: CodingProfileItem[] = [
     handle: '_Deepak_kr_yadav',
     url: 'https://codeforces.com/profile/_Deepak_kr_yadav',
     accent: '#38BDF8',
+    focus: 'Contests & Speed',
+    codeTag: 'NODE-03',
   },
   {
     id: 'hackerrank',
@@ -141,6 +149,8 @@ export const CODING_PROFILES: CodingProfileItem[] = [
     handle: 'h2400031114',
     url: 'https://www.hackerrank.com/profile/h2400031114',
     accent: '#00EA64',
+    focus: 'Problem Solving',
+    codeTag: 'NODE-04',
   },
 ];
 

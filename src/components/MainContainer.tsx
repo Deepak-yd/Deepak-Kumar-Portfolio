@@ -8,7 +8,9 @@ import CredentialsSection from './CredentialsSection';
 import Cursor from './Cursor';
 import Landing from './Landing';
 import Navbar from './Navbar';
+import { PageTransitionVeil } from './PageTransitionVeil';
 import SocialIcons from './SocialIcons';
+import { SpaceBackdrop } from './SpaceBackdrop';
 import TechStack from './TechStack';
 import { WebResumeModal } from './WebResumeModal';
 import WhatIDo from './WhatIDo';
@@ -61,6 +63,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
   return (
     <div className="container-main">
       <Cursor />
+      <PageTransitionVeil />
       <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
       <SocialIcons onOpenResume={() => setResumeOpen(true)} />
       <WebResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
@@ -72,7 +75,8 @@ const MainContainer = ({ children }: PropsWithChildren) => {
       />
       {isDesktopView && children}
       <div id="smooth-wrapper">
-        <div id="smooth-content">
+        <SpaceBackdrop />
+        <div id="smooth-content" className="relative z-[2]">
           <div className="container-main">
             <Landing>{!isDesktopView && children}</Landing>
             <About />

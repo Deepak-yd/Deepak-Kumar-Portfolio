@@ -1,5 +1,4 @@
 import {
-  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
@@ -17,7 +16,6 @@ import {
   Magnet,
   RotateCcw,
   Target,
-  X,
   Zap,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -31,8 +29,10 @@ import {
 } from '../data/resume';
 import { BrandIcon, getBrandMeta } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
+import { HeroStageRail, HeroStageRow } from './ui/HeroPointerStage';
+import { SpaceModalShell } from './ui/SpaceModalShell';
 import { SpatialChassis, SpatialTone, SpotlightCard } from './ui/SpatialContainer';
-import { bindScrollAssemble } from './utils/scrollAssemble';
+import { bindScrollAssemble, scheduleScrollRefresh } from './utils/scrollAssemble';
 
 type ArenaMode = 'collect' | 'attract' | 'repel';
 type BubbleFilter = 'all' | 'languages' | 'frameworks' | 'db-cloud' | 'tools';
@@ -147,42 +147,6 @@ const TechStack = () => {
       }
 
       if ((skillsTab === 'all' || skillsTab === 'matrix') && matrixRef.current) {
-        const groupCards = gsap.utils.toArray<HTMLElement>('.skill-group-card');
-        groupCards.forEach((card, gIdx) => {
-          const isLeft = gIdx % 2 === 0;
-          gsap.fromTo(
-            card,
-            {
-              x: isLeft ? -42 : 42,
-              y: 34,
-              rotateX: 8,
-              rotateY: isLeft ? 8 : -8,
-              scale: 0.9,
-              opacity: 0.16,
-            },
-            {
-              x: 0,
-              y: 0,
-              rotateX: 0,
-              rotateY: 0,
-              scale: 1,
-              opacity: 1,
-              ease: 'power2.out',
-              transformOrigin: 'center center',
-              transformPerspective: 1050,
-              scrollTrigger: {
-                id: `skills-group-asm-${gIdx}`,
-                trigger: card,
-                start: 'top 95%',
-                end: 'top 62%',
-                scrub: 0.5,
-                refreshPriority: 3,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-        });
-
         gsap.fromTo(
           '.skill-chip-pill',
           { y: -14, opacity: 0, scale: 0.9 },
@@ -207,13 +171,9 @@ const TechStack = () => {
       }
     }, sectionRef);
 
-    const refreshRaf = window.requestAnimationFrame(() => {
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-    });
+    scheduleScrollRefresh(80);
 
     return () => {
-      window.cancelAnimationFrame(refreshRaf);
       ctx.revert();
     };
   }, [shouldReduceMotion, skillsTab, bubbleFilter]);
@@ -840,12 +800,19 @@ const TechStack = () => {
               )}
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2" style={{ perspective: '1050px' }}>
+            <HeroStageRail
+              idPrefix="skills"
+              kicker="HERO // STACK"
+              triggerKey={bubbleFilter}
+              spineGradient="linear-gradient(180deg, #22d3ee 0%, #818cf8 38%, #34d399 72%, #fbbf24 100%)"
+            >
               {visibleGroups.map((group, gIdx) => {
                 const tones: SpatialTone[] = ['cyan', 'indigo', 'emerald', 'amber'];
+                const accents = ['#22d3ee', '#818cf8', '#34d399', '#fbbf24'];
                 const tone = tones[gIdx % tones.length];
+                const accent = accents[gIdx % accents.length];
                 return (
-                  <div key={group.id} className="skill-group-card">
+                  <HeroStageRow key={group.id} accent={accent}>
                     <SpotlightCard
                       tone={tone}
                       variant="blueprint"
@@ -879,131 +846,100 @@ const TechStack = () => {
                         ))}
                       </div>
                     </SpotlightCard>
-                  </div>
+                  </HeroStageRow>
                 );
               })}
-            </div>
+            </HeroStageRail>
           </div>
         )}
       </SpatialChassis>
 
-      {/* Interactive Skill Pop-Up Modal */}
-      <AnimatePresence>
+      {/* Space-Tech Interactive Skill Proof Pop-Up Modal */}
+      <SpaceModalShell
+        open={Boolean(skillProof)}
+        onClose={() => setSelectedSkill(null)}
+        tone="cyan"
+        maxWidthClass="max-w-lg"
+        eyebrow={skillProof ? `SKILL_PROOF // ${skillProof.category}` : ''}
+        title={skillProof?.title ?? ''}
+        subtitle={skillProof?.description}
+        closeLabel="Close skill modal"
+        leadingIcon={
+          skillProof ? <BrandIcon name={skillProof.title} className="h-6 w-6" /> : undefined
+        }
+      >
         {skillProof && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedSkill(null)}
-            className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-6 backdrop-blur-md"
-          >
-            <motion.div
-              data-lenis-prevent
-              initial={{ y: 36, opacity: 0, scale: 0.96 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 28, opacity: 0, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 330, damping: 28 }}
-              onClick={(e) => e.stopPropagation()}
-              className="liquid-glass-modal max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl sm:rounded-3xl p-6 sm:p-7"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-white/12 pb-4">
-                <div className="flex items-start gap-3">
-                  <div className="liquid-glass-pill flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
-                    <BrandIcon name={skillProof.title} className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <span className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
-                      {skillProof.category}
-                    </span>
-                    <h3 className="mt-2 text-xl sm:text-2xl font-semibold text-white">
-                      {skillProof.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-[#eae5ec]/70">{skillProof.description}</p>
-                  </div>
+          <div className="space-y-5">
+            <div>
+              <p className="mb-2.5 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#67e8f9]">
+                <FolderGit2 className="h-3.5 w-3.5" /> Applied In Projects ({skillProof.projects.length})
+              </p>
+              {skillProof.projects.length > 0 ? (
+                <div className="space-y-2">
+                  {skillProof.projects.map((p) => (
+                    <a
+                      key={p.id}
+                      href={p.liveUrl || p.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="space-telemetry-panel flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 transition hover:border-[#22d3ee]"
+                    >
+                      <span className="truncate font-medium">{p.title}</span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-[#22d3ee]" />
+                    </a>
+                  ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedSkill(null)}
-                  aria-label="Close skill modal"
-                  className="liquid-glass-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-xl hover:border-[#c2a4ff]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+              ) : (
+                <p className="space-telemetry-panel px-3.5 py-2.5 text-xs text-slate-300/80">
+                  Used across university coursework, backend development workflows, and problem-solving platforms.
+                </p>
+              )}
+            </div>
 
-              <div className="mt-5 space-y-5">
-                <div>
-                  <p className="mb-2.5 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#c2a4ff]">
-                    <FolderGit2 className="h-3.5 w-3.5" /> Applied In Projects ({skillProof.projects.length})
-                  </p>
-                  {skillProof.projects.length > 0 ? (
-                    <div className="space-y-2">
-                      {skillProof.projects.map((p) => (
-                        <a
-                          key={p.id}
-                          href={p.liveUrl || p.githubUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs sm:text-sm text-[#eae5ec] transition hover:border-[#c2a4ff]"
-                        >
-                          <span className="truncate font-medium">{p.title}</span>
-                          <ArrowUpRight className="h-4 w-4 shrink-0 text-[#38bdf8]" />
-                        </a>
-                      ))}
+            {skillProof.certs.length > 0 && (
+              <div>
+                <p className="mb-2.5 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-emerald-300">
+                  <Award className="h-3.5 w-3.5" /> Supporting Certifications
+                </p>
+                <div className="space-y-2">
+                  {skillProof.certs.map((c) => (
+                    <div
+                      key={c.id}
+                      className="space-telemetry-panel flex items-center gap-2.5 px-3.5 py-2.5 text-xs text-slate-200"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <span className="truncate">{c.title}</span>
                     </div>
-                  ) : (
-                    <p className="rounded-xl border border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-xs text-[#eae5ec]/65">
-                      Used across university coursework, backend development workflows, and problem-solving platforms.
-                    </p>
-                  )}
-                </div>
-
-                {skillProof.certs.length > 0 && (
-                  <div>
-                    <p className="mb-2.5 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#c2a4ff]">
-                      <Award className="h-3.5 w-3.5" /> Supporting Certifications
-                    </p>
-                    <div className="space-y-2">
-                      {skillProof.certs.map((c) => (
-                        <div
-                          key={c.id}
-                          className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-[#eae5ec]/85"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#38bdf8]" />
-                          <span className="truncate">{c.title}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedSkill(null);
-                      window.setTimeout(() => scrollTo('#work'), 150);
-                    }}
-                    className="flex-1 rounded-xl bg-[#c2a4ff] py-2.5 text-xs font-semibold text-[#0b080c] transition hover:brightness-110"
-                  >
-                    Explore Projects
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedSkill(null);
-                      window.setTimeout(() => scrollTo('#credentials'), 150);
-                    }}
-                    className="liquid-glass-pill flex-1 rounded-xl py-2.5 text-xs font-semibold text-[#eae5ec] transition hover:border-[#c2a4ff]"
-                  >
-                    Certifications
-                  </button>
+                  ))}
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
+            )}
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSkill(null);
+                  window.setTimeout(() => scrollTo('#work'), 150);
+                }}
+                className="flex-1 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#818cf8] py-2.5 text-xs font-bold text-[#050914] transition hover:brightness-110"
+              >
+                Explore Projects
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSkill(null);
+                  window.setTimeout(() => scrollTo('#credentials'), 150);
+                }}
+                className="flex-1 rounded-xl border border-cyan-300/25 bg-slate-900/80 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-[#22d3ee]"
+              >
+                Certifications
+              </button>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
+      </SpaceModalShell>
     </section>
   );
 };

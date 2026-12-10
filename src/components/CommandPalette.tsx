@@ -166,7 +166,7 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-20 sm:pt-28 backdrop-blur-md"
+          className="fixed inset-0 z-[10040] flex items-start justify-center bg-[#02050d]/80 px-4 pt-20 sm:pt-28 backdrop-blur-lg"
         >
           <motion.div
             data-lenis-prevent
@@ -175,23 +175,23 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
             exit={{ opacity: 0, y: -12, scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="glass-surface w-full max-w-xl overflow-hidden rounded-2xl shadow-2xl"
+            className="space-tech-modal relative w-full max-w-xl overflow-hidden rounded-2xl border border-cyan-300/30 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.95),0_0_48px_-16px_rgba(34,211,238,0.28)]"
           >
-            <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5">
-              <Search className="h-4 w-4 text-cyan-400 shrink-0" />
+            <div className="flex items-center gap-3 border-b border-cyan-200/15 bg-slate-950/65 px-4 py-3.5">
+              <Search className="h-4 w-4 text-[#22d3ee] shrink-0" />
               <input
                 type="text"
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search sections, projects, GitHub repos, or actions..."
-                className="w-full bg-transparent text-sm outline-none placeholder:text-[var(--text-muted)]"
+                placeholder="Search sections, projects, GitHub repos, or telemetry actions..."
+                className="w-full bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-400"
               />
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close command palette"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] hover:border-cyan-400/50"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 transition hover:border-[#22d3ee] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -244,9 +244,9 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-2 font-mono text-[10px] text-[var(--text-muted)]">
-              <span className="inline-flex items-center gap-1">
-                <Command className="h-3 w-3" /> Quick Navigator
+            <div className="flex items-center justify-between border-t border-cyan-200/12 bg-slate-950/60 px-4 py-2 font-mono text-[10px] text-slate-400">
+              <span className="inline-flex items-center gap-1.5 text-[#67e8f9]">
+                <Command className="h-3 w-3" /> ORBITAL // QUICK NAVIGATOR
               </span>
               <span>ESC to close</span>
             </div>

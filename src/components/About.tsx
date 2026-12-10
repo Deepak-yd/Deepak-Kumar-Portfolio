@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, MotionValue, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, MotionValue, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import gsap from 'gsap';
 import {
   ArrowUpRight,
@@ -9,11 +9,11 @@ import {
   Layers,
   MapPin,
   School,
-  X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { COURSEWORK, EDUCATION_ITEMS, HIGHLIGHTS, PROFILE } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
+import { SpaceModalShell } from './ui/SpaceModalShell';
 import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
 import { bindScrollAssemble } from './utils/scrollAssemble';
 import './styles/About.css';
@@ -83,6 +83,8 @@ function ScrubWord({
 
 const About = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const pointerNodeRef = useRef<HTMLDivElement>(null);
+  const pointerLineRef = useRef<HTMLDivElement>(null);
   const [dossierTopic, setDossierTopic] = useState<string | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
@@ -117,11 +119,53 @@ const About = () => {
     if (!section || shouldReduceMotion) return;
 
     const ctx = gsap.context(() => {
+      if (pointerNodeRef.current) {
+        gsap.fromTo(
+          pointerNodeRef.current,
+          { scale: 0.3, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            ease: 'back.out(1.6)',
+            scrollTrigger: {
+              id: 'about-hero-pointer-node',
+              trigger: section,
+              start: 'top 86%',
+              end: 'top 38%',
+              scrub: 0.5,
+              refreshPriority: 11,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
+      if (pointerLineRef.current) {
+        gsap.fromTo(
+          pointerLineRef.current,
+          { scaleX: 0, opacity: 0.25 },
+          {
+            scaleX: 1,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              id: 'about-hero-pointer-line',
+              trigger: section,
+              start: 'top 86%',
+              end: 'top 38%',
+              scrub: 0.5,
+              refreshPriority: 11,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
       bindScrollAssemble(section, {
         idPrefix: 'about-asm',
         trigger: section,
-        start: 'top 92%',
-        end: 'top 38%',
+        start: 'top 88%',
+        end: 'top 36%',
         scrub: 0.5,
         refreshPriority: 11,
       });
@@ -135,7 +179,30 @@ const About = () => {
   return (
     <>
       <section ref={sectionRef} className="about-section overflow-x-clip" id="about">
-        <div className="about-me">
+        <div className="about-me relative">
+          {/* Scroll-drawn telemetry callout pointing from About Me directly to the left-docked Hero */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:flex pointer-events-none absolute -left-24 xl:-left-32 top-1/2 -translate-y-1/2 items-center z-20"
+          >
+            <div ref={pointerNodeRef} className="relative flex items-center justify-center w-6 h-6 shrink-0">
+              <span className="absolute inset-0 rounded-full border border-[#22d3ee]/60 animate-ping opacity-35" />
+              <span className="relative flex items-center justify-center w-4 h-4 rounded-full bg-[#090414]/90 border border-[#22d3ee]/80 shadow-[0_0_14px_rgba(34,211,238,0.65)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22d3ee]" />
+              </span>
+              <span className="absolute -left-2 w-2 h-2 border-l-2 border-b-2 border-[#22d3ee] rotate-45" />
+            </div>
+            <div className="w-16 xl:w-24 flex flex-col gap-1 -ml-px">
+              <span className="text-[9px] font-mono uppercase tracking-[0.2em] text-[#22d3ee]/90 whitespace-nowrap pl-1.5">
+                SUBJECT // HERO
+              </span>
+              <div
+                ref={pointerLineRef}
+                className="h-[2px] w-full origin-left bg-gradient-to-r from-[#22d3ee] via-[#c2a4ff] to-white/60 shadow-[0_0_12px_rgba(34,211,238,0.55)]"
+              />
+            </div>
+          </div>
+
           <SpatialChassis tone="violet">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
               <span
@@ -228,105 +295,83 @@ const About = () => {
         </div>
       </section>
 
-      {/* Progressive Disclosure About Pop-Up Modal */}
-      <AnimatePresence>
-        {dossierTopic && activeDossier && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setDossierTopic(null)}
-            className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-6 backdrop-blur-md"
-          >
-            <motion.div
-              data-lenis-prevent
-              initial={{ y: 36, opacity: 0, scale: 0.96 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 30, opacity: 0, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-              onClick={(e) => e.stopPropagation()}
-              className="liquid-glass-modal max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl sm:rounded-3xl p-6 sm:p-8"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
-                <div>
-                  <span className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#c2a4ff]">
-                    <MapPin className="h-3 w-3" />
-                    {PROFILE.location}
-                  </span>
-                  <h3 className="mt-3 text-lg sm:text-xl font-semibold text-[#eae5ec]">
-                    {activeDossier.headline}
-                  </h3>
-                </div>
+      {/* Space-Tech Candidate Dossier Pop-Up Modal */}
+      <SpaceModalShell
+        open={Boolean(dossierTopic && activeDossier)}
+        onClose={() => setDossierTopic(null)}
+        tone="cyan"
+        eyebrow={`DOSSIER_NODE // ${PROFILE.university}`}
+        title={activeDossier?.headline ?? ''}
+        subtitle={
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#67e8f9]">
+            <MapPin className="h-3 w-3" /> {PROFILE.location}
+          </span>
+        }
+        closeLabel="Close dossier modal"
+        subHeader={
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+            {HIGHLIGHTS.map((item) => {
+              const selected = item.label === dossierTopic;
+              return (
                 <button
+                  key={item.label}
                   type="button"
-                  onClick={() => setDossierTopic(null)}
-                  aria-label="Close dossier modal"
-                  className="liquid-glass-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#eae5ec] hover:border-[#c2a4ff]"
+                  onClick={() => setDossierTopic(item.label)}
+                  className={`shrink-0 rounded-xl px-3 py-1 font-mono text-[11px] transition ${
+                    selected
+                      ? 'bg-gradient-to-r from-[#22d3ee] to-[#818cf8] font-bold text-[#050914]'
+                      : 'border border-slate-700/80 bg-slate-900/80 text-slate-300 hover:border-[#22d3ee]/60 hover:text-white'
+                  }`}
                 >
-                  <X className="h-4 w-4" />
+                  {item.label}
                 </button>
-              </div>
-
-              <div className="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-1">
-                {HIGHLIGHTS.map((item) => {
-                  const selected = item.label === dossierTopic;
-                  return (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => setDossierTopic(item.label)}
-                      className={`shrink-0 rounded-full px-3 py-1 font-mono text-[11px] transition ${selected
-                        ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                        : 'border border-white/15 bg-white/[0.04] text-[#eae5ec]/75 hover:border-[#c2a4ff]/60'
-                        }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <ul className="mt-5 space-y-2.5">
-                {activeDossier.points.map((point) => (
-                  <li
-                    key={point}
-                    className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs sm:text-sm text-[#eae5ec]/85"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#38bdf8]" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-5 flex flex-wrap gap-1.5">
-                {COURSEWORK.slice(0, 6).map((course) => (
-                  <span
-                    key={course}
-                    className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] text-[#c2a4ff]"
-                  >
-                    {course}
-                  </span>
-                ))}
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = activeDossier.ctaHref;
-                    setDossierTopic(null);
-                    window.setTimeout(() => scrollTo(target), 160);
-                  }}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#c2a4ff] px-5 py-3 text-xs sm:text-sm font-semibold text-[#0b080c] transition hover:brightness-110"
+              );
+            })}
+          </div>
+        }
+      >
+        {activeDossier && (
+          <>
+            <ul className="space-y-2.5">
+              {activeDossier.points.map((point) => (
+                <li
+                  key={point}
+                  className="space-telemetry-panel flex items-start gap-2.5 px-4 py-3 text-xs sm:text-sm text-slate-200"
                 >
-                  {activeDossier.ctaLabel}
-                  <ArrowUpRight className="h-4 w-4" />
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#22d3ee]" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-wrap gap-1.5">
+              {COURSEWORK.slice(0, 6).map((course) => (
+                <span
+                  key={course}
+                  className="rounded-lg border border-cyan-300/20 bg-slate-900/85 px-2.5 py-1 font-mono text-[10px] text-[#67e8f9]"
+                >
+                  {course}
+                </span>
+              ))}
+            </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = activeDossier.ctaHref;
+                  setDossierTopic(null);
+                  window.setTimeout(() => scrollTo(target), 160);
+                }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#818cf8] px-5 py-3 text-xs sm:text-sm font-bold text-[#050914] transition hover:brightness-110"
+              >
+                {activeDossier.ctaLabel}
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+            </div>
+          </>
         )}
-      </AnimatePresence>
+      </SpaceModalShell>
     </>
   );
 };

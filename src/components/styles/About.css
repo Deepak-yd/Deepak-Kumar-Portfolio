@@ -30,15 +30,17 @@
 
 @media only screen and (min-width: 1025px) {
   .about-section {
-    width: var(--cWidth);
+    width: min(860px, calc(100vw - 38vw));
+    margin-left: auto;
+    margin-right: clamp(20px, 3.2vw, 48px);
     justify-content: flex-end;
     min-height: 92vh;
     padding: 76px 0 64px;
     opacity: 1;
   }
   .about-me {
-    width: 47%;
-    max-width: 600px;
+    width: 100%;
+    max-width: 780px;
   }
   .about-lead {
     font-size: clamp(1rem, 1.25vw, 1.32rem);

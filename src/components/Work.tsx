@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -12,7 +12,6 @@ import {
   Layers,
   ShieldCheck,
   UserCheck,
-  X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -20,8 +19,10 @@ gsap.registerPlugin(ScrollTrigger);
 import { PROJECTS, ProjectItem } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
-import { bindScrollAssemble } from './utils/scrollAssemble';
-import WorkImage from './WorkImage';
+import { HeroStageRail, HeroStageRow } from './ui/HeroPointerStage';
+import { SpaceModalShell } from './ui/SpaceModalShell';
+import { SpotlightCard } from './ui/SpatialContainer';
+import { bindScrollAssemble, scheduleScrollRefresh } from './utils/scrollAssemble';
 import './styles/Work.css';
 
 type ModalTab = 'overview' | 'role-demo' | 'api-docs';
@@ -73,16 +74,13 @@ const ERP_API_ENDPOINTS = [
 const Work = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-  const deckStageRef = useRef<HTMLDivElement>(null);
-  const deckProgressRef = useRef<HTMLDivElement>(null);
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [activeDeckIdx, setActiveDeckIdx] = useState<number>(0);
   const [modalTab, setModalTab] = useState<ModalTab>('overview');
   const [erpRole, setErpRole] = useState<ErpRole>('Student');
 
   const prefersReducedMotion = useReducedMotion();
-  const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
+  const { pauseScroll, resumeScroll } = useSmoothScroll();
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -132,132 +130,17 @@ const Work = () => {
           idPrefix: 'work-head-asm',
           trigger: section,
           start: 'top 92%',
-          end: 'top 48%',
-          scrub: 0.45,
           refreshPriority: 4,
         });
       }
+    }, section);
 
-      const cards = gsap.utils.toArray<HTMLElement>('.work-deck-card');
-      if (cards.length > 1) {
-        gsap.set(cards[0], {
-          yPercent: 0,
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          filter: 'blur(0px)',
-        });
-        cards.slice(1).forEach((card) => {
-          gsap.set(card, {
-            yPercent: 108,
-            y: 0,
-            scale: 0.98,
-            opacity: 0.12,
-            filter: 'blur(0px)',
-          });
-        });
-
-        const deckTl = gsap.timeline({
-          scrollTrigger: {
-            id: 'work-deck-stack',
-            trigger: section,
-            start: 'top top',
-            end: () => `+=${Math.max(window.innerHeight * 2.25, 1500)}`,
-            pin: true,
-            pinSpacing: true,
-            scrub: 0.6,
-            anticipatePin: 1,
-            refreshPriority: 4,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              if (deckProgressRef.current) {
-                deckProgressRef.current.style.transform = `scaleX(${Math.max(0.08, self.progress)})`;
-              }
-              const focus = Math.min(
-                cards.length - 1,
-                Math.round(self.progress * (cards.length - 1))
-              );
-              setActiveDeckIdx((prev) => (prev === focus ? prev : focus));
-            },
-          },
-        });
-
-        for (let i = 1; i < cards.length; i++) {
-          const stepStart = (i - 1) * 1.05;
-
-          deckTl.to(
-            cards[i],
-            {
-              yPercent: 0,
-              y: i * 8,
-              scale: 1,
-              opacity: 1,
-              filter: 'blur(0px)',
-              duration: 1,
-              ease: 'power2.out',
-            },
-            stepStart
-          );
-
-          const archChips = gsap.utils.toArray<HTMLElement>('.work-arch-chip', cards[i]);
-          if (archChips.length) {
-            deckTl.fromTo(
-              archChips,
-              { y: 16, scale: 0.88, opacity: 0.15 },
-              {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 0.55,
-                stagger: 0.08,
-                ease: 'power2.out',
-              },
-              stepStart + 0.22
-            );
-          }
-
-          for (let p = 0; p < i; p++) {
-            const depth = i - p;
-            const targetScale = Math.max(0.86, 1 - depth * 0.04);
-            const targetY = -depth * 13;
-            const targetOpacity = Math.max(0.22, 1 - depth * 0.28);
-            const targetBlur = depth === 1 ? 'blur(2px)' : 'blur(4px)';
-
-            deckTl.to(
-              cards[p],
-              {
-                scale: targetScale,
-                y: targetY,
-                opacity: targetOpacity,
-                filter: targetBlur,
-                duration: 1,
-                ease: 'power2.out',
-              },
-              stepStart
-            );
-          }
-        }
-      }
-    }, sectionRef);
-
-    const refreshRaf = window.requestAnimationFrame(() => {
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-    });
+    scheduleScrollRefresh(80);
 
     return () => {
-      window.cancelAnimationFrame(refreshRaf);
       ctx.revert();
     };
   }, [prefersReducedMotion]);
-
-  function jumpToDeckCard(idx: number) {
-    const st = ScrollTrigger.getById('work-deck-stack');
-    if (!st) return;
-    const frac = PROJECTS.length > 1 ? idx / (PROJECTS.length - 1) : 0;
-    const targetY = st.start + (st.end - st.start) * frac;
-    scrollTo(targetY);
-  }
 
   return (
     <>
@@ -276,7 +159,7 @@ const Work = () => {
                 Featured <span>Projects</span>
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-slate-300/80">
-                Stacked architecture deck—scroll to flip through builds or click the focused card to inspect deep design details.
+                Engineering systems connected directly to your technical profile—click any build to inspect specs, demos &amp; code.
               </p>
             </div>
 
@@ -285,7 +168,7 @@ const Work = () => {
               className="inline-flex w-fit items-center gap-2 rounded-xl border border-indigo-400/25 bg-slate-900/75 px-3.5 py-2 font-mono text-[11px] text-slate-200"
             >
               <Layers className="h-3.5 w-3.5 text-[#22d3ee]" />
-              0{activeDeckIdx + 1} / 0{PROJECTS.length} · {PROJECTS[activeDeckIdx]?.title}
+              0{PROJECTS.length} Engineering Builds
             </span>
 
             <motion.div
@@ -294,374 +177,338 @@ const Work = () => {
             />
           </div>
 
-          {/* Layered Card Deck Stack Stage */}
-          {prefersReducedMotion ? (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {PROJECTS.map((project, projIdx) => (
-                <div key={project.id}>
-                  <WorkImage
-                    index={projIdx}
-                    title={project.title}
-                    subtitle={project.subtitle}
-                    category={project.category}
-                    badge={project.badge}
-                    isFlagship={project.isFlagship}
-                    featured={projIdx === 1 || projIdx === 2}
-                    summary={project.summary}
-                    stack={project.stack}
-                    architecturePreview={project.architecture}
-                    githubUrl={project.githubUrl}
-                    liveUrl={project.liveUrl}
-                    onInspect={() => setActiveIndex(projIdx)}
-                  />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div
-                ref={deckStageRef}
-                className="relative mx-auto w-full max-w-4xl h-[415px] sm:h-[430px] md:h-[445px]"
-              >
-                {PROJECTS.map((project, projIdx) => {
-                  const isFocused = activeDeckIdx === projIdx;
-                  return (
-                    <div
-                      key={project.id}
-                      style={{ zIndex: projIdx + 1 }}
-                      className={`work-deck-card absolute inset-0 will-change-transform ${
-                        isFocused ? 'pointer-events-auto' : 'pointer-events-none'
-                      }`}
-                    >
-                      <WorkImage
-                        index={projIdx}
-                        title={project.title}
-                        subtitle={project.subtitle}
-                        category={project.category}
-                        badge={project.badge}
-                        isFlagship={project.isFlagship}
-                        featured={projIdx === 1 || projIdx === 2}
-                        isFocused={isFocused}
-                        summary={project.summary}
-                        stack={project.stack}
-                        architecturePreview={project.architecture}
-                        githubUrl={project.githubUrl}
-                        liveUrl={project.liveUrl}
-                        onInspect={() => setActiveIndex(projIdx)}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Deck Controls & Progress Rail */}
-              <div className="mx-auto flex max-w-4xl flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4">
-                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
-                  {PROJECTS.map((p, idx) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => jumpToDeckCard(idx)}
-                      data-cursor="disable"
-                      className={`shrink-0 rounded-full px-3 py-1 font-mono text-[10.5px] transition ${
-                        activeDeckIdx === idx
-                          ? 'border border-[#22d3ee]/65 bg-[#22d3ee]/18 font-semibold text-[#67e8f9]'
-                          : 'border border-slate-700/70 bg-slate-900/65 text-slate-400 hover:border-slate-500 hover:text-white'
-                      }`}
-                    >
-                      0{idx + 1} · {p.title.split(' ')[0]}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="h-1.5 w-full sm:w-44 overflow-hidden rounded-full bg-slate-800/80 shrink-0">
-                  <div
-                    ref={deckProgressRef}
-                    style={{ transform: 'scaleX(0.08)', transformOrigin: 'left center' }}
-                    className="h-full w-full rounded-full bg-gradient-to-r from-[#22d3ee] via-[#818cf8] to-[#34d399]"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Progressive Disclosure Project Pop-Up Modal */}
-      <AnimatePresence>
-        {activeProject && activeIndex !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveIndex(null)}
-            className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-6 backdrop-blur-md"
+          {/* Hero-Linked Vertical Project Pointer Bus */}
+          <HeroStageRail
+            idPrefix="work"
+            kicker="HERO // BUILDS"
+            spineGradient="linear-gradient(180deg, #22d3ee 0%, #818cf8 40%, #34d399 75%, #c2a4ff 100%)"
           >
-            <motion.div
-              data-lenis-prevent
-              initial={{ y: 48, opacity: 0, scale: 0.97 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 48, opacity: 0, scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-              onClick={(e) => e.stopPropagation()}
-              className="liquid-glass-modal max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl sm:rounded-3xl p-6 sm:p-8"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-white/12 pb-4">
-                <div>
-                  <span className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] text-[#c2a4ff]">
-                    0{activeIndex + 1} · {activeProject.badge} · {activeProject.category}
-                  </span>
-                  <h3 className="mt-3 text-xl sm:text-2xl font-semibold text-[#eae5ec]">
-                    {activeProject.title}
-                  </h3>
-                  <p className="mt-1 text-xs sm:text-sm text-[#eae5ec]/70">
-                    {activeProject.subtitle}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveIndex(null)}
-                  aria-label="Close project modal"
-                  className="liquid-glass-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-xl hover:border-[#c2a4ff]"
+            {PROJECTS.map((project, projIdx) => (
+              <HeroStageRow key={project.id} accent={project.accentFrom || '#22d3ee'}>
+                <SpotlightCard
+                  tone={project.isFlagship ? 'indigo' : 'cyan'}
+                  variant="blueprint"
+                  showCorners={true}
+                  onClick={() => setActiveIndex(projIdx)}
+                  className="w-full hover:translate-x-1"
+                  innerClassName="p-5 sm:p-6"
                 >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              {activeProject.isFlagship && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {[
-                    { id: 'overview' as const, label: 'Architecture & Highlights', icon: Layers },
-                    { id: 'role-demo' as const, label: 'Role-Switcher Demo', icon: UserCheck },
-                    { id: 'api-docs' as const, label: 'API Docs', icon: Code2 },
-                  ].map((tab) => {
-                    const Icon = tab.icon;
-                    const active = modalTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setModalTab(tab.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] transition ${active
-                          ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                          : 'liquid-glass-pill text-[#eae5ec]/80 hover:border-[#c2a4ff]'
-                          }`}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                        {tab.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="mt-5 space-y-5">
-                {modalTab === 'overview' && (
-                  <>
-                    {/* Problem -> Solution Breakdown */}
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-rose-300">
-                          Problem Statement
-                        </p>
-                        <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/85 leading-relaxed">
-                          {activeProject.problem}
-                        </p>
-                      </div>
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
-                          Engineered Solution
-                        </p>
-                        <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/85 leading-relaxed">
-                          {activeProject.solution}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-mono text-xs uppercase tracking-wider text-[#c2a4ff] mb-2.5">
-                        Key Features &amp; Execution
-                      </h4>
-                      <ul className="space-y-2">
-                        {activeProject.highlights.map((item) => (
-                          <li
-                            key={item}
-                            className="flex items-start gap-2.5 text-xs sm:text-sm text-[#eae5ec]/85"
-                          >
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#38bdf8]" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h4 className="font-mono text-xs uppercase tracking-wider text-[#c2a4ff] mb-2.5">
-                        System Architecture
-                      </h4>
-                      <div className="space-y-2">
-                        {activeProject.architecture.map((layer, idx) => (
-                          <div
-                            key={layer}
-                            className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs sm:text-sm text-[#eae5ec]/85"
-                          >
-                            <span className="font-mono text-xs text-[#c2a4ff]">0{idx + 1}</span>
-                            <span>{layer}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {activeProject.isFlagship && modalTab === 'role-demo' && (
-                  <div className="space-y-4 rounded-2xl border border-white/12 bg-white/[0.03] p-4 sm:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#c2a4ff]">
-                        Interactive Role-Switcher Preview
-                      </span>
-                      <div className="flex gap-1.5">
-                        {(['Student', 'Faculty', 'Admin'] as const).map((r) => (
-                          <button
-                            key={r}
-                            type="button"
-                            onClick={() => setErpRole(r)}
-                            className={`rounded-full px-3 py-1 font-mono text-[11px] transition ${erpRole === r
-                              ? 'bg-[#38bdf8] font-semibold text-[#0b080c]'
-                              : 'border border-white/15 bg-white/[0.04] text-[#eae5ec]/80'
-                              }`}
-                          >
-                            {r}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/35 px-3.5 py-2.5 font-mono text-[11px]">
-                      <span className="text-[#eae5ec]/85">{ERP_ROLES[erpRole].scope}</span>
-                      <span className="inline-flex items-center gap-1 text-emerald-300">
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                        {ERP_ROLES[erpRole].tokenClaim}
-                      </span>
-                    </div>
-
-                    <div className="space-y-2">
-                      {ERP_ROLES[erpRole].previewRows.map(([k, v]) => (
-                        <div
-                          key={k}
-                          className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3.5 py-2 text-xs"
-                        >
-                          <span className="font-medium text-white">{k}</span>
-                          <span className="font-mono text-[#c2a4ff]">{v}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {ERP_ROLES[erpRole].permissions.map((perm) => (
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span
-                          key={perm}
-                          className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] text-[#38bdf8]"
+                          style={{ color: project.accentFrom || '#22d3ee' }}
+                          className="font-mono text-[10px] font-bold uppercase tracking-[0.18em]"
                         >
-                          {perm}
+                          0{projIdx + 1} · {project.category}
+                        </span>
+                        {project.isFlagship && (
+                          <span className="rounded-full border border-indigo-400/45 bg-indigo-400/15 px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-wider text-indigo-300">
+                            ★ {project.badge}
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="mt-1.5 text-lg sm:text-xl font-bold text-slate-50 leading-snug group-hover:text-white transition-colors">
+                        {project.title}
+                      </h3>
+                      <p className="mt-0.5 font-mono text-[11px] text-slate-400">
+                        {project.subtitle}
+                      </p>
+                    </div>
+
+                    <span className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-cyan-200/15 bg-slate-950/75 px-3 py-1 font-mono text-[10.5px] text-slate-200 group-hover:border-[#22d3ee]/60 group-hover:text-[#67e8f9] transition-colors shrink-0">
+                      <span>Architecture</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+
+                  <p className="mt-3 text-xs sm:text-sm text-slate-300/85 leading-relaxed">
+                    {project.summary}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-cyan-200/10 pt-3.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/18 bg-slate-950/75 px-2.5 py-1 font-mono text-[10.5px] text-slate-200"
+                        >
+                          <BrandIcon name={tech} className="h-3.5 w-3.5 shrink-0" />
+                          {tech}
                         </span>
                       ))}
                     </div>
-                  </div>
-                )}
 
-                {activeProject.isFlagship && modalTab === 'api-docs' && (
-                  <div className="space-y-3 rounded-2xl border border-white/12 bg-white/[0.03] p-4 sm:p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#c2a4ff]">
-                        <Database className="h-3.5 w-3.5" /> Spring Boot REST API Endpoints
-                      </span>
-                      <span className="font-mono text-[10px] text-emerald-300">PostgreSQL + JWT</span>
-                    </div>
-
-                    <div className="space-y-2">
-                      {ERP_API_ENDPOINTS.map((ep) => (
-                        <div
-                          key={ep.path}
-                          className="rounded-xl border border-white/10 bg-black/35 p-3 space-y-1"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                            <span className="inline-flex items-center gap-2">
-                              <span className="rounded bg-[#c2a4ff]/20 px-2 py-0.5 text-[10px] font-bold text-[#c2a4ff]">
-                                {ep.method}
-                              </span>
-                              <span className="text-white">{ep.path}</span>
-                            </span>
-                            <span className="text-[10px] text-[#38bdf8]">{ep.auth}</span>
-                          </div>
-                          <p className="text-xs text-[#eae5ec]/70">{ep.desc}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap gap-2">
-                  {activeProject.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-xs text-[#c2a4ff]"
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      data-cursor="disable"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#67e8f9] hover:text-white shrink-0"
                     >
-                      <BrandIcon name={tech} className="h-3.5 w-3.5" />
-                      {tech}
-                    </span>
+                      GitHub <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </SpotlightCard>
+              </HeroStageRow>
+            ))}
+          </HeroStageRail>
+        </div>
+      </section>
+
+      {/* Space-Tech Project Architecture Pop-Up Modal */}
+      <SpaceModalShell
+        open={Boolean(activeProject && activeIndex !== null)}
+        onClose={() => setActiveIndex(null)}
+        tone={activeProject?.isFlagship ? 'indigo' : 'cyan'}
+        maxWidthClass="max-w-2xl"
+        eyebrow={
+          activeProject && activeIndex !== null
+            ? `0${activeIndex + 1} // ${activeProject.badge} // ${activeProject.category}`
+            : ''
+        }
+        title={activeProject?.title ?? ''}
+        subtitle={activeProject?.subtitle}
+        closeLabel="Close project modal"
+        subHeader={
+          activeProject?.isFlagship ? (
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'overview' as const, label: 'Architecture & Highlights', icon: Layers },
+                { id: 'role-demo' as const, label: 'Role-Switcher Demo', icon: UserCheck },
+                { id: 'api-docs' as const, label: 'API Docs', icon: Code2 },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = modalTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setModalTab(tab.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-[11px] transition ${
+                      active
+                        ? 'bg-gradient-to-r from-[#22d3ee] to-[#818cf8] font-bold text-[#050914]'
+                        : 'border border-slate-700/80 bg-slate-900/80 text-slate-300 hover:border-[#22d3ee]/60 hover:text-white'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : undefined
+        }
+      >
+        {activeProject && activeIndex !== null && (
+          <div className="space-y-5">
+            {modalTab === 'overview' && (
+              <>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-telemetry-panel p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-rose-300">
+                      Problem Statement
+                    </p>
+                    <p className="mt-1.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                      {activeProject.problem}
+                    </p>
+                  </div>
+                  <div className="space-telemetry-panel p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+                      Engineered Solution
+                    </p>
+                    <p className="mt-1.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                      {activeProject.solution}
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-mono text-xs uppercase tracking-wider text-[#67e8f9] mb-2.5">
+                    Key Features &amp; Execution
+                  </h4>
+                  <ul className="space-y-2">
+                    {activeProject.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200"
+                      >
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#22d3ee]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="font-mono text-xs uppercase tracking-wider text-[#67e8f9] mb-2.5">
+                    System Architecture Layers
+                  </h4>
+                  <div className="space-y-2">
+                    {activeProject.architecture.map((layer, idx) => (
+                      <div
+                        key={layer}
+                        className="space-telemetry-panel flex items-center gap-3 px-3.5 py-2.5 text-xs sm:text-sm text-slate-200"
+                      >
+                        <span className="font-mono text-xs font-bold text-[#22d3ee]">
+                          L0{idx + 1}
+                        </span>
+                        <span>{layer}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {activeProject.isFlagship && modalTab === 'role-demo' && (
+              <div className="space-telemetry-panel space-y-4 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#67e8f9]">
+                    Interactive Role-Switcher Preview
+                  </span>
+                  <div className="flex gap-1.5">
+                    {(['Student', 'Faculty', 'Admin'] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setErpRole(r)}
+                        className={`rounded-lg px-3 py-1 font-mono text-[11px] transition ${
+                          erpRole === r
+                            ? 'bg-[#22d3ee] font-bold text-[#050914]'
+                            : 'border border-slate-700 bg-slate-900 text-slate-300'
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-300/15 bg-slate-950/80 px-3.5 py-2.5 font-mono text-[11px]">
+                  <span className="text-slate-200">{ERP_ROLES[erpRole].scope}</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-300">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    {ERP_ROLES[erpRole].tokenClaim}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {ERP_ROLES[erpRole].previewRows.map(([k, v]) => (
+                    <div
+                      key={k}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-700/60 bg-slate-900/70 px-3.5 py-2 text-xs"
+                    >
+                      <span className="font-medium text-white">{k}</span>
+                      <span className="font-mono text-[#67e8f9]">{v}</span>
+                    </div>
                   ))}
                 </div>
 
-                <div className="flex flex-wrap gap-3 pt-1">
-                  <a
-                    href={activeProject.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex flex-1 min-w-[150px] items-center justify-center gap-2 rounded-xl bg-[#c2a4ff] px-5 py-3 text-xs sm:text-sm font-semibold text-[#0b080c] transition hover:brightness-110"
-                  >
-                    GitHub Repository
-                    <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                  {activeProject.liveUrl && (
-                    <a
-                      href={activeProject.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="liquid-glass-pill inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs sm:text-sm font-semibold text-[#38bdf8]"
+                <div className="flex flex-wrap gap-1.5">
+                  {ERP_ROLES[erpRole].permissions.map((perm) => (
+                    <span
+                      key={perm}
+                      className="rounded-lg border border-cyan-300/20 bg-slate-900/80 px-2.5 py-1 font-mono text-[10px] text-[#22d3ee]"
                     >
-                      Live Demo <ExternalLink className="h-4 w-4" />
-                    </a>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between border-t border-white/10 pt-4">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveIndex((activeIndex - 1 + PROJECTS.length) % PROJECTS.length)
-                    }
-                    className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs text-[#eae5ec]/85 hover:border-[#c2a4ff]"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" /> Prev
-                  </button>
-                  <span className="font-mono text-[11px] text-[#eae5ec]/55">
-                    Project {activeIndex + 1} / {PROJECTS.length}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveIndex((activeIndex + 1) % PROJECTS.length)}
-                    className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs text-[#eae5ec]/85 hover:border-[#c2a4ff]"
-                  >
-                    Next <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+                      {perm}
+                    </span>
+                  ))}
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
+            )}
+
+            {activeProject.isFlagship && modalTab === 'api-docs' && (
+              <div className="space-telemetry-panel space-y-3 p-4 sm:p-5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#67e8f9]">
+                    <Database className="h-3.5 w-3.5" /> Spring Boot REST API Endpoints
+                  </span>
+                  <span className="font-mono text-[10px] text-emerald-300">PostgreSQL + JWT</span>
+                </div>
+
+                <div className="space-y-2">
+                  {ERP_API_ENDPOINTS.map((ep) => (
+                    <div
+                      key={ep.path}
+                      className="rounded-xl border border-slate-700/60 bg-slate-950/75 p-3 space-y-1"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                        <span className="inline-flex items-center gap-2">
+                          <span className="rounded bg-[#22d3ee]/20 px-2 py-0.5 text-[10px] font-bold text-[#67e8f9]">
+                            {ep.method}
+                          </span>
+                          <span className="text-white">{ep.path}</span>
+                        </span>
+                        <span className="text-[10px] text-emerald-300">{ep.auth}</span>
+                      </div>
+                      <p className="text-xs text-slate-300/80">{ep.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              {activeProject.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/20 bg-slate-900/85 px-3 py-1 font-mono text-xs text-slate-100"
+                >
+                  <BrandIcon name={tech} className="h-3.5 w-3.5" />
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <a
+                href={activeProject.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex flex-1 min-w-[150px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#818cf8] px-5 py-3 text-xs sm:text-sm font-bold text-[#050914] transition hover:brightness-110"
+              >
+                GitHub Repository
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+              {activeProject.liveUrl && (
+                <a
+                  href={activeProject.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-5 py-3 text-xs sm:text-sm font-semibold text-emerald-300 transition hover:bg-emerald-400/20"
+                >
+                  Live Demo <ExternalLink className="h-4 w-4" />
+                </a>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between border-t border-cyan-200/10 pt-4">
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveIndex((activeIndex - 1 + PROJECTS.length) % PROJECTS.length)
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-1.5 font-mono text-xs text-slate-200 transition hover:border-[#22d3ee]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Prev
+              </button>
+              <span className="font-mono text-[11px] text-slate-400">
+                Project 0{activeIndex + 1} / 0{PROJECTS.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveIndex((activeIndex + 1) % PROJECTS.length)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-1.5 font-mono text-xs text-slate-200 transition hover:border-[#22d3ee]"
+              >
+                Next <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
+      </SpaceModalShell>
     </>
   );
 };

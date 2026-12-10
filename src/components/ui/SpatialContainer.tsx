@@ -68,10 +68,10 @@ export function SpatialChassis({
 
   return (
     <div
-      className={`relative rounded-3xl border p-1 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.92)] backdrop-blur-xl ${
+      className={`relative rounded-3xl border p-1 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.92)] ${
         isBlueprint
-          ? 'border-slate-300/[0.14] bg-[#070b15]/94'
-          : 'border-white/[0.1] bg-[#0e0b14]/92'
+          ? 'border-slate-300/[0.14] bg-[#070b15]/[0.96]'
+          : 'border-white/[0.1] bg-[#0e0b14]/[0.96]'
       } ${className}`}
     >
       <div

@@ -602,7 +602,7 @@ const HeroPortraitStage = () => {
     const w = container.clientWidth || window.innerWidth;
     const h = Math.max(container.clientHeight, 440);
     renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.4;
     container.appendChild(renderer.domElement);
@@ -892,9 +892,13 @@ const HeroPortraitStage = () => {
       return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
     };
 
+      const charWrap = container.closest('.character-container') as HTMLElement | null;
+
     const tick = () => {
       rafId = window.requestAnimationFrame(tick);
-      if (document.hidden || window.scrollY > window.innerHeight * 3.1) {
+      const hiddenByTimeline =
+        charWrap && (charWrap.style.visibility === 'hidden' || charWrap.style.opacity === '0');
+      if (document.hidden || hiddenByTimeline) {
         return;
       }
       const dt = Math.min(clock.getDelta(), 0.05);
@@ -960,7 +964,7 @@ const HeroPortraitStage = () => {
 
         medallions.forEach((item) => {
           const a = item.angle + orbitAccum * item.orbitSpeed;
-          const expand = 1 + scrollDisperse * 0.75;
+          const expand = 1 + scrollDisperse * 0.32;
           const targetPosX = Math.cos(a) * item.radiusX * expand;
           const targetPosY =
             (item.baseY + Math.sin(a * 0.85 + item.bobPhase) * item.radiusY * 0.42) * expand;

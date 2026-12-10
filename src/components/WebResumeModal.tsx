@@ -94,7 +94,7 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="resume-modal-backdrop fixed inset-0 z-[10050] flex items-center justify-center bg-black/80 p-2 sm:p-6 backdrop-blur-lg"
+          className="resume-modal-backdrop fixed inset-0 z-[10050] flex items-center justify-center bg-[#02050d]/85 p-2 sm:p-6 backdrop-blur-lg"
         >
           <motion.div
             data-lenis-prevent
@@ -103,19 +103,19 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
             exit={{ opacity: 0, y: 18, scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 320, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="liquid-glass-modal resume-modal-dialog flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl"
+            className="space-tech-modal resume-modal-dialog relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-cyan-300/25 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.95),0_0_52px_-18px_rgba(34,211,238,0.28)]"
           >
             {/* Modal Action Header (Hidden in Print) */}
-            <div className="print-hidden flex flex-wrap items-center justify-between gap-3 border-b border-white/12 px-5 py-4 sm:px-8">
-              <div className="flex items-center gap-2.5">
-                <span className="liquid-glass-pill flex h-9 w-9 items-center justify-center rounded-xl text-[#c2a4ff]">
+            <div className="print-hidden flex flex-wrap items-center justify-between gap-3 border-b border-cyan-200/15 bg-slate-950/65 px-5 py-4 sm:px-8">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-300/30 bg-cyan-400/10 text-[#22d3ee]">
                   <FileText className="h-4 w-4" />
                 </span>
                 <div>
-                  <h2 className="text-base sm:text-lg font-semibold text-white">
+                  <h2 className="text-base sm:text-lg font-bold text-slate-50">
                     Interactive Web Resume
                   </h2>
-                  <p className="font-mono text-[10.5px] text-[#eae5ec]/60">
+                  <p className="font-mono text-[10.5px] text-[#67e8f9]/80">
                     {PROFILE.name} · {PROFILE.specialization}
                   </p>
                 </div>
@@ -125,7 +125,7 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
                 <button
                   type="button"
                   onClick={copyEmail}
-                  className="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs text-[#eae5ec] transition hover:border-[#c2a4ff]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/25 bg-slate-900/80 px-3.5 py-1.5 font-mono text-xs text-slate-200 transition hover:border-[#22d3ee]"
                 >
                   {copiedEmail ? (
                     <>
@@ -133,7 +133,7 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5 text-[#c2a4ff]" /> Copy Email
+                      <Copy className="h-3.5 w-3.5 text-[#22d3ee]" /> Copy Email
                     </>
                   )}
                 </button>
@@ -142,7 +142,7 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
                   href="/Deepak_Kumar_Resume.pdf"
                   download="Deepak_Kumar_Resume.pdf"
                   onClick={handleDirectPdfDownload}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#c2a4ff] px-4 py-1.5 font-mono text-xs font-semibold text-[#0b080c] transition hover:brightness-110"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#818cf8] px-4 py-1.5 font-mono text-xs font-bold text-[#050914] transition hover:brightness-110"
                 >
                   {downloaded ? (
                     <>
