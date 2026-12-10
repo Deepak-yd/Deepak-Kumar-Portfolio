@@ -31,10 +31,13 @@ const ROLE_TONES: SpatialTone[] = ['violet', 'cyan', 'emerald', 'violet'];
 const WhatIDo = () => {
   const [selectedRole, setSelectedRole] = useState<RoleCapability | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>('all');
+  const [activeRailIndex, setActiveRailIndex] = useState<number>(0);
 
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const railViewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const railProgressRef = useRef<HTMLDivElement>(null);
 
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
@@ -44,6 +47,8 @@ const WhatIDo = () => {
     offset: ['start 90%', 'start 36%'],
   });
   const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
+
+  const isHorizontalMode = activeFilter === 'all' && !shouldReduceMotion;
 
   useEffect(() => {
     if (selectedRole) {
@@ -81,69 +86,139 @@ const WhatIDo = () => {
               start: 'top 88%',
               end: 'top 56%',
               scrub: 0.45,
+              refreshPriority: 8,
               invalidateOnRefresh: true,
             },
           }
         );
       }
 
-      const cardShells = gsap.utils.toArray<HTMLElement>('.whatido-card-shell');
-      cardShells.forEach((card, idx) => {
-        const isLeft = idx % 2 === 0;
-        gsap.fromTo(
-          card,
-          {
-            opacity: 0.3,
-            x: window.innerWidth >= 768 ? (isLeft ? -44 : 44) : 0,
-            y: 28,
-            rotateX: 5,
-            scale: 0.96,
-          },
-          {
-            opacity: 1,
-            x: 0,
-            y: 0,
-            rotateX: 0,
-            scale: 1,
-            ease: 'power2.out',
-            scrollTrigger: {
-              id: `whatido-card-${idx}`,
-              trigger: card,
-              start: 'top 92%',
-              end: 'top 56%',
-              scrub: 0.55,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
-      });
+      if (isHorizontalMode && railViewportRef.current && trackRef.current) {
+        const viewport = railViewportRef.current;
+        const track = trackRef.current;
+        const getScrollDist = () => Math.max(track.scrollWidth - viewport.clientWidth, 0);
 
-      if (gridRef.current) {
-        gsap.from('.whatido-tag', {
-          opacity: 0,
-          y: 8,
-          duration: 0.32,
-          stagger: 0.025,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
+        const railTween = gsap.to(track, {
+          x: () => -getScrollDist(),
+          ease: 'none',
           scrollTrigger: {
-            id: 'whatido-tags-stagger',
-            trigger: gridRef.current,
-            start: 'top 88%',
-            toggleActions: 'play none none reverse',
+            id: 'whatido-horizontal-rail',
+            trigger: section,
+            start: 'top top',
+            end: () => `+=${Math.max(getScrollDist(), window.innerHeight * 0.9)}`,
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.65,
+            anticipatePin: 1,
+            refreshPriority: 8,
             invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              if (railProgressRef.current) {
+                railProgressRef.current.style.transform = `scaleX(${Math.max(0.08, self.progress)})`;
+              }
+              const idx = Math.min(
+                WHAT_I_DO_ROLES.length - 1,
+                Math.floor(self.progress * (WHAT_I_DO_ROLES.length - 0.01))
+              );
+              setActiveRailIndex((prev) => (prev === idx ? prev : idx));
+            },
           },
+        });
+
+        const cardShells = gsap.utils.toArray<HTMLElement>('.whatido-card-shell');
+        cardShells.forEach((card, idx) => {
+          if (idx === 0) {
+            gsap.fromTo(
+              card,
+              { opacity: 0.4, y: 24, rotateX: 5, scale: 0.95 },
+              {
+                opacity: 1,
+                y: 0,
+                rotateX: 0,
+                scale: 1,
+                ease: 'power2.out',
+                scrollTrigger: {
+                  id: 'whatido-card-0',
+                  trigger: section,
+                  start: 'top 84%',
+                  end: 'top 35%',
+                  scrub: 0.45,
+                  refreshPriority: 8,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          } else {
+            gsap.fromTo(
+              card,
+              { opacity: 0.38, rotateY: -10, rotateX: 5, y: 20, scale: 0.92 },
+              {
+                opacity: 1,
+                rotateY: 0,
+                rotateX: 0,
+                y: 0,
+                scale: 1,
+                ease: 'power2.out',
+                delay: idx * 0.15,
+                scrollTrigger: {
+                  id: `whatido-card-${idx}`,
+                  trigger: card,
+                  containerAnimation: railTween,
+                  start: 'left 94%',
+                  end: 'left 56%',
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          }
+        });
+      } else {
+        const cardShells = gsap.utils.toArray<HTMLElement>('.whatido-card-shell');
+        cardShells.forEach((card, idx) => {
+          gsap.fromTo(
+            card,
+            { opacity: 0.25, y: 24, rotateX: 4, scale: 0.96 },
+            {
+              opacity: 1,
+              y: 0,
+              rotateX: 0,
+              scale: 1,
+              duration: 0.5,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                id: `whatido-single-${idx}`,
+                trigger: card,
+                start: 'top 90%',
+                toggleActions: 'play none none reverse',
+                refreshPriority: 8,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
         });
       }
     }, section);
 
-    const refreshRaf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    const refreshRaf = window.requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
 
     return () => {
       window.cancelAnimationFrame(refreshRaf);
       ctx.revert();
     };
-  }, [activeFilter, shouldReduceMotion]);
+  }, [activeFilter, isHorizontalMode, shouldReduceMotion]);
+
+  function jumpToRailCard(idx: number) {
+    const st = ScrollTrigger.getById('whatido-horizontal-rail');
+    if (!st) return;
+    const frac = WHAT_I_DO_ROLES.length > 1 ? idx / (WHAT_I_DO_ROLES.length - 1) : 0;
+    const targetY = st.start + (st.end - st.start) * frac;
+    scrollTo(targetY);
+  }
 
   const visibleRoles =
     activeFilter === 'all'
@@ -213,28 +288,45 @@ const WhatIDo = () => {
             />
           </div>
 
-          {/* Clean Structured 2x2 Engineering Competency Grid */}
+          {/* Horizontal Panoramic Rail Track (Pinned when All Domains is active) */}
           <div
-            ref={gridRef}
-            style={{ perspective: 1100 }}
-            className={`grid gap-5 ${visibleRoles.length === 1
-              ? 'grid-cols-1 max-w-2xl mx-auto w-full'
-              : 'grid-cols-1 md:grid-cols-2'
-              }`}
+            ref={railViewportRef}
+            style={{ perspective: 1200 }}
+            className={isHorizontalMode ? 'overflow-hidden py-2' : ''}
           >
-            {visibleRoles.map((role) => {
-              const Icon = ROLE_ICONS[role.id] || Code2;
-              const roleIndex = WHAT_I_DO_ROLES.findIndex((r) => r.id === role.id);
-              const tone = ROLE_TONES[roleIndex % ROLE_TONES.length];
+            <div
+              ref={trackRef}
+              className={
+                isHorizontalMode
+                  ? 'flex items-stretch gap-5 sm:gap-6 will-change-transform'
+                  : `grid gap-5 ${
+                      visibleRoles.length === 1
+                        ? 'grid-cols-1 max-w-2xl mx-auto w-full'
+                        : 'grid-cols-1 md:grid-cols-2'
+                    }`
+              }
+            >
+              {visibleRoles.map((role, idx) => {
+                const Icon = ROLE_ICONS[role.id] || Code2;
+                const roleIndex = WHAT_I_DO_ROLES.findIndex((r) => r.id === role.id);
+                const tone = ROLE_TONES[roleIndex % ROLE_TONES.length];
 
-              return (
-                <div key={role.id} className="whatido-card-shell">
-                  <SpotlightCard
-                    tone={tone}
-                    onClick={() => setSelectedRole(role)}
-                    className="h-full hover:-translate-y-0.5"
-                    innerClassName="flex flex-col justify-between p-5 sm:p-6"
+                return (
+                  <div
+                    key={role.id}
+                    className={`whatido-card-shell ${
+                      isHorizontalMode
+                        ? 'w-[84vw] sm:w-[66vw] md:w-[46vw] lg:w-[40vw] max-w-[540px] shrink-0'
+                        : ''
+                    }`}
                   >
+                    <SpotlightCard
+                      tone={tone}
+                      active={isHorizontalMode && activeRailIndex === idx}
+                      onClick={() => setSelectedRole(role)}
+                      className="h-full hover:-translate-y-0.5"
+                      innerClassName="flex flex-col justify-between p-5 sm:p-6"
+                    >
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3.5">
@@ -276,7 +368,46 @@ const WhatIDo = () => {
                 </div>
               );
             })}
+            </div>
           </div>
+
+          {isHorizontalMode && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-2 font-mono text-[11px] text-[#eae5ec]/70">
+                <span className="font-semibold text-[#c2a4ff]">
+                  0{activeRailIndex + 1} / 0{WHAT_I_DO_ROLES.length}
+                </span>
+                <span className="text-white/30">·</span>
+                <span>Scroll to glide panoramic rail</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {WHAT_I_DO_ROLES.map((r, rIdx) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => jumpToRailCard(rIdx)}
+                    data-cursor="disable"
+                    className={`rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
+                      activeRailIndex === rIdx
+                        ? 'border border-[#c2a4ff]/60 bg-[#c2a4ff]/18 font-semibold text-[#c2a4ff]'
+                        : 'border border-white/10 bg-white/[0.03] text-white/55 hover:border-white/25 hover:text-white'
+                    }`}
+                  >
+                    0{rIdx + 1} · {r.shortTitle}
+                  </button>
+                ))}
+              </div>
+
+              <div className="h-1 w-full sm:w-44 overflow-hidden rounded-full bg-white/10">
+                <div
+                  ref={railProgressRef}
+                  style={{ transform: 'scaleX(0.08)', transformOrigin: 'left center' }}
+                  className="h-full w-full rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-emerald-400"
+                />
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

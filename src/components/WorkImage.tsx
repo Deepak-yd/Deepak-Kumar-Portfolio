@@ -11,9 +11,11 @@ interface WorkImageProps {
   isFlagship?: boolean;
   summary: string;
   stack: string[];
+  architecturePreview?: string[];
   githubUrl: string;
   liveUrl?: string;
   featured?: boolean;
+  isFocused?: boolean;
   onInspect: () => void;
 }
 
@@ -26,14 +28,17 @@ const WorkImage = ({
   isFlagship,
   summary,
   stack,
+  architecturePreview,
   githubUrl,
   liveUrl,
   featured = false,
+  isFocused = false,
   onInspect,
 }: WorkImageProps) => {
   return (
     <SpotlightCard
       tone={isFlagship ? 'violet' : featured ? 'cyan' : 'violet'}
+      active={isFocused}
       onClick={onInspect}
       className="h-full w-full hover:-translate-y-0.5"
       innerClassName="flex h-full flex-col justify-between p-5 sm:p-6"
@@ -76,6 +81,22 @@ const WorkImage = ({
             </span>
           ))}
         </div>
+
+        {architecturePreview && architecturePreview.length > 0 && (
+          <div className="mt-3.5 hidden sm:grid grid-cols-1 md:grid-cols-3 gap-2">
+            {architecturePreview.slice(0, 3).map((layer, lIdx) => (
+              <div
+                key={layer}
+                className="flex items-start gap-2 rounded-lg border border-white/[0.07] bg-white/[0.025] px-2.5 py-1.5 text-[10.5px] text-[#eae5ec]/75"
+              >
+                <span className="font-mono text-[10px] font-semibold text-[#38bdf8]">
+                  0{lIdx + 1}
+                </span>
+                <span className="line-clamp-2 leading-snug">{layer}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Direct Recruiter Actions Row */}

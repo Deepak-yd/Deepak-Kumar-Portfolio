@@ -1,4 +1,12 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   BadgeCheck,
   BookOpen,
@@ -9,7 +17,9 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+gsap.registerPlugin(ScrollTrigger);
 import {
   CERTIFICATIONS,
   CERT_PLACEHOLDERS,
@@ -23,9 +33,68 @@ import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
 const ALL_CREDENTIAL_SLOTS: CertificationItem[] = [...CERTIFICATIONS, ...CERT_PLACEHOLDERS];
 
 const CredentialsSection = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const [activeCert, setActiveCert] = useState<CertificationItem | null>(null);
   const [showAllCourses, setShowAllCourses] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll } = useSmoothScroll();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 90%', 'start 38%'],
+  });
+  const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || shouldReduceMotion) return;
+
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>('.cert-card-3d');
+      cards.forEach((card, idx) => {
+        gsap.fromTo(
+          card,
+          {
+            rotateX: 18,
+            rotateY: idx % 2 === 0 ? -9 : 9,
+            y: 36,
+            scale: 0.94,
+            opacity: 0.25,
+          },
+          {
+            rotateX: 0,
+            rotateY: 0,
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            ease: 'power2.out',
+            transformOrigin: 'center center',
+            transformPerspective: 1000,
+            scrollTrigger: {
+              id: `cert-3d-tilt-${idx}`,
+              trigger: card,
+              start: 'top 92%',
+              end: 'top 56%',
+              scrub: 0.5,
+              refreshPriority: 2,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+    }, section);
+
+    const refreshRaf = window.requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(refreshRaf);
+      ctx.revert();
+    };
+  }, [shouldReduceMotion, showAllCourses]);
 
   useEffect(() => {
     if (activeCert) {
@@ -48,11 +117,12 @@ const CredentialsSection = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="credentials"
       className="section-container relative py-16 sm:py-24 space-y-8 overflow-x-clip"
     >
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
+      <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div>
           <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
             Verified Certifications &amp; Coursework
@@ -69,21 +139,34 @@ const CredentialsSection = () => {
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
           {CERTIFICATIONS.length} Verified Credentials
         </span>
+
+        <motion.div
+          style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX, transformOrigin: 'left center' }}
+          className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-[#c2a4ff]/80 via-[#38bdf8]/65 to-transparent"
+        />
       </div>
 
-      {/* Verified Certifications + Modular Placeholder Slots */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Verified Certifications + Modular Placeholder Slots (3D Perspective Sweep) */}
+      <div
+        ref={gridRef}
+        style={{ perspective: 1000, transformStyle: 'preserve-3d' }}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {ALL_CREDENTIAL_SLOTS.map((cert) => {
           const isPlaceholder = Boolean(cert.isPlaceholder);
 
           return (
-            <SpotlightCard
+            <div
               key={cert.id}
-              tone={cert.verified ? 'emerald' : isPlaceholder ? 'amber' : 'violet'}
-              onClick={() => setActiveCert(cert)}
-              className={`hover:-translate-y-1 ${isPlaceholder ? 'border-dashed opacity-85 hover:opacity-100' : ''}`}
-              innerClassName="flex flex-col justify-between p-5"
+              className="cert-card-3d h-full will-change-transform"
+              style={{ transformStyle: 'preserve-3d' }}
             >
+              <SpotlightCard
+                tone={cert.verified ? 'emerald' : isPlaceholder ? 'amber' : 'violet'}
+                onClick={() => setActiveCert(cert)}
+                className={`h-full hover:-translate-y-1 ${isPlaceholder ? 'border-dashed opacity-85 hover:opacity-100' : ''}`}
+                innerClassName="flex h-full flex-col justify-between p-5"
+              >
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-transform duration-300 group-hover:scale-110">
@@ -135,7 +218,8 @@ const CredentialsSection = () => {
                   </span>
                 </div>
               </div>
-            </SpotlightCard>
+              </SpotlightCard>
+            </div>
           );
         })}
       </div>

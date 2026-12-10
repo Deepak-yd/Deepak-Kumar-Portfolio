@@ -3,6 +3,7 @@ import { TbFileText } from 'react-icons/tb';
 import { CODING_PROFILES } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
 import HoverLinks from './HoverLinks';
+import { useSmoothScroll } from './SmoothScrollContext';
 import './styles/SocialIcons.css';
 
 interface SocialIconsProps {
@@ -10,6 +11,8 @@ interface SocialIconsProps {
 }
 
 const SocialIcons = ({ onOpenResume }: SocialIconsProps) => {
+  const { activeSectionIndex } = useSmoothScroll();
+  const boostedGlow = activeSectionIndex >= 5;
   return (
     <div className="icons-section">
       {/* Vertical Coding Platform Profile List */}
@@ -47,7 +50,7 @@ const SocialIcons = ({ onOpenResume }: SocialIconsProps) => {
       <button
         type="button"
         onClick={onOpenResume}
-        className="resume-button liquid-glass-pill"
+        className={`resume-button liquid-glass-pill ${boostedGlow ? 'resume-button--cosmic' : ''}`}
         aria-label="Open Interactive Web Resume"
       >
         <HoverLinks text="RESUME" />

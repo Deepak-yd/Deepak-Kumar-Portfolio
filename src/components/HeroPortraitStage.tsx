@@ -609,7 +609,8 @@ const HeroPortraitStage = () => {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 120);
-    camera.position.z = isMobile ? 11.4 : 9.6;
+    const baseCamZ = isMobile ? 11.4 : 9.6;
+    camera.position.z = baseCamZ;
 
     scene.add(new THREE.AmbientLight(0xffffff, 1.5));
     const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
@@ -917,6 +918,10 @@ const HeroPortraitStage = () => {
           1
         );
 
+        // Smooth camera pull-back as central sphere dissolves into cosmic dust
+        camera.position.z = baseCamZ + scrollDisperse * 2.85;
+        camera.position.y = -scrollDisperse * 0.35;
+
         // Animate 3D Pixel-Assemble Portrait Cloud (0 -> 1 over 2.1s) + scroll star-field morph
         const pixelProgress = THREE.MathUtils.clamp(assembleElapsed / 2.1, 0, 1);
         if (pixelMat && pixelPoints) {
@@ -934,21 +939,24 @@ const HeroPortraitStage = () => {
           setHdRevealOpacity(nextHdOpacity);
         }
 
-        starField.rotation.y = t * 0.02 + targetX * 0.18 + scrollDisperse * 0.24;
+        starField.rotation.y = t * 0.02 + targetX * 0.18 + scrollDisperse * 0.28;
         starField.rotation.x = targetY * 0.14;
         starField.scale.set(
-          1 + scrollDisperse * 0.35,
-          1 + scrollDisperse * 0.28,
-          1 + scrollWarp * 0.45 + scrollDisperse * 0.4
+          1 + scrollDisperse * 0.85,
+          1 + scrollDisperse * 0.72,
+          1 + scrollWarp * 0.45 + scrollDisperse * 0.85
         );
 
         ring1.rotation.z = t * 0.14 + scrollWarp * 0.15;
-        ring1.scale.setScalar(1 + scrollDisperse * 0.38);
+        ring1.scale.setScalar(1 + scrollDisperse * 0.52);
+        ring1Mat.opacity = 0.28 * (1 - scrollDisperse * 0.55);
         ring2.rotation.z = -t * 0.18 - scrollWarp * 0.15;
-        ring2.scale.setScalar(1 + scrollDisperse * 0.48);
+        ring2.scale.setScalar(1 + scrollDisperse * 0.64);
+        ring2Mat.opacity = 0.32 * (1 - scrollDisperse * 0.6);
         auraWire.rotation.y = t * 0.08 + scrollWarp * 0.12;
         auraWire.rotation.x = Math.sin(t * 0.3) * 0.12;
-        auraWire.scale.setScalar(1 + scrollDisperse * 0.32);
+        auraWire.scale.setScalar(1 + scrollDisperse * 0.48);
+        auraWireMat.opacity = 0.14 * (1 - scrollDisperse * 0.6);
 
         medallions.forEach((item) => {
           const a = item.angle + orbitAccum * item.orbitSpeed;

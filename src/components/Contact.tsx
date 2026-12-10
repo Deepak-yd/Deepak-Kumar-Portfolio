@@ -1,22 +1,139 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check, Copy, Mail, Phone, Send, X } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MdArrowOutward, MdCopyright } from 'react-icons/md';
 import { PROFILE } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
 import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
 import './styles/Contact.css';
 
+gsap.registerPlugin(ScrollTrigger);
+
 const TOPICS = ['SWE Internship', 'New Graduate Role', 'Backend / Cloud Project', 'Say Hello'] as const;
 
 const Contact = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const chassisWrapRef = useRef<HTMLDivElement>(null);
+  const vortexCanvasRef = useRef<HTMLCanvasElement>(null);
+
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [topic, setTopic] = useState<(typeof TOPICS)[number]>('SWE Internship');
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll } = useSmoothScroll();
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const chassis = chassisWrapRef.current;
+    if (!section || !chassis || shouldReduceMotion) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        chassis,
+        { y: 42, scale: 0.95, opacity: 0.2 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          ease: 'power2.out',
+          scrollTrigger: {
+            id: 'contact-cosmic-pull',
+            trigger: section,
+            start: 'top 92%',
+            end: 'top 48%',
+            scrub: 0.5,
+            refreshPriority: 1,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+    }, section);
+
+    return () => ctx.revert();
+  }, [shouldReduceMotion]);
+
+  // Ambient 60FPS Particle Vortex orbiting softly around the Contact form
+  useEffect(() => {
+    const section = sectionRef.current;
+    const canvas = vortexCanvasRef.current;
+    if (!section || !canvas || shouldReduceMotion) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let w = section.clientWidth || 800;
+    let h = section.clientHeight || 520;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+      w = section.clientWidth || 800;
+      h = section.clientHeight || 520;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const palette = ['#c2a4ff', '#38bdf8', '#a855f7', '#eae5ec'];
+    const particles = Array.from({ length: 58 }, (_, i) => ({
+      angle: (i / 58) * Math.PI * 2 + Math.random() * 0.4,
+      radius: 0.22 + Math.random() * 0.72,
+      speed: 0.0028 + Math.random() * 0.0038,
+      pull: 0.00045 + Math.random() * 0.00055,
+      size: 1.1 + Math.random() * 1.9,
+      color: palette[i % palette.length],
+    }));
+
+    let visible = false;
+    const visObserver = new IntersectionObserver(
+      (entries) => {
+        visible = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.04 }
+    );
+    visObserver.observe(section);
+
+    let rafId = 0;
+    const tick = () => {
+      rafId = window.requestAnimationFrame(tick);
+      if (document.hidden || !visible) return;
+
+      ctx.clearRect(0, 0, w, h);
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const maxR = Math.max(w, h) * 0.56;
+
+      particles.forEach((pt) => {
+        pt.angle += pt.speed + (1 - pt.radius) * 0.0035;
+        pt.radius -= pt.pull;
+        if (pt.radius < 0.1) {
+          pt.radius = 0.85 + Math.random() * 0.14;
+        }
+        const px = cx + Math.cos(pt.angle) * pt.radius * maxR;
+        const py = cy + Math.sin(pt.angle) * pt.radius * maxR * 0.58;
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.sin(pt.radius * Math.PI) * 0.58;
+        ctx.beginPath();
+        ctx.arc(px, py, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    };
+    rafId = window.requestAnimationFrame(tick);
+
+    window.addEventListener('resize', resize);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      visObserver.disconnect();
+      window.removeEventListener('resize', resize);
+    };
+  }, [shouldReduceMotion]);
 
   useEffect(() => {
     if (composerOpen) {
@@ -36,7 +153,7 @@ const Contact = () => {
   }, []);
 
   async function copyValue(val: string, field: 'email' | 'phone') {
-    await navigator.clipboard.writeText(val).catch(() => {});
+    await navigator.clipboard.writeText(val).catch(() => { });
     setCopiedField(field);
     setToastMsg(`Copied ${field}: ${val}`);
     window.setTimeout(() => setCopiedField(null), 1800);
@@ -60,8 +177,14 @@ const Contact = () => {
 
   return (
     <>
-      <footer className="contact-section section-container" id="contact">
-        <SpatialChassis tone="violet" innerClassName="sm:p-8">
+      <footer ref={sectionRef} className="contact-section section-container relative overflow-x-clip" id="contact">
+        <canvas
+          ref={vortexCanvasRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 opacity-85"
+        />
+        <div ref={chassisWrapRef} className="relative z-10 will-change-transform">
+          <SpatialChassis tone="violet" innerClassName="sm:p-8">
           <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/[0.1] pb-6">
             <div>
               <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
@@ -185,11 +308,10 @@ const Contact = () => {
                           key={item}
                           type="button"
                           onClick={() => setTopic(item)}
-                          className={`relative rounded-full px-3 py-1 font-mono text-[10.5px] transition ${
-                            selected
-                              ? 'text-[#0b080c]'
-                              : 'liquid-glass-pill text-[#eae5ec]/75 hover:border-[#c2a4ff]'
-                          }`}
+                          className={`relative rounded-full px-3 py-1 font-mono text-[10.5px] transition ${selected
+                            ? 'text-[#0b080c]'
+                            : 'liquid-glass-pill text-[#eae5ec]/75 hover:border-[#c2a4ff]'
+                            }`}
                         >
                           {selected && (
                             <motion.span
@@ -263,6 +385,7 @@ const Contact = () => {
             </p>
           </div>
         </SpatialChassis>
+        </div>
       </footer>
 
       {/* Quick Message Composer Pop-Up Modal */}
@@ -312,11 +435,10 @@ const Contact = () => {
                         key={item}
                         type="button"
                         onClick={() => setTopic(item)}
-                        className={`rounded-full px-3 py-1 font-mono text-[11px] transition ${
-                          selected
-                            ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                            : 'liquid-glass-pill text-[#eae5ec]/80'
-                        }`}
+                        className={`rounded-full px-3 py-1 font-mono text-[11px] transition ${selected
+                          ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
+                          : 'liquid-glass-pill text-[#eae5ec]/80'
+                          }`}
                       >
                         {item}
                       </button>

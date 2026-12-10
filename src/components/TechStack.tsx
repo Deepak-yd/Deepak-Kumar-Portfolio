@@ -7,6 +7,7 @@ import {
 } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Matter from 'matter-js';
 import {
   ArrowUpRight,
   Award,
@@ -35,19 +36,25 @@ import { SpatialChassis, SpatialTone, SpotlightCard } from './ui/SpatialContaine
 type ArenaMode = 'collect' | 'attract' | 'repel';
 type BubbleFilter = 'all' | 'languages' | 'frameworks' | 'db-cloud' | 'tools';
 
-interface PhysicsToken {
+interface MatterTokenEntry {
   id: string;
   label: string;
   accent: string;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
   r: number;
+  body: Matter.Body;
   cooldown: number;
-  dropDelay: number;
   bounced: boolean;
 }
+
+const TOKEN_STATS: Record<string, { proficiency: string; role: string }> = {
+  Java: { proficiency: '92% · Core OOP & Spring Boot', role: 'Backend & ERP APIs' },
+  Python: { proficiency: '90% · FastAPI, RAG & AI/ML', role: 'AI & Automation' },
+  C: { proficiency: '85% · Systems & DSA', role: 'Memory & Algorithms' },
+  'C++': { proficiency: '88% · Competitive DSA', role: 'Problem Solving' },
+  JavaScript: { proficiency: '90% · React & ES6+ UI', role: 'Full-Stack Web' },
+  TypeScript: { proficiency: '88% · Type-Safe Frontend', role: 'UI Architecture' },
+  SQL: { proficiency: '89% · PostgreSQL & MySQL', role: 'Relational Modeling' },
+};
 
 interface BurstParticle {
   x: number;
@@ -61,7 +68,7 @@ interface BurstParticle {
 }
 
 const ARENA_MODES: { id: ArenaMode; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'collect', label: 'Catch Game', icon: Target },
+  { id: 'collect', label: 'Orbit & Catch', icon: Target },
   { id: 'attract', label: 'Magnet', icon: Magnet },
   { id: 'repel', label: 'Repel Pulse', icon: Zap },
 ];
@@ -81,12 +88,13 @@ const TechStack = () => {
   const [targetIndex, setTargetIndex] = useState(0);
   const targetIndexRef = useRef(0);
   const [caughtIds, setCaughtIds] = useState<string[]>([]);
+  const [hoveredToken, setHoveredToken] = useState<string | null>(null);
   const resetPulseRef = useRef(0);
 
   const [bubbleFilter, setBubbleFilter] = useState<BubbleFilter>('all');
   const [hoveredSkill, setHoveredSkill] = useState<{ label: string; group: string } | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
-  const [skillsTab, setSkillsTab] = useState<'matrix' | 'playground'>('matrix');
+  const [skillsTab, setSkillsTab] = useState<'all' | 'playground' | 'matrix'>('all');
 
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
@@ -140,13 +148,14 @@ const TechStack = () => {
               start: 'top 92%',
               end: 'top 56%',
               scrub: 0.45,
+              refreshPriority: 3,
               invalidateOnRefresh: true,
             },
           }
         );
       }
 
-      if (skillsTab === 'matrix' && matrixRef.current) {
+      if ((skillsTab === 'all' || skillsTab === 'matrix') && matrixRef.current) {
         gsap.fromTo(
           '.skill-group-card',
           { y: 34, opacity: 0, scale: 0.95, rotateX: 5 },
@@ -166,6 +175,7 @@ const TechStack = () => {
               trigger: matrixRef.current,
               start: 'top 90%',
               toggleActions: 'play none none reverse',
+              refreshPriority: 3,
               invalidateOnRefresh: true,
             },
           }
@@ -187,6 +197,7 @@ const TechStack = () => {
               trigger: matrixRef.current,
               start: 'top 88%',
               toggleActions: 'play none none reverse',
+              refreshPriority: 3,
               invalidateOnRefresh: true,
             },
           }
@@ -194,7 +205,10 @@ const TechStack = () => {
       }
     }, sectionRef);
 
-    const refreshRaf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    const refreshRaf = window.requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
 
     return () => {
       window.cancelAnimationFrame(refreshRaf);
@@ -232,9 +246,9 @@ const TechStack = () => {
     };
   }, [selectedSkill]);
 
-  // 60FPS Cursor Physics + Particle Canvas Engine (runs cleanly when Playground tab is active)
+  // Matter.js 60FPS Gravity Drop & Magnetic Physics Engine
   useEffect(() => {
-    if (skillsTab !== 'playground') return;
+    if (skillsTab === 'matrix') return;
     const arena = arenaRef.current;
     const canvas = canvasRef.current;
     if (!arena || !canvas) return;
@@ -242,45 +256,84 @@ const TechStack = () => {
     if (!ctx) return;
 
     let width = arena.clientWidth || 640;
-    let height = arena.clientHeight || 360;
+    let height = arena.clientHeight || 340;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const resize = () => {
+    const isMobile = width < 640;
+    const tokenRadius = isMobile ? 30 : 37;
+
+    const engine = Matter.Engine.create({
+      gravity: { x: 0, y: 0, scale: 0.001 },
+    });
+
+    const wallThick = 80;
+    const wallOpts: Matter.IChamferableBodyDefinition = {
+      isStatic: true,
+      restitution: 0.74,
+      friction: 0.04,
+    };
+
+    const floorWall = Matter.Bodies.rectangle(width / 2, height + wallThick / 2, width + 200, wallThick, wallOpts);
+    const leftWall = Matter.Bodies.rectangle(-wallThick / 2, height / 2, wallThick, height * 3, wallOpts);
+    const rightWall = Matter.Bodies.rectangle(width + wallThick / 2, height / 2, wallThick, height * 3, wallOpts);
+    const topWall = Matter.Bodies.rectangle(width / 2, -wallThick / 2, width + 200, wallThick, wallOpts);
+    let ceilingAdded = shouldReduceMotion;
+
+    const initialWalls = shouldReduceMotion
+      ? [floorWall, leftWall, rightWall, topWall]
+      : [floorWall, leftWall, rightWall];
+    Matter.Composite.add(engine.world, initialWalls);
+
+    const tokens: MatterTokenEntry[] = GAME_LANGUAGE_TOKENS.map((t, i) => {
+      const cols = GAME_LANGUAGE_TOKENS.length;
+      const startX = shouldReduceMotion
+        ? width / 2 + Math.cos((i / cols) * Math.PI * 2) * Math.max(width * 0.25, 96)
+        : ((i + 0.75) / (cols + 0.5)) * width;
+      const startY = shouldReduceMotion
+        ? height / 2 + Math.sin((i / cols) * Math.PI * 2) * Math.max(height * 0.25, 72)
+        : -tokenRadius * 2.1 - (i % 3) * 28;
+
+      const body = Matter.Bodies.circle(startX, startY, tokenRadius, {
+        restitution: 0.76,
+        friction: 0.015,
+        frictionAir: 0.02,
+        density: 0.0022,
+      });
+
+      return {
+        id: t.id,
+        label: t.label,
+        accent: t.accent,
+        r: tokenRadius,
+        body,
+        cooldown: 0,
+        bounced: false,
+      };
+    });
+
+    Matter.Composite.add(
+      engine.world,
+      tokens.map((t) => t.body)
+    );
+
+    const syncCanvasSize = () => {
       width = arena.clientWidth || 640;
-      height = arena.clientHeight || 360;
+      height = arena.clientHeight || 340;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      Matter.Body.setPosition(floorWall, { x: width / 2, y: height + wallThick / 2 });
+      Matter.Body.setPosition(leftWall, { x: -wallThick / 2, y: height / 2 });
+      Matter.Body.setPosition(rightWall, { x: width + wallThick / 2, y: height / 2 });
+      Matter.Body.setPosition(topWall, { x: width / 2, y: -wallThick / 2 });
     };
-    resize();
-
-    const isMobile = width < 640;
-    const tokenRadius = isMobile ? 31 : 38;
-
-    const tokens: PhysicsToken[] = GAME_LANGUAGE_TOKENS.map((t, i) => {
-      const cols = GAME_LANGUAGE_TOKENS.length;
-      const colX = ((i + 0.8) / (cols + 0.6)) * width;
-      return {
-        ...t,
-        x: shouldReduceMotion
-          ? width / 2 + Math.cos((i / cols) * Math.PI * 2) * Math.max(width * 0.26, 100)
-          : colX,
-        y: shouldReduceMotion
-          ? height / 2 + Math.sin((i / cols) * Math.PI * 2) * Math.max(height * 0.26, 75)
-          : -tokenRadius * 2.1 - (i % 3) * 28,
-        vx: (Math.random() - 0.5) * 1.6,
-        vy: 0,
-        r: tokenRadius,
-        cooldown: 0,
-        dropDelay: i * 5,
-        bounced: false,
-      };
-    });
+    syncCanvasSize();
 
     const particles: BurstParticle[] = [];
-    const pointer = { x: -999, y: -999, prevX: -999, prevY: -999, active: false };
+    const pointer = { x: -999, y: -999, active: false };
     let lastReset = resetPulseRef.current;
     let comboResetTimer = 0;
     let dropStarted = shouldReduceMotion;
@@ -289,14 +342,19 @@ const TechStack = () => {
     const triggerGravityDrop = (spread = false) => {
       dropStarted = true;
       dropElapsed = 0;
+      if (ceilingAdded) {
+        Matter.Composite.remove(engine.world, topWall);
+        ceilingAdded = false;
+      }
+      engine.gravity.y = 1.15;
       tokens.forEach((tk, i) => {
         const cols = tokens.length;
-        if (spread) {
-          tk.x = ((i + 0.75) / (cols + 0.5)) * width;
-        }
-        tk.y = -tk.r * 2.1 - (i % 3) * 28;
-        tk.vx = (Math.random() - 0.5) * 3.4;
-        tk.vy = 0.5;
+        const posX = spread
+          ? ((i + 0.75) / (cols + 0.5)) * width
+          : Math.min(Math.max(tk.body.position.x, tk.r + 12), width - tk.r - 12);
+        const posY = -tk.r * 1.9 - (i % 3) * 32;
+        Matter.Body.setPosition(tk.body, { x: posX, y: posY });
+        Matter.Body.setVelocity(tk.body, { x: (Math.random() - 0.5) * 3.8, y: 0.8 + (i % 2) * 0.6 });
         tk.cooldown = 0;
         tk.bounced = false;
       });
@@ -321,8 +379,6 @@ const TechStack = () => {
 
     const onPointerMove = (e: PointerEvent) => {
       const rect = arena.getBoundingClientRect();
-      pointer.prevX = pointer.x;
-      pointer.prevY = pointer.y;
       pointer.x = e.clientX - rect.left;
       pointer.y = e.clientY - rect.top;
       pointer.active = true;
@@ -336,13 +392,13 @@ const TechStack = () => {
 
     arena.addEventListener('pointermove', onPointerMove, { passive: true });
     arena.addEventListener('pointerleave', onPointerLeave);
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', syncCanvasSize);
 
-    // Position tokens initially so DOM buttons sit cleanly even before first visible tick
+    // Sync initial button transforms
     tokens.forEach((tk) => {
       const domEl = tokenRefs.current[tk.id];
       if (domEl) {
-        domEl.style.transform = `translate3d(${tk.x - tk.r}px, ${tk.y - tk.r}px, 0)`;
+        domEl.style.transform = `translate3d(${tk.body.position.x - tk.r}px, ${tk.body.position.y - tk.r}px, 0)`;
       }
     });
 
@@ -355,11 +411,11 @@ const TechStack = () => {
           return;
         }
         isVisible = true;
-        if (!dropStarted) {
+        if (!dropStarted && (entry.intersectionRatio >= 0.45 || entry.boundingClientRect.top < window.innerHeight * 0.65)) {
           triggerGravityDrop(false);
         }
       },
-      { threshold: [0.02, 0.7] }
+      { threshold: [0.05, 0.45, 0.55] }
     );
     visObserver.observe(arena);
 
@@ -374,19 +430,94 @@ const TechStack = () => {
         spawnBurst(width / 2, 24, '#c2a4ff', 22);
       }
 
-      if (dropStarted && dropElapsed < 165) {
+      if (dropStarted) {
         dropElapsed += 1;
+        if (!ceilingAdded && tokens.every((tk) => tk.body.position.y > tk.r + 12)) {
+          Matter.Composite.add(engine.world, topWall);
+          ceilingAdded = true;
+        }
+        if (dropElapsed > 125) {
+          engine.gravity.y = Math.max(0, engine.gravity.y * 0.92);
+        }
       }
-      const inGravityPhase = dropStarted && dropElapsed < 155;
-      const gravityStrength = inGravityPhase
-        ? dropElapsed < 95
-          ? 0.54
-          : Math.max(0, (155 - dropElapsed) / 60) * 0.54
-        : 0;
+
+      const mode = arenaModeRef.current;
+
+      if (dropStarted && !shouldReduceMotion) {
+        for (let i = 0; i < tokens.length; i++) {
+          const tk = tokens[i];
+          if (tk.cooldown > 0) tk.cooldown -= 1;
+
+          const { x, y } = tk.body.position;
+          if (!tk.bounced && y >= height - tk.r - 10 && tk.body.velocity.y > 1.8) {
+            tk.bounced = true;
+            spawnBurst(x, height - 10, tk.accent, 14);
+          }
+
+          // Floating equilibrium forces once gravity winds down
+          if (dropElapsed > 125) {
+            const cx = width / 2 - x;
+            const cy = height / 2 - y;
+            Matter.Body.applyForce(tk.body, tk.body.position, {
+              x: cx * 0.0000018 + (-cy * 0.0000009),
+              y: cy * 0.0000022 + (cx * 0.0000009),
+            });
+          }
+
+          if (pointer.active) {
+            const dx = pointer.x - x;
+            const dy = pointer.y - y;
+            const dist = Math.hypot(dx, dy);
+
+            if (mode === 'attract' && dist > 8 && dist < 300) {
+              Matter.Body.applyForce(tk.body, tk.body.position, {
+                x: (dx / dist) * 0.0022,
+                y: (dy / dist) * 0.0022,
+              });
+            } else if (mode === 'repel' && dist > 1 && dist < 190) {
+              const mag = ((190 - dist) / 190) * 0.0065;
+              Matter.Body.applyForce(tk.body, tk.body.position, {
+                x: -(dx / dist) * mag,
+                y: -(dy / dist) * mag,
+              });
+            } else if (mode === 'collect') {
+              if (dist > 12 && dist < 180) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                // Tangential orbit + gentle inward pull
+                Matter.Body.applyForce(tk.body, tk.body.position, {
+                  x: (-ny * 0.0014 + nx * 0.00075),
+                  y: (nx * 0.0014 + ny * 0.00075),
+                });
+              }
+              if (dist < tk.r + 14 && tk.cooldown === 0) {
+                const isQuestTarget = i === targetIndexRef.current;
+                const pts = isQuestTarget ? 25 : 10;
+                tk.cooldown = 36;
+                const esc = Math.random() * Math.PI * 2;
+                Matter.Body.setVelocity(tk.body, {
+                  x: Math.cos(esc) * 5.6,
+                  y: Math.sin(esc) * 5.6,
+                });
+
+                spawnBurst(x, y, tk.accent, isQuestTarget ? 26 : 14);
+                setScore((prev) => prev + pts);
+                setCombo((prev) => (isQuestTarget ? Math.min(prev + 1, 8) : prev));
+                setCaughtIds((prev) => (prev.includes(tk.id) ? prev : [...prev, tk.id]));
+                if (isQuestTarget) {
+                  setTargetIndex((prev) => (prev + 1) % GAME_LANGUAGE_TOKENS.length);
+                }
+                window.clearTimeout(comboResetTimer);
+                comboResetTimer = window.setTimeout(() => setCombo(1), 4000);
+              }
+            }
+          }
+        }
+      }
+
+      Matter.Engine.update(engine, 1000 / 60);
 
       ctx.clearRect(0, 0, width, height);
-
-      // Subtle Radar Rings & Pointer Glow Halo
       ctx.save();
       ctx.strokeStyle = 'rgba(194, 164, 255, 0.08)';
       ctx.lineWidth = 1;
@@ -398,9 +529,7 @@ const TechStack = () => {
         const pg = ctx.createRadialGradient(pointer.x, pointer.y, 4, pointer.x, pointer.y, 95);
         pg.addColorStop(
           0,
-          arenaModeRef.current === 'repel'
-            ? 'rgba(56, 189, 248, 0.24)'
-            : 'rgba(194, 164, 255, 0.22)'
+          mode === 'repel' ? 'rgba(56, 189, 248, 0.25)' : 'rgba(194, 164, 255, 0.22)'
         );
         pg.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = pg;
@@ -409,160 +538,35 @@ const TechStack = () => {
         ctx.fill();
       }
 
-      // Draw dynamic links between close language tokens
+      // Dynamic network links between close physics tokens
       for (let i = 0; i < tokens.length; i++) {
         for (let j = i + 1; j < tokens.length; j++) {
-          const dx = tokens[j].x - tokens[i].x;
-          const dy = tokens[j].y - tokens[i].y;
-          const d = Math.hypot(dx, dy);
+          const ax = tokens[i].body.position.x;
+          const ay = tokens[i].body.position.y;
+          const bx = tokens[j].body.position.x;
+          const by = tokens[j].body.position.y;
+          const d = Math.hypot(bx - ax, by - ay);
           if (d < 210) {
             ctx.strokeStyle = `rgba(194, 164, 255, ${(1 - d / 210) * 0.22})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(tokens[i].x, tokens[i].y);
-            ctx.lineTo(tokens[j].x, tokens[j].y);
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
             ctx.stroke();
           }
         }
       }
 
-      const mode = arenaModeRef.current;
-
-      // Update token physics
+      // Sync DOM bubbles from Matter bodies
       for (let i = 0; i < tokens.length; i++) {
         const tk = tokens[i];
-        if (tk.cooldown > 0) tk.cooldown -= 1;
-
-        if (!dropStarted) {
-          const domEl = tokenRefs.current[tk.id];
-          if (domEl) {
-            domEl.style.transform = `translate3d(${tk.x - tk.r}px, ${tk.y - tk.r}px, 0)`;
-          }
-          continue;
-        }
-
-        if (gravityStrength > 0) {
-          if (dropElapsed >= tk.dropDelay) {
-            tk.vy += gravityStrength;
-          } else {
-            const domEl = tokenRefs.current[tk.id];
-            if (domEl) {
-              domEl.style.transform = `translate3d(${tk.x - tk.r}px, ${tk.y - tk.r}px, 0)`;
-            }
-            continue;
-          }
-        } else if (!shouldReduceMotion) {
-          // Gentle ambient orbital drift after gravity drop settles
-          const cx = width / 2 - tk.x;
-          const cy = height / 2 - tk.y;
-          tk.vx += cx * 0.00028 + (-cy * 0.00018);
-          tk.vy += cy * 0.00028 + (cx * 0.00018);
-        }
-
-        if (pointer.active) {
-          const dx = pointer.x - tk.x;
-          const dy = pointer.y - tk.y;
-          const dist = Math.hypot(dx, dy);
-
-          if (mode === 'attract' && dist > 10 && dist < 290) {
-            tk.vx += (dx / dist) * 0.34;
-            tk.vy += (dy / dist) * 0.34;
-          } else if (mode === 'repel' && dist > 1 && dist < 170) {
-            const force = ((170 - dist) / 170) * 1.45;
-            tk.vx -= (dx / dist) * force;
-            tk.vy -= (dy / dist) * force;
-          } else if (mode === 'collect') {
-            if (dist > 1 && dist < 130) {
-              tk.vx += (dx / dist) * 0.16;
-              tk.vy += (dy / dist) * 0.16;
-            }
-            if (dist < tk.r + 14 && tk.cooldown === 0) {
-              const isQuestTarget = i === targetIndexRef.current;
-              const pts = isQuestTarget ? 25 : 10;
-              tk.cooldown = 36;
-              // Impulse bounce away cleanly so user visibly bats/catches it
-              const escapeAng = Math.random() * Math.PI * 2;
-              tk.vx = Math.cos(escapeAng) * 5.2;
-              tk.vy = Math.sin(escapeAng) * 5.2;
-
-              spawnBurst(tk.x, tk.y, tk.accent, isQuestTarget ? 26 : 14);
-              setScore((prev) => prev + pts);
-              setCombo((prev) => (isQuestTarget ? Math.min(prev + 1, 8) : prev));
-              setCaughtIds((prev) => (prev.includes(tk.id) ? prev : [...prev, tk.id]));
-
-              if (isQuestTarget) {
-                setTargetIndex((prev) => (prev + 1) % GAME_LANGUAGE_TOKENS.length);
-              }
-              window.clearTimeout(comboResetTimer);
-              comboResetTimer = window.setTimeout(() => setCombo(1), 4000);
-            }
-          }
-        }
-
-        // Elastic token-token separation
-        for (let j = i + 1; j < tokens.length; j++) {
-          const other = tokens[j];
-          const dx = other.x - tk.x;
-          const dy = other.y - tk.y;
-          const dist = Math.hypot(dx, dy);
-          const minDist = tk.r + other.r + 12;
-          if (dist > 0.01 && dist < minDist) {
-            const overlap = (minDist - dist) * 0.5;
-            const nx = dx / dist;
-            const ny = dy / dist;
-            tk.x -= nx * overlap;
-            tk.y -= ny * overlap;
-            other.x += nx * overlap;
-            other.y += ny * overlap;
-            tk.vx -= nx * 0.25;
-            tk.vy -= ny * 0.25;
-            other.vx += nx * 0.25;
-            other.vy += ny * 0.25;
-          }
-        }
-
-        // Damping & max speed cap
-        tk.vx *= gravityStrength > 0 ? 0.992 : 0.968;
-        tk.vy *= gravityStrength > 0 ? 0.992 : 0.968;
-        const maxSpd = gravityStrength > 0 ? 14.5 : 6.5;
-        const spd = Math.hypot(tk.vx, tk.vy);
-        if (spd > maxSpd) {
-          tk.vx = (tk.vx / spd) * maxSpd;
-          tk.vy = (tk.vy / spd) * maxSpd;
-        }
-
-        tk.x += tk.vx;
-        tk.y += tk.vy;
-
-        // Soft arena walls + bouncy floor restitution during gravity drop
-        const pad = tk.r + 10;
-        if (tk.x < pad) {
-          tk.x = pad;
-          tk.vx = Math.abs(tk.vx) * 0.82;
-        } else if (tk.x > width - pad) {
-          tk.x = width - pad;
-          tk.vx = -Math.abs(tk.vx) * 0.82;
-        }
-        if (tk.y < pad && gravityStrength === 0) {
-          tk.y = pad;
-          tk.vy = Math.abs(tk.vy) * 0.85;
-        } else if (tk.y > height - pad) {
-          tk.y = height - pad;
-          const bounce = gravityStrength > 0 ? 0.62 : 0.85;
-          if (!tk.bounced && tk.vy > 2.2) {
-            tk.bounced = true;
-            spawnBurst(tk.x, height - 14, tk.accent, 14);
-          }
-          tk.vy = -Math.abs(tk.vy) * bounce;
-        }
-
         const domEl = tokenRefs.current[tk.id];
         if (domEl) {
-          domEl.style.transform = `translate3d(${tk.x - tk.r}px, ${tk.y - tk.r}px, 0)`;
+          domEl.style.transform = `translate3d(${tk.body.position.x - tk.r}px, ${tk.body.position.y - tk.r}px, 0)`;
         }
       }
 
-      // Update Burst Particles
+      // Burst particles
       for (let p = particles.length - 1; p >= 0; p--) {
         const pt = particles[p];
         pt.x += pt.vx;
@@ -570,15 +574,12 @@ const TechStack = () => {
         pt.vx *= 0.94;
         pt.vy *= 0.94;
         pt.life += 1;
-        const alpha = Math.max(0, 1 - pt.life / pt.maxLife);
         ctx.fillStyle = pt.color;
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = Math.max(0, 1 - pt.life / pt.maxLife);
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
         ctx.fill();
-        if (pt.life >= pt.maxLife) {
-          particles.splice(p, 1);
-        }
+        if (pt.life >= pt.maxLife) particles.splice(p, 1);
       }
       ctx.globalAlpha = 1;
       ctx.restore();
@@ -595,7 +596,9 @@ const TechStack = () => {
       window.clearTimeout(comboResetTimer);
       arena.removeEventListener('pointermove', onPointerMove);
       arena.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', syncCanvasSize);
+      Matter.Composite.clear(engine.world, false);
+      Matter.Engine.clear(engine);
     };
   }, [shouldReduceMotion, skillsTab]);
 
@@ -629,10 +632,11 @@ const TechStack = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-white/12 bg-black/35 p-1 w-fit">
+          <div className="flex items-center gap-1.5 rounded-xl border border-white/12 bg-black/35 p-1 w-fit">
             {[
-              { id: 'matrix' as const, label: 'Skills Matrix' },
-              { id: 'playground' as const, label: 'Interactive Arena' },
+              { id: 'all' as const, label: 'Arena + Matrix' },
+              { id: 'playground' as const, label: 'Physics Arena' },
+              { id: 'matrix' as const, label: 'Matrix Only' },
             ].map((tab) => {
               const active = skillsTab === tab.id;
               return (
@@ -641,12 +645,14 @@ const TechStack = () => {
                   type="button"
                   onClick={() => setSkillsTab(tab.id)}
                   data-cursor="disable"
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${active
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${active
                     ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
                     : 'text-[#eae5ec]/75 hover:text-white'
                     }`}
                 >
-                  {tab.id === 'playground' && <Gamepad2 className="h-3.5 w-3.5" />}
+                  {(tab.id === 'all' || tab.id === 'playground') && (
+                    <Gamepad2 className="h-3.5 w-3.5" />
+                  )}
                   {tab.label}
                 </button>
               );
@@ -659,7 +665,131 @@ const TechStack = () => {
           />
         </div>
 
-        {skillsTab === 'matrix' ? (
+        {(skillsTab === 'all' || skillsTab === 'playground') && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {ARENA_MODES.map((m) => {
+                  const Icon = m.icon;
+                  const active = arenaMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setArenaMode(m.id)}
+                      data-cursor="disable"
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${active
+                        ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
+                        : 'border border-white/15 bg-black/35 text-[#eae5ec]/80 hover:border-[#c2a4ff]/65'
+                        }`}
+                    >
+                      <Icon className="h-3 w-3" />
+                      {m.label}
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetPulseRef.current += 1;
+                  }}
+                  data-cursor="disable"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/35 px-3.5 py-1.5 font-mono text-[11px] text-[#38bdf8] transition hover:border-[#38bdf8]"
+                >
+                  <RotateCcw className="h-3 w-3" /> Gravity Drop
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
+                <span className="text-[#eae5ec]/80">
+                  SCORE <strong className="ml-1 text-[#c2a4ff] text-xs">{score}</strong>
+                </span>
+                <span className="text-[#eae5ec]/80">
+                  COMBO <strong className="ml-1 text-[#38bdf8] text-xs">{combo}x</strong>
+                </span>
+                <span className="text-[#eae5ec]/80">
+                  CAUGHT{' '}
+                  <strong className="ml-1 text-emerald-300 text-xs">
+                    {caughtIds.length}/{GAME_LANGUAGE_TOKENS.length}
+                  </strong>
+                </span>
+                {arenaMode === 'collect' && targetLang && (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.05] px-2.5 py-1">
+                    Target: <BrandIcon name={targetLang.label} className="h-3.5 w-3.5" />
+                    <strong className="text-white">{targetLang.label}</strong>
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="min-h-[34px] flex items-center">
+              {hoveredToken && TOKEN_STATS[hoveredToken] ? (
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[#c2a4ff]/35 bg-black/50 px-3.5 py-1.5 font-mono text-[11px] text-white">
+                  <BrandIcon name={hoveredToken} className="h-3.5 w-3.5" />
+                  <span className="font-semibold text-[#c2a4ff]">{hoveredToken}</span>
+                  <span className="text-white/40">·</span>
+                  <span className="text-emerald-300">{TOKEN_STATS[hoveredToken].proficiency}</span>
+                  <span className="text-white/40">·</span>
+                  <span className="text-[#38bdf8]">{TOKEN_STATS[hoveredToken].role}</span>
+                </div>
+              ) : (
+                <p className="font-mono text-[11px] text-[#eae5ec]/55">
+                  Matter.js Physics Arena · Hover any token for proficiency telemetry or click to view projects
+                </p>
+              )}
+            </div>
+
+            <div
+              ref={arenaRef}
+              className="relative h-[290px] sm:h-[330px] w-full overflow-hidden rounded-2xl border border-white/12 bg-[radial-gradient(ellipse_at_center,rgba(127,64,255,0.12)_0%,rgba(11,8,14,0.94)_74%)] select-none"
+            >
+              <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />
+
+              {GAME_LANGUAGE_TOKENS.map((tk, idx) => {
+                const isTarget = arenaMode === 'collect' && idx === targetIndex;
+                const isCaught = caughtIds.includes(tk.id);
+                return (
+                  <button
+                    key={tk.id}
+                    ref={(el) => {
+                      tokenRefs.current[tk.id] = el;
+                    }}
+                    type="button"
+                    onMouseEnter={() => setHoveredToken(tk.label)}
+                    onMouseLeave={() => setHoveredToken(null)}
+                    onClick={() => setSelectedSkill(tk.label)}
+                    data-cursor="disable"
+                    title={`Click to view ${tk.label} projects`}
+                    style={{
+                      borderColor: isTarget ? tk.accent : `${tk.accent}66`,
+                      boxShadow: isTarget
+                        ? `0 0 28px ${tk.accent}88, inset 0 1px 0 rgba(255,255,255,0.35)`
+                        : `0 10px 24px -8px rgba(0,0,0,0.8), 0 0 16px -4px ${tk.accent}44`,
+                    }}
+                    className="liquid-glass-pill group absolute top-0 left-0 flex h-[60px] w-[60px] sm:h-[74px] sm:w-[74px] flex-col items-center justify-center gap-1 rounded-full transition-shadow duration-200 hover:z-20 hover:scale-110"
+                  >
+                    {isTarget && (
+                      <span
+                        className="pointer-events-none absolute inset-[-5px] rounded-full border-2 border-dashed animate-spin"
+                        style={{ borderColor: tk.accent, animationDuration: '6s' }}
+                      />
+                    )}
+                    <BrandIcon name={tk.label} className="h-5 w-5 sm:h-7 sm:w-7 shrink-0" />
+                    <span className="font-mono text-[9px] sm:text-[10px] font-semibold text-white">
+                      {tk.label}
+                    </span>
+                    {isCaught && (
+                      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0b080c]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {(skillsTab === 'all' || skillsTab === 'matrix') && (
           <div ref={matrixRef} className="space-y-5">
             {/* Core Summary Filter Strip */}
             <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
@@ -739,109 +869,6 @@ const TechStack = () => {
                       </div>
                     </SpotlightCard>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                {ARENA_MODES.map((m) => {
-                  const Icon = m.icon;
-                  const active = arenaMode === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setArenaMode(m.id)}
-                      data-cursor="disable"
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${active
-                        ? 'bg-[#c2a4ff] font-semibold text-[#0b080c]'
-                        : 'border border-white/15 bg-black/35 text-[#eae5ec]/80 hover:border-[#c2a4ff]/65'
-                        }`}
-                    >
-                      <Icon className="h-3 w-3" />
-                      {m.label}
-                    </button>
-                  );
-                })}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetPulseRef.current += 1;
-                  }}
-                  data-cursor="disable"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/35 px-3.5 py-1.5 font-mono text-[11px] text-[#38bdf8] transition hover:border-[#38bdf8]"
-                >
-                  <RotateCcw className="h-3 w-3" /> Gravity Drop
-                </button>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
-                <span className="text-[#eae5ec]/80">
-                  SCORE <strong className="ml-1 text-[#c2a4ff] text-xs">{score}</strong>
-                </span>
-                <span className="text-[#eae5ec]/80">
-                  COMBO <strong className="ml-1 text-[#38bdf8] text-xs">{combo}x</strong>
-                </span>
-                <span className="text-[#eae5ec]/80">
-                  CAUGHT{' '}
-                  <strong className="ml-1 text-emerald-300 text-xs">
-                    {caughtIds.length}/{GAME_LANGUAGE_TOKENS.length}
-                  </strong>
-                </span>
-                {arenaMode === 'collect' && targetLang && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.05] px-2.5 py-1">
-                    Target: <BrandIcon name={targetLang.label} className="h-3.5 w-3.5" />
-                    <strong className="text-white">{targetLang.label}</strong>
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div
-              ref={arenaRef}
-              className="relative h-[320px] sm:h-[360px] w-full overflow-hidden rounded-2xl border border-white/12 bg-[radial-gradient(ellipse_at_center,rgba(127,64,255,0.12)_0%,rgba(11,8,14,0.94)_74%)] select-none"
-            >
-              <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />
-
-              {GAME_LANGUAGE_TOKENS.map((tk, idx) => {
-                const isTarget = arenaMode === 'collect' && idx === targetIndex;
-                const isCaught = caughtIds.includes(tk.id);
-                return (
-                  <button
-                    key={tk.id}
-                    ref={(el) => {
-                      tokenRefs.current[tk.id] = el;
-                    }}
-                    type="button"
-                    onClick={() => setSelectedSkill(tk.label)}
-                    data-cursor="disable"
-                    title={`Click to view ${tk.label} projects`}
-                    style={{
-                      borderColor: isTarget ? tk.accent : `${tk.accent}66`,
-                      boxShadow: isTarget
-                        ? `0 0 28px ${tk.accent}88, inset 0 1px 0 rgba(255,255,255,0.35)`
-                        : `0 10px 24px -8px rgba(0,0,0,0.8), 0 0 16px -4px ${tk.accent}44`,
-                    }}
-                    className="liquid-glass-pill group absolute top-0 left-0 flex h-[62px] w-[62px] sm:h-[76px] sm:w-[76px] flex-col items-center justify-center gap-1 rounded-full transition-shadow duration-200 hover:z-20 hover:scale-110"
-                  >
-                    {isTarget && (
-                      <span
-                        className="pointer-events-none absolute inset-[-5px] rounded-full border-2 border-dashed animate-spin"
-                        style={{ borderColor: tk.accent, animationDuration: '6s' }}
-                      />
-                    )}
-                    <BrandIcon name={tk.label} className="h-6 w-6 sm:h-7 sm:w-7 shrink-0" />
-                    <span className="font-mono text-[9px] sm:text-[10px] font-semibold text-white">
-                      {tk.label}
-                    </span>
-                    {isCaught && (
-                      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0b080c]" />
-                    )}
-                  </button>
                 );
               })}
             </div>

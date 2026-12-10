@@ -29,7 +29,7 @@ function CompactCareerCard({
   const isEdu = item.type === 'Education';
 
   return (
-    <div className="career-timeline-item relative pl-6 sm:pl-7">
+    <div className={`${isEdu ? 'career-edu-item' : 'career-lead-item'} relative pl-6 sm:pl-7`}>
       {/* Timeline Node Marker */}
       <span
         aria-hidden="true"
@@ -39,12 +39,17 @@ function CompactCareerCard({
           }`}
       />
 
-      <SpotlightCard
-        tone={isEdu ? 'cyan' : 'violet'}
-        onClick={onSelect}
-        innerClassName="p-4 sm:p-5"
-        className="hover:-translate-y-0.5"
+      <motion.div
+        layoutId={`career-card-${item.id}`}
+        whileHover={{ y: -4, scale: 1.012 }}
+        whileTap={{ scale: 0.99 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 24 }}
       >
+        <SpotlightCard
+          tone={isEdu ? 'cyan' : 'violet'}
+          onClick={onSelect}
+          innerClassName="p-4 sm:p-5"
+        >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${isEdu ? 'text-[#38bdf8]' : 'text-[#c2a4ff]'
@@ -76,7 +81,8 @@ function CompactCareerCard({
             {item.hoverHint} · Click for structured details
           </div>
         </div>
-      </SpotlightCard>
+        </SpotlightCard>
+      </motion.div>
     </div>
   );
 }
@@ -91,6 +97,7 @@ const Career = () => {
   const leadColRef = useRef<HTMLDivElement>(null);
   const eduRailRef = useRef<HTMLDivElement>(null);
   const leadRailRef = useRef<HTMLDivElement>(null);
+  const centralSpineRef = useRef<HTMLDivElement>(null);
 
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll } = useSmoothScroll();
@@ -138,7 +145,7 @@ const Career = () => {
               start: 'top 88%',
               end: 'top 56%',
               scrub: 0.45,
-              refreshPriority: 4,
+              refreshPriority: 6,
               invalidateOnRefresh: true,
             },
           }
@@ -158,7 +165,28 @@ const Career = () => {
               start: 'top bottom',
               end: 'bottom top',
               scrub: true,
-              refreshPriority: 4,
+              refreshPriority: 6,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
+
+      if (centralSpineRef.current) {
+        gsap.fromTo(
+          centralSpineRef.current,
+          { scaleY: 0.04, opacity: 0.35 },
+          {
+            scaleY: 1,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              id: 'career-central-spine',
+              trigger: section,
+              start: 'top 80%',
+              end: 'bottom 68%',
+              scrub: 0.45,
+              refreshPriority: 6,
               invalidateOnRefresh: true,
             },
           }
@@ -168,11 +196,11 @@ const Career = () => {
       if (eduColRef.current) {
         gsap.fromTo(
           eduColRef.current,
-          { x: -24, y: 26, rotateX: 5, scale: 0.96, opacity: 0.4 },
+          { x: -34, y: 24, rotateY: 5, scale: 0.96, opacity: 0.35 },
           {
             x: 0,
             y: 0,
-            rotateX: 0,
+            rotateY: 0,
             scale: 1,
             opacity: 1,
             ease: 'power2.out',
@@ -182,7 +210,7 @@ const Career = () => {
               start: 'top 90%',
               end: 'top 50%',
               scrub: 0.55,
-              refreshPriority: 4,
+              refreshPriority: 6,
               invalidateOnRefresh: true,
             },
           }
@@ -192,11 +220,10 @@ const Career = () => {
       if (leadColRef.current) {
         gsap.fromTo(
           leadColRef.current,
-          { x: 24, y: 32, rotateX: 5, rotateY: -3, scale: 0.95, opacity: 0.35 },
+          { x: 34, y: 28, rotateY: -5, scale: 0.96, opacity: 0.35 },
           {
             x: 0,
             y: 0,
-            rotateX: 0,
             rotateY: 0,
             scale: 1,
             opacity: 1,
@@ -207,7 +234,7 @@ const Career = () => {
               start: 'top 88%',
               end: 'top 46%',
               scrub: 0.6,
-              refreshPriority: 4,
+              refreshPriority: 6,
               invalidateOnRefresh: true,
             },
           }
@@ -228,32 +255,60 @@ const Career = () => {
               start: 'top 76%',
               end: 'bottom 70%',
               scrub: 0.5,
-              refreshPriority: 4,
+              refreshPriority: 6,
               invalidateOnRefresh: true,
             },
           }
         );
       });
 
-      gsap.from('.career-timeline-item', {
-        opacity: 0.2,
-        x: 20,
-        duration: 0.45,
-        stagger: 0.1,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          id: 'career-items-stagger',
-          trigger: section,
-          start: 'top 86%',
-          toggleActions: 'play none none reverse',
-          refreshPriority: 4,
-          invalidateOnRefresh: true,
-        },
-      });
+      const eduItems = gsap.utils.toArray<HTMLElement>('.career-edu-item');
+      if (eduItems.length) {
+        gsap.from(eduItems, {
+          opacity: 0,
+          x: -44,
+          scale: 0.96,
+          duration: 0.6,
+          stagger: 0.12,
+          ease: 'back.out(1.35)',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            id: 'career-edu-cascade',
+            trigger: section,
+            start: 'top 86%',
+            toggleActions: 'play none none reverse',
+            refreshPriority: 6,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+
+      const leadItems = gsap.utils.toArray<HTMLElement>('.career-lead-item');
+      if (leadItems.length) {
+        gsap.from(leadItems, {
+          opacity: 0,
+          x: 44,
+          scale: 0.96,
+          duration: 0.6,
+          stagger: 0.12,
+          ease: 'back.out(1.35)',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            id: 'career-lead-cascade',
+            trigger: section,
+            start: 'top 86%',
+            toggleActions: 'play none none reverse',
+            refreshPriority: 6,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
     }, section);
 
-    const refreshRaf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    const refreshRaf = window.requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
 
     return () => {
       window.cancelAnimationFrame(refreshRaf);
@@ -345,13 +400,28 @@ const Career = () => {
 
           <div
             style={{ perspective: 1150 }}
-            className={`grid gap-6 ${view === 'split' ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1'
+            className={`relative grid gap-6 ${view === 'split' ? 'grid-cols-1 lg:grid-cols-12 lg:gap-10' : 'grid-cols-1'
               }`}
           >
+            {view === 'split' && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-2 bottom-2 hidden -translate-x-1/2 lg:flex flex-col items-center z-0"
+              >
+                <span className="h-3.5 w-3.5 rounded-full border border-white/40 bg-gradient-to-br from-[#38bdf8] to-[#c2a4ff] shadow-[0_0_18px_rgba(194,164,255,0.9)]" />
+                <div className="mt-1 h-full w-[2px] overflow-hidden rounded-full bg-white/10">
+                  <div
+                    ref={centralSpineRef}
+                    className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#38bdf8] via-[#c2a4ff] to-transparent shadow-[0_0_14px_rgba(56,189,248,0.65)]"
+                  />
+                </div>
+              </div>
+            )}
+
             {showEducation && (
               <div
                 ref={eduColRef}
-                className={`will-change-transform ${view === 'split' ? 'lg:col-span-7' : ''}`}
+                className={`will-change-transform ${view === 'split' ? 'lg:col-span-6' : ''}`}
               >
                 <SpatialChassis tone="cyan" innerClassName="space-y-5">
                   <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
@@ -398,7 +468,7 @@ const Career = () => {
             {showLeadership && (
               <div
                 ref={leadColRef}
-                className={`will-change-transform ${view === 'split' ? 'lg:col-span-5' : ''}`}
+                className={`will-change-transform ${view === 'split' ? 'lg:col-span-6' : ''}`}
               >
                 <SpatialChassis tone="violet" innerClassName="space-y-5">
                   <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
@@ -457,8 +527,9 @@ const Career = () => {
           >
             <motion.div
               data-lenis-prevent
-              initial={{ y: 36, opacity: 0, scale: 0.96 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
+              layoutId={`career-card-${activeItem.id}`}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
               exit={{ y: 28, opacity: 0, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 330, damping: 28 }}
               onClick={(e) => e.stopPropagation()}

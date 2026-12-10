@@ -72,14 +72,16 @@ const ERP_API_ENDPOINTS = [
 const Work = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const deckStageRef = useRef<HTMLDivElement>(null);
+  const deckProgressRef = useRef<HTMLDivElement>(null);
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [activeDeckIdx, setActiveDeckIdx] = useState<number>(0);
   const [modalTab, setModalTab] = useState<ModalTab>('overview');
   const [erpRole, setErpRole] = useState<ErpRole>('Student');
 
   const prefersReducedMotion = useReducedMotion();
-  const { pauseScroll, resumeScroll } = useSmoothScroll();
+  const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -120,119 +122,158 @@ const Work = () => {
   }, [activeIndex]);
 
   useEffect(() => {
-    if (prefersReducedMotion || !sectionRef.current) return;
+    const section = sectionRef.current;
+    if (prefersReducedMotion || !section) return;
 
     const ctx = gsap.context(() => {
       if (headerRef.current) {
         gsap.fromTo(
           headerRef.current,
-          { y: 28, opacity: 0.25 },
+          { y: 26, opacity: 0.25 },
           {
             y: 0,
             opacity: 1,
             ease: 'none',
             scrollTrigger: {
               id: 'work-header-reveal',
-              trigger: headerRef.current,
+              trigger: section,
               start: 'top 92%',
               end: 'top 56%',
               scrub: 0.45,
+              refreshPriority: 4,
               invalidateOnRefresh: true,
             },
           }
         );
       }
 
-      if (gridRef.current) {
-        gsap.fromTo(
-          '.work-card-item',
-          { y: 42, opacity: 0, scale: 0.94, rotateX: 6 },
-          {
+      const cards = gsap.utils.toArray<HTMLElement>('.work-deck-card');
+      if (cards.length > 1) {
+        gsap.set(cards[0], {
+          yPercent: 0,
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          filter: 'blur(0px)',
+        });
+        cards.slice(1).forEach((card) => {
+          gsap.set(card, {
+            yPercent: 108,
             y: 0,
-            opacity: 1,
-            scale: 1,
-            rotateX: 0,
-            duration: 0.65,
-            ease: 'power3.out',
-            transformOrigin: 'center top',
-            transformPerspective: 1000,
-            stagger: { each: 0.08, from: 'start', grid: 'auto' },
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              id: 'work-cards-wave',
-              trigger: gridRef.current,
-              start: 'top 90%',
-              toggleActions: 'play none none reverse',
-              invalidateOnRefresh: true,
-            },
-          }
-        );
+            scale: 0.98,
+            opacity: 0.12,
+            filter: 'blur(0px)',
+          });
+        });
 
-        gsap.fromTo(
-          '.work-top-depth',
-          { y: 12 },
-          {
-            y: -6,
-            ease: 'none',
-            scrollTrigger: {
-              id: 'work-top-parallax',
-              trigger: gridRef.current,
-              start: 'top 90%',
-              end: 'bottom 25%',
-              scrub: 0.6,
-              invalidateOnRefresh: true,
+        const deckTl = gsap.timeline({
+          scrollTrigger: {
+            id: 'work-deck-stack',
+            trigger: section,
+            start: 'top top',
+            end: () => `+=${Math.max(window.innerHeight * 2.25, 1500)}`,
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+            refreshPriority: 4,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              if (deckProgressRef.current) {
+                deckProgressRef.current.style.transform = `scaleX(${Math.max(0.08, self.progress)})`;
+              }
+              const focus = Math.min(
+                cards.length - 1,
+                Math.round(self.progress * (cards.length - 1))
+              );
+              setActiveDeckIdx((prev) => (prev === focus ? prev : focus));
             },
-          }
-        );
+          },
+        });
 
-        gsap.fromTo(
-          '.work-bottom-depth',
-          { y: 20 },
-          {
-            y: -8,
-            ease: 'none',
-            scrollTrigger: {
-              id: 'work-bottom-parallax',
-              trigger: gridRef.current,
-              start: 'top 82%',
-              end: 'bottom 15%',
-              scrub: 0.7,
-              invalidateOnRefresh: true,
+        for (let i = 1; i < cards.length; i++) {
+          const stepStart = (i - 1) * 1.05;
+
+          deckTl.to(
+            cards[i],
+            {
+              yPercent: 0,
+              y: i * 8,
+              scale: 1,
+              opacity: 1,
+              filter: 'blur(0px)',
+              duration: 1,
+              ease: 'power2.out',
             },
+            stepStart
+          );
+
+          for (let p = 0; p < i; p++) {
+            const depth = i - p;
+            const targetScale = Math.max(0.86, 1 - depth * 0.04);
+            const targetY = -depth * 13;
+            const targetOpacity = Math.max(0.22, 1 - depth * 0.28);
+            const targetBlur = depth === 1 ? 'blur(2px)' : 'blur(4px)';
+
+            deckTl.to(
+              cards[p],
+              {
+                scale: targetScale,
+                y: targetY,
+                opacity: targetOpacity,
+                filter: targetBlur,
+                duration: 1,
+                ease: 'power2.out',
+              },
+              stepStart
+            );
           }
-        );
+        }
       }
     }, sectionRef);
 
-    return () => ctx.revert();
+    const refreshRaf = window.requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(refreshRaf);
+      ctx.revert();
+    };
   }, [prefersReducedMotion]);
 
-  // Put Flagship & Enterprise RAG leads first on top row, followed by 3 supporting builds below
-  const orderedIndices = [1, 2, 3, 4, 0];
+  function jumpToDeckCard(idx: number) {
+    const st = ScrollTrigger.getById('work-deck-stack');
+    if (!st) return;
+    const frac = PROJECTS.length > 1 ? idx / (PROJECTS.length - 1) : 0;
+    const targetY = st.start + (st.end - st.start) * frac;
+    scrollTo(targetY);
+  }
 
   return (
     <>
       <section ref={sectionRef} className="work-section overflow-x-clip" id="work">
-        <div className="section-container space-y-8">
+        <div className="section-container space-y-5 sm:space-y-6">
           <div
             ref={headerRef}
-            className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5"
+            className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4"
           >
             <div>
               <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c2a4ff]">
                 Software &amp; Systems Portfolio
               </span>
-              <h2 className="!mt-2">
+              <h2 className="!mt-1.5">
                 Featured <span>Projects</span>
               </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#eae5ec]/75">
-                Production-minded full-stack web apps, AI/RAG pipelines, and hardware builds—click any card for problem-solution breakdown.
+              <p className="mt-1 text-xs sm:text-sm text-[#eae5ec]/75">
+                Layered project deck—scroll to stack builds sequentially or click the active card for full architecture &amp; links.
               </p>
             </div>
 
             <span className="inline-flex w-fit items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]/85">
               <Layers className="h-3.5 w-3.5 text-[#c2a4ff]" />
-              {PROJECTS.length} Engineering Builds
+              0{activeDeckIdx + 1} / 0{PROJECTS.length} · {PROJECTS[activeDeckIdx]?.title}
             </span>
 
             <motion.div
@@ -241,40 +282,96 @@ const Work = () => {
             />
           </div>
 
-          {/* Scannable Executive Grid: 2 Flagship/System Cards on top, 3 Builds below */}
-          <div
-            ref={gridRef}
-            className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6"
-            style={{ perspective: '1100px' }}
-          >
-            {orderedIndices.map((projIdx, pos) => {
-              const project = PROJECTS[projIdx];
-              const isTopRow = pos < 2;
-              return (
-                <div
-                  key={project.id}
-                  className={`work-card-item ${isTopRow ? 'lg:col-span-3' : 'lg:col-span-2'}`}
-                >
-                  <div className={isTopRow ? 'work-top-depth h-full' : 'work-bottom-depth h-full'}>
-                    <WorkImage
-                      index={projIdx}
-                      title={project.title}
-                      subtitle={project.subtitle}
-                      category={project.category}
-                      badge={project.badge}
-                      isFlagship={project.isFlagship}
-                      featured={isTopRow}
-                      summary={project.summary}
-                      stack={project.stack}
-                      githubUrl={project.githubUrl}
-                      liveUrl={project.liveUrl}
-                      onInspect={() => setActiveIndex(projIdx)}
-                    />
-                  </div>
+          {/* Layered Card Deck Stack Stage */}
+          {prefersReducedMotion ? (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {PROJECTS.map((project, projIdx) => (
+                <div key={project.id}>
+                  <WorkImage
+                    index={projIdx}
+                    title={project.title}
+                    subtitle={project.subtitle}
+                    category={project.category}
+                    badge={project.badge}
+                    isFlagship={project.isFlagship}
+                    featured={projIdx === 1 || projIdx === 2}
+                    summary={project.summary}
+                    stack={project.stack}
+                    architecturePreview={project.architecture}
+                    githubUrl={project.githubUrl}
+                    liveUrl={project.liveUrl}
+                    onInspect={() => setActiveIndex(projIdx)}
+                  />
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div
+                ref={deckStageRef}
+                className="relative mx-auto w-full max-w-4xl h-[395px] sm:h-[405px] md:h-[420px]"
+              >
+                {PROJECTS.map((project, projIdx) => {
+                  const isFocused = activeDeckIdx === projIdx;
+                  return (
+                    <div
+                      key={project.id}
+                      style={{ zIndex: projIdx + 1 }}
+                      className={`work-deck-card absolute inset-0 will-change-transform ${
+                        isFocused ? 'pointer-events-auto' : 'pointer-events-none'
+                      }`}
+                    >
+                      <WorkImage
+                        index={projIdx}
+                        title={project.title}
+                        subtitle={project.subtitle}
+                        category={project.category}
+                        badge={project.badge}
+                        isFlagship={project.isFlagship}
+                        featured={projIdx === 1 || projIdx === 2}
+                        isFocused={isFocused}
+                        summary={project.summary}
+                        stack={project.stack}
+                        architecturePreview={project.architecture}
+                        githubUrl={project.githubUrl}
+                        liveUrl={project.liveUrl}
+                        onInspect={() => setActiveIndex(projIdx)}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Deck Controls & Progress Rail */}
+              <div className="mx-auto flex max-w-4xl flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4">
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
+                  {PROJECTS.map((p, idx) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => jumpToDeckCard(idx)}
+                      data-cursor="disable"
+                      className={`shrink-0 rounded-full px-3 py-1 font-mono text-[10.5px] transition ${
+                        activeDeckIdx === idx
+                          ? 'border border-[#c2a4ff]/65 bg-[#c2a4ff]/18 font-semibold text-[#c2a4ff]'
+                          : 'border border-white/10 bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white'
+                      }`}
+                    >
+                      0{idx + 1} · {p.title.split(' ')[0]}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="h-1 w-full sm:w-44 overflow-hidden rounded-full bg-white/10 shrink-0">
+                  <div
+                    ref={deckProgressRef}
+                    style={{ transform: 'scaleX(0.08)', transformOrigin: 'left center' }}
+                    className="h-full w-full rounded-full bg-gradient-to-r from-[#c2a4ff] via-[#38bdf8] to-emerald-400"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
