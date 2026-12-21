@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Mail, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Mail, Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTheme } from '../context/ThemeProvider';
 import { PROFILE } from '../data/resume';
 import { useSmoothScroll } from './SmoothScrollContext';
 import './styles/Navbar.css';
@@ -24,6 +25,7 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -90,7 +92,6 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
           </a>
         </div>
 
-        {/* Clean Minimal Uppercase Editorial Nav (matches reference video) */}
         <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
           <ul className="nav-minimal-list">
             {NAV_ITEMS.map((item) => {
@@ -110,6 +111,21 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
             })}
           </ul>
 
+          <button
+            type="button"
+            onClick={toggleTheme}
+            data-cursor="disable"
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="nav-theme-btn"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-3.5 w-3.5" />
+            ) : (
+              <Moon className="h-3.5 w-3.5" />
+            )}
+          </button>
+
           {onOpenCommandPalette && (
             <button
               type="button"
@@ -123,8 +139,19 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
           )}
         </nav>
 
-        {/* Mobile Compact Controls */}
         <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="nav-theme-btn"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-3.5 w-3.5" />
+            ) : (
+              <Moon className="h-3.5 w-3.5" />
+            )}
+          </button>
           {onOpenCommandPalette && (
             <button
               type="button"
@@ -147,7 +174,6 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
         </div>
       </header>
 
-      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div

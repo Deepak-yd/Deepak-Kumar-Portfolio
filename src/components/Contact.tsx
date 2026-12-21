@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Copy, Mail, Phone, Send } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { MdArrowOutward, MdCopyright } from 'react-icons/md';
@@ -17,6 +17,7 @@ const Contact = () => {
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
   const { pauseScroll, resumeScroll } = useSmoothScroll();
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (composerOpen) pauseScroll();
@@ -59,11 +60,17 @@ const Contact = () => {
     <>
       <footer className="contact-section" id="contact">
         <div className="section-container">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/12 pb-10">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/12 pb-10"
+          >
             <div>
               <span className="stage-eyebrow">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                08 · Contact
+                09 · Contact
               </span>
               <h2 className="contact-heading grad-contact mt-4">
                 LET&apos;S BUILD<br />TOGETHER
@@ -84,11 +91,16 @@ const Contact = () => {
                 <Mail className="h-3.5 w-3.5" /> Quick Message
               </button>
             </div>
-          </div>
+          </motion.div>
 
           <div className="grid gap-8 py-12 lg:grid-cols-12">
-            {/* Left Direct Details */}
-            <div className="lg:col-span-5 space-y-4">
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.56, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-5 space-y-4"
+            >
               <div className="rounded-2xl border border-white/10 bg-[#0b0c0f] p-5">
                 <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 flex items-center gap-1.5">
                   <Mail className="h-3 w-3" /> Email
@@ -161,10 +173,15 @@ const Contact = () => {
                   <MdArrowOutward />
                 </a>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Right Minimal Inline Form */}
-            <div className="lg:col-span-7">
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.58, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-7"
+            >
               <form
                 onSubmit={handleSend}
                 className="rounded-2xl border border-white/10 bg-[#0b0c0f] p-5 sm:p-7 space-y-4"
@@ -232,10 +249,9 @@ const Contact = () => {
                   )}
                 </div>
               </form>
-            </div>
+            </motion.div>
           </div>
 
-          {/* Closing Monumental Signature Wordmark matching video 00:14 */}
           <div className="contact-signature" aria-hidden="true">
             <span className="contact-signature-text grad-signature">DEEPAK</span>
           </div>

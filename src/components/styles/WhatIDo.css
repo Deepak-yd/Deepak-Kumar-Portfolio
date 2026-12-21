@@ -5,7 +5,6 @@
   background: #07080a;
 }
 
-/* Centered `ENGINEER.` Showcase Band */
 .engineer-band {
   position: relative;
   min-height: 76vh;
@@ -49,17 +48,146 @@
   border-color: rgba(255, 255, 255, 0.035);
 }
 
+.engineer-bg-software-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.engineer-bg-software-mobile {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.engineer-bg-software-stretch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+}
+
+.engineer-bg-software-clip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: clip-path, transform, opacity;
+}
+
+.engineer-bg-software {
+  display: inline-block;
+  padding: 0.06em 0;
+  font-family: "Big Shoulders Display", "Space Grotesk", var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.4rem, 19.5vw, 13rem);
+  line-height: 0.86;
+  letter-spacing: 0.14em;
+  margin-right: -0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0) 55%,
+      rgba(7, 8, 10, 0.18) 100%
+    ),
+    linear-gradient(
+      92deg,
+      #7dd3fc 0%,
+      #93c5fd 32%,
+      #a5b4fc 66%,
+      #c4b5fd 100%
+    );
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(125, 211, 252, 0.14));
+  animation: softwareGlowPulse 6s ease-in-out infinite;
+  will-change: filter;
+}
+
+@keyframes softwareGlowPulse {
+  0%, 100% {
+    filter:
+      brightness(1)
+      drop-shadow(0 0 20px rgba(125, 211, 252, 0.12));
+  }
+  50% {
+    filter:
+      brightness(1.08)
+      drop-shadow(0 0 28px rgba(165, 180, 252, 0.2));
+  }
+}
+
+.engineer-title-lockup {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 0;
+}
+
+.engineer-kicker {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 14px);
+  transform: translateX(-50%);
+  z-index: 3;
+  white-space: nowrap;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  text-shadow:
+    0 2px 12px rgba(7, 8, 10, 0.98),
+    0 0 22px rgba(7, 8, 10, 0.92);
+}
+
+@media only screen and (min-width: 1024px) {
+  .engineer-title-lockup {
+    padding: 0;
+  }
+
+  .engineer-kicker {
+    bottom: calc(100% + 10px);
+  }
+}
+
 .engineer-wordmark {
-  margin: 12px 0 0;
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
   font-family: "Syne", var(--font-display);
   font-weight: 800;
   font-size: clamp(2.6rem, 9vw, 8.2rem);
   line-height: 1.0;
   letter-spacing: -0.04em;
+  margin-right: 0.04em;
   text-transform: uppercase;
+  color: #ffffff;
+  filter:
+    drop-shadow(0 6px 24px rgba(0, 0, 0, 0.94))
+    drop-shadow(0 0 14px rgba(7, 8, 10, 0.88));
 }
 
-/* Curved Bezier Logo Pointer Network pointing into `ENGINEER.` */
+.engineer-char {
+  display: inline-block;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
 .engineer-network {
   position: absolute;
   inset: 0;
@@ -133,12 +261,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .engineer-flow-pulse {
+  .engineer-flow-pulse,
+  .engineer-bg-software {
     animation: none;
   }
 }
 
-/* Full-Width `WHAT I CAN DO` Hairline Accordion List */
 .craft-list-wrap {
   padding: 88px 0 96px;
 }
@@ -237,6 +365,53 @@
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: #d4d4d8;
+}
+
+.craft-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media only screen and (min-width: 768px) {
+  .craft-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (min-width: 1120px) {
+  .craft-detail-grid {
+    grid-template-columns: 1.15fr 1.05fr 1fr;
+    gap: 14px;
+  }
+}
+
+.craft-detail-card {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.craft-detail-heading {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+html[data-theme="light"] .craft-detail-card {
+  border-color: rgba(17, 24, 39, 0.1);
+  background: #ffffff;
+  box-shadow: 0 10px 24px -18px rgba(30, 27, 75, 0.12);
+}
+
+html[data-theme="light"] .craft-detail-heading {
+  color: #2563eb;
 }
 
 @media only screen and (max-width: 639px) {

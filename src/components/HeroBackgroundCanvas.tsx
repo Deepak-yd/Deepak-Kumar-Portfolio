@@ -1,38 +1,34 @@
 import { useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useLoading } from '../context/LoadingProvider';
+import { useTheme } from '../context/ThemeProvider';
 
 interface GalaxyData {
   version: number;
-  // [r, theta, z, size, brightness, colorIndex, speedFactor, phase, isGiant]
   stars: [number, number, number, number, number, number, number, number, number][];
-  // [r, theta, z, radiusNorm, alpha, tintIndex]
   nebula: [number, number, number, number, number, number][];
-  // [r, theta, z, radiusNorm, alpha]
   dust: [number, number, number, number, number][];
-  // [x, y, r, alpha, phase, speed, glint, depth]
   bgStars: [number, number, number, number, number, number, number, number][];
 }
 
 const DATA_URL = '/data/hero-galaxy.json';
 
-// JWST-inspired astrophysical palette (warm golden core -> rose H-II -> violet -> electric sapphire)
 const STAR_COLORS = [
-  '255, 244, 214', // 0 warm champagne-white
-  '253, 211, 128', // 1 golden amber bulge
-  '255, 255, 255', // 2 pure starlight white
-  '244, 148, 206', // 3 rose-magenta H-II nursery
-  '196, 181, 253', // 4 luminous lavender-violet
-  '125, 211, 252', // 5 electric ice-cyan
-  '186, 230, 253', // 6 pale sky blue
-  '203, 213, 225', // 7 cool silver halo
+  '255, 244, 214',
+  '253, 211, 128',
+  '255, 255, 255',
+  '244, 148, 206',
+  '196, 181, 253',
+  '125, 211, 252',
+  '186, 230, 253',
+  '203, 213, 225',
 ];
 
 const NEBULA_SPRITE_COLORS: [string, string][] = [
-  ['rgba(255, 232, 180, 0.92)', 'rgba(245, 158, 11, 0)'],  // 0 champagne-gold core
-  ['rgba(244, 114, 182, 0.88)', 'rgba(192, 38, 211, 0)'],  // 1 rose-magenta H-II
-  ['rgba(139, 92, 246, 0.88)', 'rgba(79, 70, 229, 0)'],    // 2 violet-indigo arm
-  ['rgba(56, 189, 248, 0.9)', 'rgba(14, 165, 233, 0)'],    // 3 electric ice-cyan
+  ['rgba(255, 232, 180, 0.92)', 'rgba(245, 158, 11, 0)'],
+  ['rgba(244, 114, 182, 0.88)', 'rgba(192, 38, 211, 0)'],
+  ['rgba(139, 92, 246, 0.88)', 'rgba(79, 70, 229, 0)'],
+  ['rgba(56, 189, 248, 0.9)', 'rgba(14, 165, 233, 0)'],
 ];
 
 function createGlowSprite(inner: string, outer: string, size = 128): HTMLCanvasElement {
@@ -92,22 +88,13 @@ function drawSixPointSpike(
   ctx.restore();
 }
 
-/**
- * Python-Simulated JWST-Style Spiral Galaxy & Gravitational-Lensing Accretion Canvas.
- * Layers:
- *   1. Multi-depth parallax starfield (140 stars + 4-point diffraction glints)
- *   2. Twin relativistic polar energy jets perpendicular to the galactic disk
- *   3. Additive nebula clouds (gold core, rose H-II nurseries, violet & cyan arms)
- *   4. Dark absorbing dust lanes along inner spiral arm edges for photographic depth
- *   5. Gravitational-lensing Einstein / photon ring behind `PORTFOLIO`
- *   6. 2,600 differential-rotation stars with interactive cursor gravity-well swirl
- *      and 6-point JWST diffraction spikes on 16 flagged supergiants
- *   7. Staggered twin shooting stars (ice-cyan & champagne-gold)
- */
 export function HeroBackgroundCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const { isLoading } = useLoading();
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
   const assembleStartRef = useRef<number | null>(isLoading ? null : performance.now());
   const [ready, setReady] = useState(false);
 
@@ -201,8 +188,189 @@ export function HeroBackgroundCanvas() {
       ctx.fill();
     };
 
+    const renderDaylightStudio = (timeSec: number, assembleEase: number, isCompact: boolean) => {
+      const mx = smoothPX * (isCompact ? 0 : 1);
+      const my = smoothPY * (isCompact ? 0 : 1);
+      const t = shouldReduceMotion ? 0 : timeSec;
+
+      ctx.save();
+      ctx.globalAlpha = assembleEase;
+      for (let i = 0; i < 3; i++) {
+        const sx = w * (0.08 + i * 0.28) + Math.sin(t * 0.18 + i * 1.9) * 32 + mx * 18;
+        const beamW = w * (isCompact ? 0.34 : 0.2);
+        const beamGrad = ctx.createLinearGradient(sx, 0, sx + w * 0.26, h * 0.92);
+        const colors = [
+          'rgba(56, 189, 248, 0.13)',
+          'rgba(129, 140, 248, 0.12)',
+          'rgba(251, 191, 36, 0.11)',
+        ];
+        beamGrad.addColorStop(0, colors[i]);
+        beamGrad.addColorStop(0.55, colors[i].replace(/[\d.]+\)$/, '0.03)'));
+        beamGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx + beamW, 0);
+        ctx.lineTo(sx + beamW + w * 0.24, h);
+        ctx.lineTo(sx + w * 0.12, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.save();
+      const horizonY = h * (isCompact ? 0.62 : 0.66) + my * 10;
+      const vpX = w * 0.5 + mx * 26;
+      ctx.globalAlpha = 0.26 * assembleEase;
+
+      const rayCount = isCompact ? 10 : 18;
+      for (let i = -rayCount; i <= rayCount; i++) {
+        const spread = (i / rayCount) * w * 1.35;
+        const g = ctx.createLinearGradient(vpX, horizonY, vpX + spread, h);
+        g.addColorStop(0, 'rgba(37, 99, 235, 0)');
+        g.addColorStop(0.35, 'rgba(79, 70, 229, 0.22)');
+        g.addColorStop(1, 'rgba(37, 99, 235, 0.02)');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(vpX, horizonY);
+        ctx.lineTo(vpX + spread, h);
+        ctx.stroke();
+      }
+
+      for (let r = 1; r <= 7; r++) {
+        const frac = Math.pow(r / 7, 1.9);
+        const ly = horizonY + (h - horizonY) * frac;
+        ctx.strokeStyle = `rgba(37, 99, 235, ${(0.04 + 0.12 * Math.sin(frac * Math.PI)).toFixed(3)})`;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(0, ly);
+        ctx.lineTo(w, ly);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const ribbons = [
+        {
+          yNorm: 0.42,
+          amp: 0.095,
+          freq: 1.55,
+          speed: 0.48,
+          phase: 0.2,
+          thickness: 0.17,
+          grad: ['rgba(14, 165, 233, 0.24)', 'rgba(99, 102, 241, 0.24)', 'rgba(168, 85, 247, 0.16)'],
+          crest: 'rgba(14, 165, 233, 0.45)',
+        },
+        {
+          yNorm: 0.5,
+          amp: 0.085,
+          freq: 1.9,
+          speed: -0.38,
+          phase: 1.8,
+          thickness: 0.19,
+          grad: ['rgba(99, 102, 241, 0.22)', 'rgba(236, 72, 153, 0.16)', 'rgba(245, 158, 11, 0.2)'],
+          crest: 'rgba(99, 102, 241, 0.42)',
+        },
+        {
+          yNorm: 0.34,
+          amp: 0.075,
+          freq: 2.25,
+          speed: 0.32,
+          phase: 3.4,
+          thickness: 0.13,
+          grad: ['rgba(56, 189, 248, 0.18)', 'rgba(52, 211, 153, 0.14)', 'rgba(129, 140, 248, 0.18)'],
+          crest: 'rgba(56, 189, 248, 0.36)',
+        },
+        {
+          yNorm: 0.6,
+          amp: 0.07,
+          freq: 1.4,
+          speed: -0.28,
+          phase: 5.0,
+          thickness: 0.15,
+          grad: ['rgba(251, 191, 36, 0.2)', 'rgba(244, 114, 182, 0.16)', 'rgba(59, 130, 246, 0.2)'],
+          crest: 'rgba(244, 114, 182, 0.3)',
+        },
+      ];
+
+      ctx.save();
+      ctx.globalAlpha = assembleEase;
+      const steps = isCompact ? 42 : 76;
+
+      for (let ri = 0; ri < ribbons.length; ri++) {
+        const rb = ribbons[ri];
+        const baseY = h * rb.yNorm + my * (14 - ri * 3);
+        const ampPx = h * rb.amp * (0.75 + 0.25 * assembleEase);
+        const halfThick = h * rb.thickness * 0.5;
+
+        const topPts: [number, number][] = [];
+        const botPts: [number, number][] = [];
+
+        for (let s = 0; s <= steps; s++) {
+          const u = s / steps;
+          const x = u * w;
+          const wave1 = Math.sin(u * Math.PI * rb.freq + t * rb.speed + rb.phase);
+          const wave2 = Math.cos(u * Math.PI * (rb.freq * 1.6) - t * rb.speed * 0.7 + rb.phase) * 0.38;
+          const distM = Math.abs(u - (0.5 + mx * 0.5));
+          const ripple = Math.max(0, 1 - distM * 2.4) * my * 22;
+          const centerY = baseY + (wave1 + wave2) * ampPx + ripple;
+          const swell = halfThick * (0.62 + 0.38 * Math.sin(u * Math.PI + t * 0.4 + ri));
+          topPts.push([x, centerY - swell]);
+          botPts.push([x, centerY + swell]);
+        }
+
+        const rg = ctx.createLinearGradient(0, baseY - ampPx, w, baseY + ampPx);
+        rg.addColorStop(0, rb.grad[0]);
+        rg.addColorStop(0.5, rb.grad[1]);
+        rg.addColorStop(1, rb.grad[2]);
+        ctx.fillStyle = rg;
+
+        ctx.beginPath();
+        ctx.moveTo(topPts[0][0], topPts[0][1]);
+        for (let s = 1; s <= steps; s++) {
+          ctx.lineTo(topPts[s][0], topPts[s][1]);
+        }
+        for (let s = steps; s >= 0; s--) {
+          ctx.lineTo(botPts[s][0], botPts[s][1]);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = rb.crest;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(topPts[0][0], topPts[0][1]);
+        for (let s = 1; s <= steps; s++) {
+          ctx.lineTo(topPts[s][0], topPts[s][1]);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const motes = isCompact ? 12 : 22;
+      const moteColors = ['37, 99, 235', '109, 40, 217', '14, 165, 233', '217, 119, 6', '236, 72, 153'];
+      ctx.save();
+      for (let i = 0; i < motes; i++) {
+        const seed = i * 13.7;
+        const bx = ((Math.sin(seed * 1.3) * 0.5 + 0.5) * w + Math.sin(t * 0.25 + seed) * 28 + mx * (10 + (i % 4) * 5) + w) % w;
+        const by = ((Math.cos(seed * 1.7) * 0.5 + 0.5) * h * 0.85 + Math.cos(t * 0.22 + seed) * 20 + my * 8 + h) % h;
+        const rad = 4 + (i % 5) * 4.2;
+        const col = moteColors[i % moteColors.length];
+        const pulse = shouldReduceMotion ? 1 : 0.72 + 0.28 * Math.sin(t * 1.1 + seed);
+        const mg = ctx.createRadialGradient(bx, by, 0, bx, by, rad);
+        mg.addColorStop(0, `rgba(${col}, ${(0.22 * pulse * assembleEase).toFixed(3)})`);
+        mg.addColorStop(0.55, `rgba(${col}, ${(0.09 * pulse * assembleEase).toFixed(3)})`);
+        mg.addColorStop(1, `rgba(${col}, 0)`);
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(bx, by, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
     const renderFrame = (timeSec: number) => {
-      if (!data || !w || !h) return;
+      if (!w || !h) return;
 
       const rawAssemble = shouldReduceMotion
         ? 1
@@ -221,6 +389,13 @@ export function HeroBackgroundCanvas() {
       ctx.clearRect(0, 0, w, h);
 
       const isCompact = w < 768;
+
+      if (themeRef.current === 'light') {
+        renderDaylightStudio(timeSec, assembleEase, isCompact);
+        return;
+      }
+
+      if (!data) return;
       const cx = w * 0.5 + smoothPX * (isCompact ? 0 : 24);
       const cy = h * (isCompact ? 0.36 : 0.43) + smoothPY * (isCompact ? 0 : 16);
       const galaxyScale = Math.min(w * (isCompact ? 0.72 : 0.58), h * (isCompact ? 0.56 : 0.74));
@@ -245,9 +420,6 @@ export function HeroBackgroundCanvas() {
         return [cx + x2 * galaxyScale * persp, cy + y2 * galaxyScale * persp, persp];
       };
 
-      // ---------------------------------------------------------------
-      // 1. Multi-Depth Parallax Background Starfield
-      // ---------------------------------------------------------------
       const bgStars = data.bgStars;
       const bgCount = isCompact ? Math.min(82, bgStars.length) : bgStars.length;
       for (let i = 0; i < bgCount; i++) {
@@ -276,9 +448,6 @@ export function HeroBackgroundCanvas() {
         }
       }
 
-      // ---------------------------------------------------------------
-      // 2. Twin Relativistic Polar Energy Jets (Perpendicular to Disk)
-      // ---------------------------------------------------------------
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.translate(cx, cy);
@@ -303,9 +472,6 @@ export function HeroBackgroundCanvas() {
       }
       ctx.restore();
 
-      // ---------------------------------------------------------------
-      // 3. Additive JWST Nebula Gas Clouds (Gold / Rose H-II / Violet / Cyan)
-      // ---------------------------------------------------------------
       ctx.globalCompositeOperation = 'lighter';
       const nebula = data.nebula;
       for (let i = 0; i < nebula.length; i++) {
@@ -318,9 +484,6 @@ export function HeroBackgroundCanvas() {
         ctx.drawImage(nebulaSprites[k[5] % nebulaSprites.length], sx - drawR, sy - drawR, drawR * 2, drawR * 2);
       }
 
-      // ---------------------------------------------------------------
-      // 4. Dark Absorbing Dust Lanes (Inner Spiral Edge Contrast)
-      // ---------------------------------------------------------------
       ctx.globalCompositeOperation = 'source-over';
       const dust = data.dust;
       for (let i = 0; i < dust.length; i++) {
@@ -332,15 +495,11 @@ export function HeroBackgroundCanvas() {
         ctx.drawImage(dustSprite, sx - drawR, sy - drawR, drawR * 2, drawR * 2);
       }
 
-      // ---------------------------------------------------------------
-      // 5. Gravitational-Lensing Photon Ring & Core Glow Behind `PORTFOLIO`
-      // ---------------------------------------------------------------
       ctx.globalCompositeOperation = 'lighter';
       const coreR = galaxyScale * (isCompact ? 0.44 : 0.5) * (0.72 + 0.28 * assembleEase);
       ctx.globalAlpha = 0.44 * assembleEase;
       ctx.drawImage(coreSprite, cx - coreR, cy - coreR, coreR * 2, coreR * 2);
 
-      // Subtle bent Einstein / photon ring wrapping behind the center letters
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(rollZ);
@@ -355,7 +514,6 @@ export function HeroBackgroundCanvas() {
       ctx.arc(0, 0, lensR, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Secondary outer golden lensing rim
       ctx.strokeStyle = `rgba(255, 244, 214, ${(0.12 * assembleEase).toFixed(3)})`;
       ctx.lineWidth = 4.2;
       ctx.beginPath();
@@ -363,9 +521,6 @@ export function HeroBackgroundCanvas() {
       ctx.stroke();
       ctx.restore();
 
-      // ---------------------------------------------------------------
-      // 6. 2,600 Spiral Stars + Cursor Gravity Well + 6-Point Supergiants
-      // ---------------------------------------------------------------
       const stars = data.stars;
       const starCount = isCompact ? Math.min(1200, stars.length) : stars.length;
       const baseSpin = timeSec * 0.05;
@@ -379,7 +534,6 @@ export function HeroBackgroundCanvas() {
         const theta = st[1] + baseSpin * st[6] - assembleTwist * (1.0 - r * 0.32);
         let [sx, sy, persp] = projectGalaxy(r, theta, st[2]);
 
-        // Subtle gravitational-lensing swirl toward mouse pointer
         if (useWell) {
           const dx = pointerPxX - sx;
           const dy = pointerPxY - sy;
@@ -389,7 +543,6 @@ export function HeroBackgroundCanvas() {
             const pull = (1 - dist / wellR) * 14;
             const nx = dx / dist;
             const ny = dy / dist;
-            // Combine gentle inward pull + faint tangential swirl
             sx += (nx - ny * 0.45) * pull;
             sy += (ny + nx * 0.45) * pull;
           }
@@ -405,7 +558,6 @@ export function HeroBackgroundCanvas() {
         ctx.globalAlpha = alpha;
         ctx.fillStyle = `rgb(${col})`;
         if (st[8] === 1) {
-          // Flagged supergiant with crisp 6-point JWST diffraction spikes
           ctx.beginPath();
           ctx.arc(sx, sy, sz * 0.9, 0, Math.PI * 2);
           ctx.fill();
@@ -422,9 +574,6 @@ export function HeroBackgroundCanvas() {
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
 
-      // ---------------------------------------------------------------
-      // 7. Twin Staggered Shooting Stars (Ice-Cyan & Champagne-Gold)
-      // ---------------------------------------------------------------
       if (!shouldReduceMotion && rawAssemble > 0.85) {
         drawShootingStar(
           timeSec,
@@ -482,7 +631,6 @@ export function HeroBackgroundCanvas() {
         setReady(true);
         ensureLoop();
       } catch {
-        // Silent fallback
       }
     };
 
@@ -514,7 +662,7 @@ export function HeroBackgroundCanvas() {
 
     const onResize = () => {
       resize();
-      if (data) renderFrame((performance.now() - startTime) * 0.001);
+      if (data || themeRef.current === 'light') renderFrame((performance.now() - startTime) * 0.001);
     };
 
     const io = new IntersectionObserver(

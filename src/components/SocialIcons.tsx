@@ -11,7 +11,6 @@ interface SocialIconsProps {
 const SocialIcons = ({ onOpenResume }: SocialIconsProps) => {
   return (
     <div className="icons-section">
-      {/* Compact Monochrome Coding Links Dock (desktop left corner) */}
       <nav
         className="coding-telemetry-dock"
         id="social"
@@ -36,7 +35,6 @@ const SocialIcons = ({ onOpenResume }: SocialIconsProps) => {
         </div>
       </nav>
 
-      {/* Bottom-right Emerald-Dot Status Pill (matching reference video's floating pill) */}
       <button
         type="button"
         onClick={onOpenResume}

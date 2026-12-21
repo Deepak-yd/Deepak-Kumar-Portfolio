@@ -60,7 +60,6 @@ const About = () => {
   return (
     <>
       <section className="about-section" id="about">
-        {/* Ambient cosmic studio backdrop echoing Hero atmosphere */}
         <div className="about-ambient-bg" aria-hidden="true">
           <span className="about-glow-orb about-glow-orb--left" />
           <span className="about-glow-orb about-glow-orb--right" />
@@ -68,25 +67,20 @@ const About = () => {
         </div>
 
         <div className="section-container about-grid">
-          {/* LEFT STAGE: Architectural Portrait Frame (receives gliding Hero portrait on Desktop) */}
           <div className="about-portrait-stage" aria-hidden="true">
-            {/* Faint giant backdrop watermark echoing Hero `PORTFOLIO` */}
             <span className="about-stage-watermark">PROFILE</span>
 
-            {/* Soft rotating orbital halo rings behind portrait shoulders */}
             <div className="about-stage-halo">
               <span className="about-halo-glow" />
               <span className="about-halo-ring about-halo-ring--inner" />
               <span className="about-halo-ring about-halo-ring--outer" />
             </div>
 
-            {/* Subtle architectural corner reticle brackets */}
             <span className="about-corner about-corner--tl" />
             <span className="about-corner about-corner--tr" />
             <span className="about-corner about-corner--bl" />
             <span className="about-corner about-corner--br" />
 
-            {/* Floating Hero-style glass status chips around portrait */}
             <motion.div
               className="about-float-badge about-float-badge--tl"
               animate={shouldReduceMotion ? undefined : { y: [0, -8, 0] }}
@@ -114,7 +108,6 @@ const About = () => {
               <span>Cloud · Full-Stack · AI</span>
             </motion.div>
 
-            {/* Portrait lives strictly inside the rounded stage box so it scrolls cleanly away with Intro */}
             <img
               src="/images/deepak-hero-studio.png"
               alt="Deepak Kumar"
@@ -123,13 +116,12 @@ const About = () => {
             />
           </div>
 
-          {/* RIGHT COLUMN: Hero-scale Editorial `Intro` Content & Structured Cards */}
           <div className="about-me">
             <motion.span
               className="stage-eyebrow"
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.5, ease: REVEAL_EASE }}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.85)]" />
@@ -140,24 +132,22 @@ const About = () => {
               className="about-heading grad-intro mt-3"
               initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.65, delay: 0.06, ease: REVEAL_EASE }}
             >
               INTRO
             </motion.h2>
 
-            {/* Elevated Obsidian Summary Card */}
             <motion.div
               className="about-summary-card mt-4"
               initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.68, delay: 0.12, ease: REVEAL_EASE }}
             >
               <span className="about-card-gleam" aria-hidden="true" />
               <p className="about-copy">{PROFILE.summary}</p>
 
-              {/* Quick Recruiter Metric Strip */}
               <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
                 {QUICK_METRICS.map((m) => (
                   <div key={m.label} className="about-metric-pill min-w-0">
@@ -175,12 +165,11 @@ const About = () => {
               </div>
             </motion.div>
 
-            {/* Structured Hover-Reactive Info Rows */}
             <motion.div
               className="about-meta-cards mt-4"
               initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.65, delay: 0.18, ease: REVEAL_EASE }}
             >
               <div className="about-meta-card">
@@ -218,12 +207,11 @@ const About = () => {
               </div>
             </motion.div>
 
-            {/* Action Row */}
             <motion.div
               className="mt-6 flex flex-wrap items-center gap-3 sm:gap-4"
               initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.6, delay: 0.24, ease: REVEAL_EASE }}
             >
               <button
@@ -252,7 +240,6 @@ const About = () => {
               </button>
             </motion.div>
 
-            {/* Inline Coding Links on Mobile/Tablet so they're always accessible */}
             <div className="mt-6 flex flex-wrap gap-2 lg:hidden">
               {CODING_PROFILES.map((p) => (
                 <a
@@ -270,7 +257,6 @@ const About = () => {
           </div>
         </div>
 
-        {/* Full-Width Tech Stack Marquee with Smooth Edge Vignette */}
         <div className="about-marquee-wrap" aria-label="Core technologies">
           <div className={shouldReduceMotion ? 'flex flex-wrap justify-center gap-8 px-4' : 'editorial-marquee-track'}>
             {[...MARQUEE_TECH, ...MARQUEE_TECH].map((tech, idx) => (

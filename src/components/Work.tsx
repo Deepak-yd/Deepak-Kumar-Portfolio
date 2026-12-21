@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -7,6 +7,7 @@ import {
   Code2,
   Database,
   ExternalLink,
+  Globe,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
@@ -68,6 +69,7 @@ const Work = () => {
   const [modalTab, setModalTab] = useState<ModalTab>('overview');
   const [erpRole, setErpRole] = useState<ErpRole>('Student');
   const { pauseScroll, resumeScroll } = useSmoothScroll();
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (activeIndex !== null) pauseScroll();
@@ -97,7 +99,13 @@ const Work = () => {
     <>
       <section className="work-section" id="work">
         <div className="section-container">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/12 pb-8">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/12 pb-8"
+          >
             <div>
               <span className="stage-eyebrow">
                 <span className="h-1.5 w-1.5 rounded-full bg-white" />
@@ -107,15 +115,18 @@ const Work = () => {
                 SELECTED<br />WORK
               </h2>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Alternating Full-Width Editorial Split Rows matching video 00:09–00:12 */}
           <div className="divide-y divide-white/10">
             {PROJECTS.map((project, idx) => {
               const reversed = idx % 2 === 1;
               return (
-                <article
+                <motion.article
                   key={project.id}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 28, scale: 0.98 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, amount: 'some' }}
+                  transition={{ duration: 0.58, delay: Math.min(idx * 0.06, 0.24), ease: [0.16, 1, 0.3, 1] }}
                   onClick={() => setActiveIndex(idx)}
                   role="button"
                   tabIndex={0}
@@ -127,7 +138,6 @@ const Work = () => {
                   }}
                   className={`work-split-row group ${reversed ? 'is-reversed' : ''}`}
                 >
-                  {/* Visual Architectural Preview Frame */}
                   <div className="work-preview-frame">
                     <div className="work-preview-top">
                       <span className="font-mono text-[10px] tracking-[0.16em] text-zinc-500 uppercase">
@@ -166,7 +176,6 @@ const Work = () => {
                     </div>
                   </div>
 
-                  {/* Clean Editorial Copy Column */}
                   <div className="work-copy-col">
                     <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-zinc-400">
                       0{idx + 1} · {project.category}
@@ -196,9 +205,30 @@ const Work = () => {
                       >
                         GitHub <ExternalLink className="h-3 w-3" />
                       </a>
+                      {idx > 0 &&
+                        (project.liveUrl ? (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-400/10 px-4 py-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-sky-300 transition hover:border-sky-300 hover:bg-sky-400/20"
+                          >
+                            <Globe className="h-3 w-3" /> Live Website
+                          </a>
+                        ) : (
+                          <span
+                            onClick={(e) => e.stopPropagation()}
+                            aria-disabled="true"
+                            title="Add live website URL in src/data/resume.ts"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-zinc-400 opacity-75 cursor-not-allowed"
+                          >
+                            <Globe className="h-3 w-3" /> Live Website Soon
+                          </span>
+                        ))}
                     </div>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>
@@ -401,14 +431,35 @@ const Work = () => {
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-              <a
-                href={activeProject.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#07080a] hover:bg-zinc-200"
-              >
-                Open Repository <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href={activeProject.githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#07080a] hover:bg-zinc-200"
+                >
+                  Open Repository <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                {activeIndex !== null &&
+                  activeIndex > 0 &&
+                  (activeProject.liveUrl ? (
+                    <a
+                      href={activeProject.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-sky-400/45 bg-sky-400/12 px-5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-sky-300 hover:bg-sky-400/20"
+                    >
+                      <Globe className="h-3.5 w-3.5" /> Live Website
+                    </a>
+                  ) : (
+                    <span
+                      aria-disabled="true"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400 opacity-75 cursor-not-allowed"
+                    >
+                      <Globe className="h-3.5 w-3.5" /> Live Website Soon
+                    </span>
+                  ))}
+              </div>
               <span className="font-mono text-[10px] text-zinc-500">
                 Use ← / → keys to switch builds
               </span>

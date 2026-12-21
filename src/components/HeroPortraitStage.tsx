@@ -15,11 +15,6 @@ interface HeroCloudData {
   delays: number[];
 }
 
-/**
- * Editorial Studio Portrait Stage with crisp Python-computed 3D Pixel-Assemble Reveal:
- * Micro-pixels spiral in from 3D space (using `/data/hero-cloud-*.json`) and cross-fade
- * seamlessly into the razor-sharp `deepak-hero-studio.png` cutout when loading opens.
- */
 const HeroPortraitStage = () => {
   const { isLoading, setLoading } = useLoading();
   const shouldReduceMotion = useReducedMotion();
@@ -92,7 +87,6 @@ const HeroPortraitStage = () => {
     return () => window.removeEventListener('pointermove', onMove);
   }, [shouldReduceMotion, pointerX, pointerY]);
 
-  // Crisp 2D Retina 3D-vortex pixel-assemble burst driven by Python cloud data
   useEffect(() => {
     if (shouldReduceMotion) {
       setCloudDone(true);
@@ -129,7 +123,6 @@ const HeroPortraitStage = () => {
         const boxH = Math.max(240, rect.height || window.innerHeight * 0.72);
         const worldWidth = worldHeight * data.aspect;
 
-        // Extra canvas bleed so scattered vortex pixels fly freely from outside the portrait silhouette
         const padX = Math.round(boxW * 0.55);
         const padY = Math.round(boxH * 0.25);
         const cw = Math.round(boxW + padX * 2);
@@ -144,7 +137,6 @@ const HeroPortraitStage = () => {
         canvas.height = Math.floor(ch * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Precompute fillStyle strings once so hot loop runs at locked 60fps
         const count = data.count;
         const pos = data.positions;
         const scat = data.scatterPositions;
@@ -168,7 +160,6 @@ const HeroPortraitStage = () => {
           const raw = Math.min(1, elapsed / totalMs);
           ctx.clearRect(0, 0, cw, ch);
 
-          // Fade cloud cleanly out over the final 35% as sharp portrait locks in
           const cloudAlpha = raw < 0.62 ? 1 : Math.max(0, 1 - (raw - 0.62) / 0.38);
           ctx.globalAlpha = cloudAlpha;
 
@@ -186,7 +177,6 @@ const HeroPortraitStage = () => {
             const sy0 = scat[i3 + 1];
             const sz0 = scat[i3 + 2];
 
-            // Subtle swirl angle decaying to 0 as pixels snap to exact portrait coordinates
             const swirl = (1 - ease) * 0.52;
             const cosS = Math.cos(swirl);
             const sinS = Math.sin(swirl);
@@ -236,7 +226,6 @@ const HeroPortraitStage = () => {
   return (
     <div className="character-container">
       <div className="character-model flex items-end justify-center">
-        {/* Outer wrapper dedicated strictly to GSAP scroll glide & scale; inner handles pointer tilt */}
         <div
           style={{ perspective: 1200 }}
           className="portrait-3d-subject relative z-[12] flex items-end justify-center will-change-transform"
@@ -255,7 +244,6 @@ const HeroPortraitStage = () => {
             }
             className="relative flex items-end justify-center"
           >
-            {/* Sharp Python 3D Pixel-Assemble Canvas overlay (unmounts cleanly after locking in) */}
             {!cloudDone && (
               <canvas
                 ref={pixelCanvasRef}

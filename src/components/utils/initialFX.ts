@@ -19,8 +19,6 @@ export function initialFX(resumeLenis?: () => void) {
     duration: 0.35,
   });
 
-  // Hero wordmark letters, portrait, radar rings, Python canvas, and bottom copy
-  // run a coordinated Framer Motion + Canvas assembly sequence when `isLoading` clears.
   gsap.to(['.header', '.icons-section', '.nav-fade'], {
     opacity: 1,
     y: 0,

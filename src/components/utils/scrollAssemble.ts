@@ -33,9 +33,6 @@ const CYCLIC_DIRS: AssembleDirection[] = ['depth', 'bottom', 'top', 'tl', 'tr', 
 
 let batchedRefreshTimer = 0;
 
-/**
- * Coalesces multiple component ScrollTrigger.refresh() bursts into one clean pass.
- */
 export function scheduleScrollRefresh(delayMs = 90) {
   window.clearTimeout(batchedRefreshTimer);
   batchedRefreshTimer = window.setTimeout(() => {
@@ -58,10 +55,6 @@ export interface ScrollAssembleOptions {
   spread?: number;
 }
 
-/**
- * Animates every `[data-assemble]` element inside `root` from scattered 3D offsets
- * into crisp full formation right after the section/page transitions into view.
- */
 export function bindScrollAssemble(root: HTMLElement, opts: ScrollAssembleOptions) {
   const nodes = gsap.utils.toArray<HTMLElement>('[data-assemble]', root);
   if (!nodes.length) return;
@@ -113,7 +106,6 @@ export function bindScrollAssemble(root: HTMLElement, opts: ScrollAssembleOption
     return;
   }
 
-  // Tightly scrubbed sequence so every card finishes appearing promptly as section enters
   const tl = gsap.timeline({
     scrollTrigger: {
       id: `${opts.idPrefix}-seq`,

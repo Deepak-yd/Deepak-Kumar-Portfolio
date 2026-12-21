@@ -9,6 +9,7 @@ type SectionMode =
   | 'career'
   | 'leadership'
   | 'skills'
+  | 'arcade'
   | 'certs'
   | 'contact';
 
@@ -27,6 +28,7 @@ const SECTION_PHYSICS: Record<
   career: { ringLerp: 0.16, dotLerp: 0.75, trailLerp: 0.3, stretchFactor: 0.002 },
   leadership: { ringLerp: 0.2, dotLerp: 0.78, trailLerp: 0.32, stretchFactor: 0.004 },
   skills: { ringLerp: 0.28, dotLerp: 0.88, trailLerp: 0.42, stretchFactor: 0.006 },
+  arcade: { ringLerp: 0.34, dotLerp: 0.92, trailLerp: 0.46, stretchFactor: 0.006 },
   certs: { ringLerp: 0.15, dotLerp: 0.7, trailLerp: 0.26, stretchFactor: 0.003 },
   contact: { ringLerp: 0.12, dotLerp: 0.65, trailLerp: 0.24, stretchFactor: 0.005 },
 };
@@ -34,6 +36,7 @@ const SECTION_PHYSICS: Record<
 function detectSectionMode(el: HTMLElement | null): SectionMode {
   if (!el) return 'hero';
   if (el.closest('#contact')) return 'contact';
+  if (el.closest('#arcade')) return 'arcade';
   if (el.closest('#credentials')) return 'certs';
   if (el.closest('#skills')) return 'skills';
   if (el.closest('#leadership')) return 'leadership';
@@ -250,7 +253,6 @@ const Cursor = () => {
       ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) translate(-50%, -50%) rotate(${rotation}deg) scale(${sx}, ${sy})`;
       aura.style.transform = `translate3d(${auraPos.x}px, ${auraPos.y}px, 0) translate(-50%, -50%)`;
 
-      // Chain-follow comet / breadcrumb trail dots
       let leaderX = dotPos.x;
       let leaderY = dotPos.y;
       for (let i = 0; i < trails.length; i++) {

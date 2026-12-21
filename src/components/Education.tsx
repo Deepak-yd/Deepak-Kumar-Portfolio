@@ -49,7 +49,6 @@ const Education = () => {
   return (
     <>
       <section className="education-section" id="education">
-        {/* Ambient cosmic lighting & watermark */}
         <div className="edu-ambient" aria-hidden="true">
           <span className="edu-glow edu-glow--left" />
           <span className="edu-glow edu-glow--right" />
@@ -57,7 +56,6 @@ const Education = () => {
         </div>
 
         <div className="section-container relative z-10">
-          {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-10 border-b border-white/10">
             <div>
               <span className="stage-eyebrow">
@@ -73,14 +71,13 @@ const Education = () => {
             </div>
           </div>
 
-          {/* Flagship Degree Card (B.Tech CSE) */}
           {primary && (
             <motion.button
               type="button"
               onClick={() => setActiveItem(primary)}
               initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.68, ease: REVEAL_EASE }}
               className="edu-hero-card group mt-10 w-full text-left"
             >
@@ -135,7 +132,6 @@ const Education = () => {
             </motion.button>
           )}
 
-          {/* Previous Schooling Grid (Class XII & Class X) */}
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             {schooling.map((item, idx) => {
               const logo = EDU_LOGOS[item.id];
@@ -146,7 +142,7 @@ const Education = () => {
                   onClick={() => setActiveItem(item)}
                   initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  viewport={{ once: true, amount: 'some' }}
                   transition={{ duration: 0.62, delay: 0.08 + idx * 0.08, ease: REVEAL_EASE }}
                   className="edu-school-card group text-left"
                 >

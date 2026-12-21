@@ -8,7 +8,6 @@
   overflow-x: clip;
 }
 
-/* Ambient Hero-echoing glow orbs & micro grid */
 .about-ambient-bg {
   position: absolute;
   inset: 0;
@@ -69,7 +68,6 @@
   padding-bottom: 64px;
 }
 
-/* LEFT PORTRAIT STAGE — frames Deepak cleanly with hero-scale aura, rings & floating pills */
 .about-portrait-stage {
   position: relative;
   width: 100%;
@@ -185,7 +183,6 @@
   box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.88);
 }
 
-/* Inset cleanly away from corner reticles & centered `PROFILE` watermark */
 .about-float-badge--tl { top: 32px; left: 30px; }
 .about-float-badge--tr { top: 38%; right: 26px; }
 .about-float-badge--br { bottom: 34px; right: 30px; }
@@ -201,7 +198,6 @@
   mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
 }
 
-/* RIGHT EDITORIAL COLUMN */
 .about-me {
   width: 100%;
   display: flex;
@@ -274,7 +270,6 @@
   background: rgba(125, 211, 252, 0.06);
 }
 
-/* Hover-elevated structured metadata rows */
 .about-meta-cards {
   width: 100%;
   display: flex;
@@ -330,7 +325,6 @@
   text-wrap: pretty;
 }
 
-/* Marquee strip with smooth vignette edge fades */
 .about-marquee-wrap {
   position: relative;
   z-index: 2;

@@ -22,7 +22,8 @@ export const PORTFOLIO_SECTIONS = [
   { id: 'credentials', label: '05 · CERTS', short: 'Certifications' },
   { id: 'leadership', label: '06 · LEADERSHIP', short: 'Leadership' },
   { id: 'skills', label: '07 · STACK', short: 'Skills Game' },
-  { id: 'contact', label: '08 · CONTACT', short: 'Contact' },
+  { id: 'arcade', label: '08 · ARCADE', short: 'Logo Games' },
+  { id: 'contact', label: '09 · CONTACT', short: 'Contact' },
 ] as const;
 
 export interface PageTransitionEvent {
@@ -37,6 +38,7 @@ interface SmoothScrollContextValue {
   scrollTo: (target: string | number) => void;
   pauseScroll: () => void;
   resumeScroll: () => void;
+  subscribeScroll: (cb: () => void) => () => void;
   activeSectionIndex: number;
   autoSnapEnabled: boolean;
   setAutoSnapEnabled: (val: boolean) => void;
@@ -49,6 +51,7 @@ const SmoothScrollContext = createContext<SmoothScrollContextValue>({
   scrollTo: () => {},
   pauseScroll: () => {},
   resumeScroll: () => {},
+  subscribeScroll: () => () => {},
   activeSectionIndex: 0,
   autoSnapEnabled: true,
   setAutoSnapEnabled: () => {},
@@ -66,6 +69,14 @@ const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
   const pausedRef = useRef(false);
+  const scrollListenersRef = useRef<Set<() => void>>(new Set());
+
+  const subscribeScroll = useCallback((cb: () => void) => {
+    scrollListenersRef.current.add(cb);
+    return () => {
+      scrollListenersRef.current.delete(cb);
+    };
+  }, []);
 
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const activeIdxRef = useRef(0);
@@ -98,7 +109,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       setTransitionEvent(null);
     }, 500);
 
-    // Notify arriving section right after the veil sweeps so its content assembles cleanly
     window.setTimeout(() => {
       window.dispatchEvent(new CustomEvent('deepak:page-enter', { detail: { id: sec.id, dir } }));
     }, 150);
@@ -197,7 +207,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       const vh = window.innerHeight || 800;
 
       if (dir > 0 && curEl) {
-        // Check pinned Hero -> Coding Platforms stage before advancing to #about
         const tl1 = ScrollTrigger.getById('portrait-tl1');
         if (current === 0 && tl1 && window.scrollY < tl1.end - 40) {
           const midTarget = Math.min(tl1.end - 12, Math.max(window.scrollY + vh * 0.65, tl1.start + (tl1.end - tl1.start) * 0.52));
@@ -205,7 +214,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
           return;
         }
 
-        // Let lower content of the active section appear completely before advancing to next page
         const rect = curEl.getBoundingClientRect();
         if (rect.bottom > vh + 40) {
           const nextLocalTop = window.scrollY + Math.min(vh * 0.72, rect.bottom - vh + 24);
@@ -245,14 +253,23 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 1025;
 
     const lenis = new Lenis({
-      lerp: isCoarseOrMobile ? 0.14 : 0.085,
-      smoothWheel: !isCoarseOrMobile,
-      syncTouch: false,
-      wheelMultiplier: 0.9,
+      lerp: isCoarseOrMobile ? 0.1 : 0.085,
+      smoothWheel: true,
+      syncTouch: true,
+      syncTouchLerp: 0.1,
+      touchMultiplier: 1.35,
+      wheelMultiplier: 0.95,
     });
 
     lenisRef.current = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
+    const notifyScrollListeners = () => {
+      ScrollTrigger.update();
+      scrollListenersRef.current.forEach((fn) => fn());
+    };
+    lenis.on('scroll', notifyScrollListeners);
+
+    const onNativeScroll = () => notifyScrollListeners();
+    window.addEventListener('scroll', onNativeScroll, { passive: true });
 
     const tick = (time: number) => {
       lenis.raf(time * 1000);
@@ -261,7 +278,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    // Sync active section highlight quietly on normal scroll (full-page veil runs on page switches)
     const observer = new IntersectionObserver(
       (entries) => {
         const best = entries
@@ -295,7 +311,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     const refreshId = window.setTimeout(syncAfterMount, 450);
     document.fonts?.ready.then(syncAfterMount).catch(() => {});
 
-    // Check if the user is currently scrubbing inside a pinned GSAP timeline (must never hijack mid-pin)
     const isInsidePinnedScrub = (): boolean => {
       const scrollY = window.scrollY;
       const st = ScrollTrigger.getById('portrait-tl1');
@@ -305,7 +320,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       return false;
     };
 
-    // Smart Scroll-Hold at TRUE section edges ONLY after ALL active section content has appeared
     let holdTimer = 0;
     let lastDir: 1 | -1 = 1;
     let edgeHoldDelta = 0;
@@ -358,7 +372,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
         const nextIdx = Math.min(curIdx + 1, PORTFOLIO_SECTIONS.length - 1);
         if (nextIdx === curIdx) return;
 
-        // First guarantee entire section reached bottom AND all visible items finished appearing
         if (rect.bottom > vh + 28) return;
         if (!areVisibleContentsReady(curEl)) return;
 
@@ -396,7 +409,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       lastDir = dir;
       lastEdgeWheelAt = now;
 
-      // Only accumulate hold impulse once true section boundary is reached & content is revealed
       if (!isInsidePinnedScrub()) {
         const curIdx = computeClosestSectionIndex();
         const curEl = document.getElementById(PORTFOLIO_SECTIONS[curIdx].id);
@@ -459,7 +471,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       window.addEventListener('keyup', handleKeyUpHold);
     }
 
-    // Intercept local hash links so Lenis glides accurately even past pinned ScrollTriggers
     const handleAnchorClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
@@ -488,6 +499,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       window.clearTimeout(transitionClearRef.current);
       window.clearTimeout(autoScrollUnlockRef.current);
       observer.disconnect();
+      window.removeEventListener('scroll', onNativeScroll);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('keydown', handleKeyDownHold);
       window.removeEventListener('keyup', handleKeyUpHold);
@@ -528,6 +540,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
         scrollTo,
         pauseScroll,
         resumeScroll,
+        subscribeScroll,
         activeSectionIndex,
         autoSnapEnabled,
         setAutoSnapEnabled,

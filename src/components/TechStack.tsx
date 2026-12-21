@@ -235,7 +235,6 @@ const TechStack = () => {
     };
   }, [shouldReduceMotion, skillsTab, bubbleFilter]);
 
-  // Mode 2: Matter.js Gravity Stacker Arena (runs only when gameMode === 'gravity')
   useEffect(() => {
     if (skillsTab === 'matrix' || gameMode !== 'gravity') return;
     const arena = arenaRef.current;
@@ -265,7 +264,6 @@ const TechStack = () => {
     const leftWall = Matter.Bodies.rectangle(-wallThick / 2, height / 2, wallThick, height * 3, wallOpts);
     const rightWall = Matter.Bodies.rectangle(width + wallThick / 2, height / 2, wallThick, height * 3, wallOpts);
 
-    // Dual staggered physics stack ledges for orbital piling
     const shelfLeft = Matter.Bodies.rectangle(width * 0.32, height * 0.66, width * 0.28, 10, {
       ...wallOpts,
       angle: 0.08,
@@ -371,7 +369,6 @@ const TechStack = () => {
       Matter.Engine.update(engine, 1000 / 60);
       ctx.clearRect(0, 0, width, height);
 
-      // Draw glowing stack shelves
       [
         { b: shelfLeft, col: '#22d3ee', w: width * 0.28 },
         { b: shelfRight, col: '#c2a4ff', w: width * 0.28 },
@@ -507,7 +504,6 @@ const TechStack = () => {
       className="section-container border-t border-white/[0.08] py-20 sm:py-28 space-y-6 overflow-x-clip"
     >
       <SpatialChassis tone="violet" innerClassName="space-y-6">
-        {/* Clean Header + View Tabs */}
         <div
           ref={headerRef}
           className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/12 pb-6"
@@ -559,10 +555,8 @@ const TechStack = () => {
           />
         </div>
 
-        {/* Advance Stack-Type Interactive Game */}
         {(skillsTab === 'all' || skillsTab === 'playground') && (
           <div className="space-y-4">
-            {/* Game Controls & Telemetry HUD */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -640,7 +634,6 @@ const TechStack = () => {
 
             {gameMode === 'stack' ? (
               <div className="rounded-2xl border border-cyan-300/25 bg-[radial-gradient(ellipse_at_top_right,rgba(34,211,238,0.12)_0%,rgba(7,12,26,0.98)_70%)] p-4 sm:p-5 space-y-4">
-                {/* Mission Selector & Feedback */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cyan-200/15 pb-3.5">
                   <div>
                     <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#67e8f9]">
@@ -675,9 +668,7 @@ const TechStack = () => {
                   </div>
                 </div>
 
-                {/* Live Stack Tower + Module Dock Grid */}
                 <div className="grid gap-4 lg:grid-cols-12 items-start">
-                  {/* Left: 4-Layer Architecture Stack Tower */}
                   <div className="lg:col-span-6 space-y-2 relative">
                     {STACK_TIERS.map((tier, tIdx) => {
                       const placed = slots[tier.id];
@@ -743,7 +734,6 @@ const TechStack = () => {
                     })}
                   </div>
 
-                  {/* Right: Selectable Tech Module Dock */}
                   <div className="lg:col-span-6 space-y-3">
                     <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-slate-300">
                       Tap matching tech module to stack layer:
@@ -784,7 +774,6 @@ const TechStack = () => {
                       })}
                     </div>
 
-                    {/* Feedback & Mission Advance Banner */}
                     <AnimatePresence mode="wait">
                       {missionComplete ? (
                         <motion.div
@@ -867,7 +856,6 @@ const TechStack = () => {
 
         {(skillsTab === 'all' || skillsTab === 'matrix') && (
           <div ref={matrixRef} className="space-y-5">
-            {/* Core Summary Filter Strip */}
             <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
               {[
                 { id: 'all' as const, label: 'All Domains' },
@@ -966,7 +954,6 @@ const TechStack = () => {
         )}
       </SpatialChassis>
 
-      {/* Space-Tech Interactive Skill Proof Pop-Up Modal */}
       <SpaceModalShell
         open={Boolean(skillProof)}
         onClose={() => setSelectedSkill(null)}

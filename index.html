@@ -9,6 +9,22 @@
       content="Portfolio of Deepak Kumar — B.Tech CSE Undergraduate, AWS Certified Cloud Practitioner (981/1000), Full-Stack Java/Spring Boot & React Developer."
     />
     <meta name="theme-color" content="#07080a" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('deepak-portfolio-theme-v1');
+          var mode = t === 'light' || t === 'dark' ? t : 'dark';
+          document.documentElement.dataset.theme = mode;
+          document.documentElement.style.colorScheme = mode;
+          if (mode === 'light') {
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', '#faf9f6');
+          }
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

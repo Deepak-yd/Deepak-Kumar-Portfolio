@@ -3,13 +3,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Editorial Choreography matching the reference video:
- *  - Desktop: Hero portrait sits centered over giant metallic `PORTFOLIO`,
- *    then glides seamlessly down & left straight into the `Intro` section column,
- *    and fades cleanly away as you enter full-width `ENGINEER.` / `WHAT I CAN DO` / `SELECTED WORK`.
- *  - Mobile/Tablet: Crisp stacked vertical transitions with zero pinning stalls.
- */
 export function setPortraitTimeline() {
   ScrollTrigger.getById('portrait-tl1')?.kill();
   ScrollTrigger.getById('portrait-fade-out')?.kill();
@@ -67,8 +60,6 @@ export function setPortraitTimeline() {
     const heroChar = document.querySelector('.character-container') as HTMLElement | null;
     const stagePortrait = document.querySelector('.about-stage-portrait') as HTMLElement | null;
 
-    // Exact scroll-invariant target rect so fixed Hero portrait lands precisely onto the
-    // inside-box `.about-stage-portrait`, then hands off cleanly so it NEVER escapes the box.
     const getIntroTarget = () => {
       const aboutEl = document.getElementById('about');
       const heroImg = document.querySelector('.hero-portrait-img') as HTMLElement | null;
@@ -112,7 +103,6 @@ export function setPortraitTimeline() {
       setHandoff(false);
     }
 
-    // 1. Giant `PORTFOLIO` wordmark drifts upward & dissolves smoothly on scroll
     const wordmarkTl = gsap.to('.hero-wordmark', {
       y: -90,
       scale: 0.94,
@@ -128,9 +118,6 @@ export function setPortraitTimeline() {
       },
     });
 
-    // 2. Hero -> `Intro` pixel-exact glide + seamless handoff to the inside-box portrait
-    //    Once handed off, the portrait stays strictly clipped inside `.about-portrait-stage`
-    //    and scrolls smoothly upward and away with `Intro` (never touching marquee or `ENGINEER.`).
     const glideTl = gsap.timeline({
       scrollTrigger: {
         id: 'portrait-tl1',
@@ -199,7 +186,6 @@ export function setPortraitTimeline() {
         0.04
       );
 
-    // 3. `Intro` right-column content glides cleanly in beside the portrait stage
     const aboutIn = gsap.fromTo(
       '.about-me',
       { opacity: 0, y: 42 },
@@ -218,7 +204,6 @@ export function setPortraitTimeline() {
       }
     );
 
-    // Sync initial handoff state cleanly if user reloads or jumps mid-page
     const aboutInitTop = document.getElementById('about')?.getBoundingClientRect().top ?? 9999;
     setHandoff(aboutInitTop <= window.innerHeight * 0.06);
 
@@ -247,7 +232,16 @@ export function setAllTimeline() {
     }
   });
 
-  const stageIds = ['education', 'what-i-do', 'work', 'credentials', 'leadership', 'skills', 'contact'] as const;
+  const stageIds = [
+    'education',
+    'what-i-do',
+    'work',
+    'credentials',
+    'leadership',
+    'skills',
+    'arcade',
+    'contact',
+  ] as const;
   stageIds.forEach((id, idx) => {
     const el = document.getElementById(id);
     if (!el) return;

@@ -11,7 +11,7 @@ interface FloatTileItem {
   tabletShow?: boolean;
   mobileShow?: boolean;
   depth: number;
-  tilt: number; // resting Z angle for dynamic zero-gravity feel
+  tilt: number;
   scatterX: number;
   scatterY: number;
   scatterZ: number;
@@ -21,7 +21,6 @@ interface FloatTileItem {
 }
 
 const FLOAT_TILES: FloatTileItem[] = [
-  // Left Flank (5 floating frosted-glass tech tiles)
   {
     id: 'java',
     tag: 'JAVA',
@@ -103,7 +102,6 @@ const FLOAT_TILES: FloatTileItem[] = [
     duration: 4.6,
   },
 
-  // Right Flank (5 floating frosted-glass tech tiles)
   {
     id: 'python',
     tag: 'PYTHON',
@@ -304,13 +302,11 @@ function FloatingTechTile({
             boxShadow: `inset 0 1px 0 rgba(255,255,255,0.22), 0 18px 36px -14px rgba(0,0,0,0.9), 0 0 26px -10px ${meta.color}55`,
           }}
         >
-          {/* Corner micro-accent dot */}
           <span
             aria-hidden="true"
             className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full opacity-80"
             style={{ backgroundColor: meta.color, boxShadow: `0 0 8px ${meta.color}` }}
           />
-          {/* Subtle corner hairline bracket */}
           <span
             aria-hidden="true"
             className="pointer-events-none absolute left-1.5 top-1.5 h-1.5 w-1.5 border-l border-t border-white/35"
@@ -330,10 +326,6 @@ function FloatingTechTile({
   );
 }
 
-/**
- * 3D Zero-Gravity Floating Frosted-Glass Tech Tiles assembling from deep 3D space
- * around Deepak's portrait when the loading screen opens.
- */
 export function HeroLogoOrbit() {
   const { isLoading } = useLoading();
   const shouldReduceMotion = Boolean(useReducedMotion());

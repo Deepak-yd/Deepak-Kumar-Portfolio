@@ -106,7 +106,6 @@ main {
   position: relative;
 }
 
-/* Full-width centered editorial container across Phone, Tablet & Laptop */
 .section-container {
   width: var(--cWidth);
   max-width: var(--cMaxWidth);
@@ -145,7 +144,6 @@ main {
   will-change: transform, opacity;
 }
 
-/* Luminous pearl-violet-cyan gradient headings harmonized with hero galaxy */
 .metal-text {
   background: linear-gradient(118deg, #ffffff 0%, #e4e4e7 30%, #c4b5fd 65%, #7dd3fc 100%);
   -webkit-background-clip: text;
@@ -160,7 +158,6 @@ main {
   color: transparent;
 }
 
-/* Section-matched main text gradients echoing each section's cursor & galaxy palette */
 .grad-intro {
   background: linear-gradient(115deg, #ffffff 0%, #e2e8f0 40%, #93c5fd 76%, #c4b5fd 100%);
   -webkit-background-clip: text;
@@ -224,7 +221,6 @@ main {
   color: transparent;
 }
 
-/* Infinite Monochrome Marquee (Intro Tech Strip) */
 @keyframes marqueeScroll {
   0% {
     transform: translate3d(0, 0, 0);
@@ -270,7 +266,6 @@ main {
   scrollbar-width: none;
 }
 
-/* Clean Matte Obsidian Glass Primitives (subtle borders, zero neon rainbow blur) */
 .liquid-glass {
   background: rgba(13, 14, 17, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -322,7 +317,6 @@ main {
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Monochrome Architectural Stage (All sections below Hero) */
 .post-about-stage {
   --stage-bg: #07080a;
   --stage-surface: #0d0e11;
@@ -394,7 +388,6 @@ main {
   }
 }
 
-/* Print / Save-as-PDF Styles for Interactive Web Resume Modal */
 @media print {
   body {
     background: #ffffff !important;

@@ -192,10 +192,6 @@ function getCardMotionKeyframes(mode: StageMotionMode, idx: number, isDesktop: b
   }
 }
 
-/**
- * Hero-Linked Telemetry Pointer Bus with Multi-Directional 3D Choreography
- * (`rise3d`, `cascade`, `deck`, `zoomburst`, `flip3d`, `converge`, `orbital`).
- */
 export function HeroStageRail({
   idPrefix,
   kicker,
@@ -221,7 +217,6 @@ export function HeroStageRail({
       const spine = root.querySelector('.hps-spine');
       const rows = gsap.utils.toArray<HTMLElement>('.hps-row', root);
 
-      // 1. Hero Origin Hub + Master Pointer Beam draw gracefully as section enters
       const headTl = gsap.timeline({
         scrollTrigger: {
           id: `${idPrefix}-hero-head`,
@@ -258,7 +253,6 @@ export function HeroStageRail({
         );
       }
 
-      // 2. Vertical distribution spine draws down smoothly in sync with scroll travel
       if (spine) {
         gsap.fromTo(
           spine,
@@ -279,8 +273,6 @@ export function HeroStageRail({
         );
       }
 
-      // 3. Each branch pointer + card orbits smoothly around Hero star on scroll:
-      // Generous orbital swing-in (top 98% -> top 62%) -> reading lock (top 62% -> 28%) -> upper orbit revolve
       rows.forEach((row, idx) => {
         const node = row.querySelector('.hps-node');
         const branch = row.querySelector('.hps-branch');
@@ -298,7 +290,6 @@ export function HeroStageRail({
           },
         });
 
-        // Entry orbital swing (0.00 -> 0.36 = top 98% -> top 62%)
         if (node) {
           rowTl.fromTo(
             node,
@@ -343,7 +334,6 @@ export function HeroStageRail({
               },
               0.02
             )
-            // Generous focused reading plateau so all cards are crystal visible before exit
             .to(
               card,
               {
@@ -353,7 +343,6 @@ export function HeroStageRail({
               },
               isDesktop ? 0.3 : 0.22
             )
-            // Distinct 3D depth/vertical exit near viewport top
             .to(
               card,
               {
@@ -374,7 +363,6 @@ export function HeroStageRail({
 
   return (
     <div ref={railRef} className={`flex flex-col lg:flex-row items-stretch lg:items-start w-full ${className}`}>
-      {/* Mobile Compact Header Node above Spine */}
       <div aria-hidden="true" className="flex lg:hidden items-center gap-2 mb-2 pl-0.5">
         <div className="hps-origin relative flex h-4 w-4 items-center justify-center shrink-0">
           <span className="h-2 w-2 rounded-full bg-[#22d3ee] shadow-[0_0_10px_rgba(34,211,238,0.9)]" />
@@ -385,7 +373,6 @@ export function HeroStageRail({
         </span>
       </div>
 
-      {/* Desktop Left Solar Origin Hub & Master Orbit Beam coming from docked Hero */}
       <div
         aria-hidden="true"
         className="hidden lg:flex items-center shrink-0 pt-[26px]"
@@ -410,7 +397,6 @@ export function HeroStageRail({
         </div>
       </div>
 
-      {/* Vertical Telemetry Spine + Listed Rows (Desktop & Mobile) */}
       <div className="relative flex-1 min-w-0 flex flex-col gap-3 sm:gap-3.5 pl-1.5 sm:pl-2 lg:pl-0">
         <div
           aria-hidden="true"
@@ -432,9 +418,6 @@ interface HeroStageRowProps {
   className?: string;
 }
 
-/**
- * Single row connected to the vertical telemetry spine via a glowing colored pointer arm.
- */
 export function HeroStageRow({
   accent = '#22d3ee',
   children,

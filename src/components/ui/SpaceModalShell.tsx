@@ -76,9 +76,6 @@ interface SpaceModalShellProps {
   children: React.ReactNode;
 }
 
-/**
- * Shared Space-Tech Orbital Telemetry Pop-Up Modal shell used across all detail pop-ups.
- */
 export function SpaceModalShell({
   open,
   onClose,
@@ -116,13 +113,11 @@ export function SpaceModalShell({
             onClick={(e) => e.stopPropagation()}
             className={`space-tech-modal relative flex max-h-[90dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border-[1.5px] pb-[env(safe-area-inset-bottom,0px)] ${t.border} ${t.glow}`}
           >
-            {/* Top Orbital Scanning Line */}
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-x-10 top-0 h-[2px] bg-gradient-to-r from-transparent ${t.beam} to-transparent`}
             />
 
-            {/* HUD Corner Reticles */}
             <span
               aria-hidden="true"
               className={`pointer-events-none absolute left-3 top-3 h-2.5 w-2.5 border-l-2 border-t-2 ${t.reticle}`}
@@ -140,7 +135,6 @@ export function SpaceModalShell({
               className={`pointer-events-none absolute right-3 bottom-3 h-2.5 w-2.5 border-r-2 border-b-2 ${t.reticle} hidden sm:block`}
             />
 
-            {/* Header */}
             <div className="shrink-0 border-b border-white/12 bg-[#0a0b0e]/95 px-6 py-5 sm:px-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3.5 min-w-0">
@@ -181,7 +175,6 @@ export function SpaceModalShell({
               {subHeader && <div className="mt-4">{subHeader}</div>}
             </div>
 
-            {/* Scrollable Body */}
             <div className="overflow-y-auto p-6 sm:p-7 space-y-5 text-slate-100">{children}</div>
           </motion.div>
         </motion.div>

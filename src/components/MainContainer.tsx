@@ -1,6 +1,7 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PropsWithChildren, useEffect, useState } from 'react';
 import About from './About';
+import ArcadeGame from './ArcadeGame';
 import { CommandPalette } from './CommandPalette';
 import Contact from './Contact';
 import CredentialsSection from './CredentialsSection';
@@ -16,6 +17,7 @@ import TechStack from './TechStack';
 import { WebResumeModal } from './WebResumeModal';
 import WhatIDo from './WhatIDo';
 import Work from './Work';
+import { useTheme } from '../context/ThemeProvider';
 import setSplitText from './utils/splitText';
 
 const MainContainer = ({ children }: PropsWithChildren) => {
@@ -24,6 +26,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
   );
   const [commandOpen, setCommandOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     let lastWidth = window.innerWidth;
@@ -71,8 +74,8 @@ const MainContainer = ({ children }: PropsWithChildren) => {
       <CommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
-        theme="dark"
-        onToggleTheme={() => {}}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
       {isDesktopView && children}
       <div id="smooth-wrapper">
@@ -88,6 +91,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
               <CredentialsSection />
               <Leadership />
               <TechStack />
+              <ArcadeGame />
               <Contact />
             </div>
           </div>

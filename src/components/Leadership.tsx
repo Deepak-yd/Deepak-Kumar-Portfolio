@@ -36,7 +36,6 @@ const Leadership = () => {
         </div>
 
         <div className="section-container relative z-10">
-          {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-10 border-b border-white/10">
             <div>
               <span className="stage-eyebrow">
@@ -52,7 +51,6 @@ const Leadership = () => {
             </div>
           </div>
 
-          {/* Separated Leadership Feature Cards */}
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {LEADERSHIP_ITEMS.map((item, idx) => (
               <motion.button
@@ -61,7 +59,7 @@ const Leadership = () => {
                 onClick={() => setActiveItem(item)}
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.64, delay: idx * 0.08, ease: REVEAL_EASE }}
                 className="lead-card group text-left"
               >

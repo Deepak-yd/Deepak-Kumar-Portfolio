@@ -128,6 +128,27 @@
   color: #ffffff;
 }
 
+.nav-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f4f5;
+  cursor: pointer;
+  transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, transform 0.2s ease;
+}
+
+.nav-theme-btn:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transform: rotate(12deg);
+}
+
 @media only screen and (max-width: 1024px) {
   .header {
     background: linear-gradient(

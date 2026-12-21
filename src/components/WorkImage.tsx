@@ -118,7 +118,6 @@ const WorkImage = ({
         )}
       </div>
 
-      {/* Direct Recruiter Actions Row */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-cyan-200/10 pt-3.5 text-xs">
         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#67e8f9] group-hover:text-white transition-colors">
           Inspect System Architecture <ArrowUpRight className="h-3.5 w-3.5" />

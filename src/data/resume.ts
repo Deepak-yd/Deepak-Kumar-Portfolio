@@ -86,7 +86,15 @@ export interface CertificationItem {
   verified: boolean;
   isPlaceholder?: boolean;
   imagePath?: string;
+  pdfUrl?: string;
+  secondaryPdfLabel?: string;
+  secondaryPdfUrl?: string;
   verifyUrl?: string;
+  secondaryVerifyLabel?: string;
+  secondaryVerifyUrl?: string;
+  issueDate?: string;
+  credentialId?: string;
+  scoreOrGrade?: string;
   hoverHint: string;
   summary: string;
   skills: string[];
@@ -107,7 +115,7 @@ export const PROFILE = {
   githubUrl: 'https://github.com/Deepak-yd',
   linkedinHandle: 'linkedin.com/in/deepak-kumar-707a07339',
   linkedinUrl: 'https://www.linkedin.com/in/deepak-kumar-707a07339',
-  credlyUrl: 'https://www.linkedin.com/in/deepak-kumar-707a07339',
+  credlyUrl: 'https://www.credly.com/users/deepak-kumar.31114',
   availability: 'Seeking Software Engineering Internship & New Graduate Opportunities',
   summary:
     'Computer Science & Engineering undergraduate specializing in Cloud Engineering at KL University, Vaddeswaram, Andhra Pradesh (2024–2028). Passionate about full-stack engineering, distributed backend architecture, cloud infrastructure, and AI-powered software systems using Java, Spring Boot, Python, React.js, and PostgreSQL.',
@@ -312,7 +320,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     accentFrom: 'from-violet-500/25',
     accentTo: 'to-cyan-500/20',
-    githubUrl: 'https://github.com/Deepak-yd',
+    githubUrl: 'https://github.com/Deepak-yd/Nexus-Hub',
   },
   {
     id: 'docuvault-ai',
@@ -394,7 +402,7 @@ export const PROJECTS: ProjectItem[] = [
     accentFrom: 'from-amber-500/25',
     accentTo: 'to-rose-500/20',
     githubUrl: 'https://github.com/Deepak-yd/zippy',
-    liveUrl: 'https://zippy-frontend-main.vercel.app',
+    liveUrl: 'https://zippy-frontend-main.vercel.app/',
   },
 ];
 
@@ -481,6 +489,140 @@ export const TIMELINE: CareerEntry[] = [...LEADERSHIP_ITEMS, ...EDUCATION_ITEMS]
 
 export const CERTIFICATIONS: CertificationItem[] = [
   {
+    id: 'aws-cloud-practitioner',
+    title: 'AWS Certified Cloud Practitioner (CLF-C02)',
+    issuer: 'Amazon Web Services (AWS)',
+    badgeKey: 'aws',
+    tag: 'Score: 981/1000',
+    verified: true,
+    pdfUrl: '/certificates/aws-cloud-practitioner-cert.pdf',
+    secondaryPdfLabel: 'Score Report PDF',
+    secondaryPdfUrl: '/certificates/aws-cloud-practitioner-score.pdf',
+    issueDate: 'July 25, 2026 – July 25, 2029',
+    credentialId: '1107932495d947ffb1a727b049e3423d · AWS06136266',
+    scoreOrGrade: '981 / 1000 (PASS · Cutoff 700)',
+    verifyUrl: 'https://aws.amazon.com/verification',
+    secondaryVerifyLabel: 'View on Credly',
+    secondaryVerifyUrl: 'https://www.credly.com/users/deepak-kumar.31114',
+    hoverHint: 'AWS CLF-C02 · Score 981/1000 · Valid till July 2029',
+    summary:
+      'Passed the AWS Certified Cloud Practitioner (CLF-C02) exam with a scaled score of 981/1000 (Reg: 542329962), meeting competencies across Cloud Concepts (24%), Security & Compliance (30%), Cloud Technology & Services (34%), and Billing, Pricing & Support (12%).',
+    skills: ['AWS Cloud', 'IAM & Security', 'Cloud Architecture', 'Pricing & Billing', 'EC2 / S3'],
+  },
+  {
+    id: 'siemens-data-science-2026',
+    title: 'Data Science Master Virtual Internship (8 Weeks)',
+    issuer: 'Siemens Industry Software · AICTE & EduSkills',
+    badgeKey: 'siemens',
+    tag: 'Grade: O',
+    verified: true,
+    imagePath: '/certificates/siemens-data-science-2026.webp',
+    issueDate: 'August – October 2026',
+    credentialId: '4c7e8aed3e8d9537e7b4 · STU687e794e246651753119054',
+    scoreOrGrade: 'Grade O · Outstanding (90–100)',
+    hoverHint: '8-Week Siemens Virtual Internship · Offer Ref C18Y2026M101590639',
+    summary:
+      'Completed the 8-week AICTE–EduSkills Virtual Internship supported by Siemens Industry Software (India) Pvt. Ltd., covering AI/ML problem framing, data engineering, machine learning, model deployment, and RapidMiner AI Hub enterprise operations.',
+    skills: ['Data Science', 'Data Engineering', 'Machine Learning', 'RapidMiner AI Hub', 'Model Deployment'],
+  },
+  {
+    id: 'codec-ai-internship-2026',
+    title: 'Artificial Intelligence Intern (2-Month AICTE & ICAC)',
+    issuer: 'Codec Technologies Pvt. Ltd. · Google for Education Partner',
+    badgeKey: 'codec',
+    tag: 'AI Intern',
+    verified: true,
+    pdfUrl: '/certificates/codec-ai-internship-2026.pdf',
+    issueDate: '28 May 2026 – 28 July 2026',
+    credentialId: 'CORPORATE6759d549ce59e1733940553',
+    hoverHint: '2-Month AICTE & ICAC Approved AI Internship',
+    summary:
+      'Completed a 2-month AICTE & ICAC approved Artificial Intelligence internship program conducted by Codec Technologies Pvt. Ltd. (Google for Education Partner), under the National Internship Portal.',
+    skills: ['Artificial Intelligence', 'Python & ML', 'Applied AI', 'Problem Solving'],
+  },
+  {
+    id: 'ibm-skillsbuild-fe',
+    title: 'Getting Started with Front-End and Web Development',
+    issuer: 'IBM Skills Network · Coursera',
+    badgeKey: 'ibm',
+    tag: 'Oct 2025',
+    verified: true,
+    imagePath: '/badges/ibm-frontend.png',
+    pdfUrl: '/certificates/ibm-coursera-frontend-2025.pdf',
+    secondaryPdfLabel: 'IBM Badge PDF',
+    secondaryPdfUrl: '/certificates/ibm-credly-badge-2025.pdf',
+    issueDate: 'Oct 30, 2025',
+    credentialId: 'VPQYM7AD4MTF',
+    verifyUrl: 'https://www.credly.com/badges/ae82c94c-a0d1-4081-9479-0c57f285a105',
+    secondaryVerifyLabel: 'Coursera Certificate',
+    secondaryVerifyUrl: 'https://coursera.org/verify/VPQYM7AD4MTF',
+    hoverHint: 'IBM Digital Credential · Credly & Coursera Verified',
+    summary:
+      'Authorized by IBM Skills Network and offered through Coursera. Covers semantic HTML5, modern CSS layouts, JavaScript fundamentals, responsive UI engineering, and front-end web standards.',
+    skills: ['HTML5', 'CSS3', 'JavaScript', 'Responsive Web Design'],
+  },
+  {
+    id: 'meta-frontend-dev',
+    title: 'Introduction to Front-End Development',
+    issuer: 'Meta · Coursera',
+    badgeKey: 'meta',
+    tag: 'Nov 2025',
+    verified: true,
+    pdfUrl: '/certificates/meta-coursera-frontend-2025.pdf',
+    issueDate: 'Nov 6, 2025',
+    credentialId: 'JM5I3GJX7Q3Y',
+    verifyUrl: 'https://coursera.org/verify/JM5I3GJX7Q3Y',
+    hoverHint: 'Authorized by Meta · Coursera Verified Certificate',
+    summary:
+      'Authorized by Meta and offered through Coursera. Covers web architecture, core HTML/CSS/JavaScript building blocks, UI frameworks, and responsive front-end development best practices.',
+    skills: ['HTML5', 'CSS3', 'JavaScript', 'UI Frameworks', 'Responsive Design'],
+  },
+  {
+    id: 'cambridge-linguaskill',
+    title: 'Linguaskill General Test (CEFR B1)',
+    issuer: 'Cambridge English · KL University (IA143)',
+    badgeKey: 'cambridge',
+    tag: 'Avg: 157 · B1',
+    verified: true,
+    pdfUrl: '/certificates/cambridge-linguaskill-2025.pdf',
+    issueDate: '20 March 2025',
+    credentialId: 'IA143KLV-Y24-B 32-44 · Candidate 2400031114',
+    scoreOrGrade: 'Avg 157 (B1) · L:157 (B1) · R:162 (B2) · S:160 (B2) · W:149 (B1)',
+    verifyUrl: 'https://results.linguaskill.com',
+    hoverHint: 'CEFR B1 Overall · B2 in Reading & Speaking',
+    summary:
+      'Assessed by Cambridge English Linguaskill General across Listening (157 · B1), Reading (162 · B2), Speaking (160 · B2), and Writing (149 · B1), demonstrating confident workplace and technical English proficiency.',
+    skills: ['Reading B2', 'Speaking B2', 'Listening B1', 'Writing B1'],
+  },
+  {
+    id: 'sih-2025-internal',
+    title: 'Smart India Hackathon 2025 — Internal Round',
+    issuer: "KL University · MDI&E & CIIE (MoE's Innovation Cell · AICTE)",
+    badgeKey: 'sih',
+    tag: 'Hackathon',
+    verified: true,
+    pdfUrl: '/certificates/sih-2025-internal.pdf',
+    issueDate: '2025',
+    hoverHint: 'Certificate of Appreciation · SIH 2025 Internal Round',
+    summary:
+      'Awarded Certificate of Appreciation for actively participating in the Internal Round of Smart India Hackathon 2025 at KL University, contributing innovative software solutions.',
+    skills: ['Smart India Hackathon', 'Innovation', 'Rapid Prototyping', 'Teamwork'],
+  },
+  {
+    id: 'iot-tech-expo-2024',
+    title: 'Meritorious Certificate — IoT Tech Expo 2024',
+    issuer: 'KL University · Dept. of Basic Engineering Sciences – II',
+    badgeKey: 'kl',
+    tag: 'Meritorious',
+    verified: true,
+    imagePath: '/certificates/iot-tech-expo-2024.jpg',
+    issueDate: '2024',
+    hoverHint: 'IoT Tech Expo 2024 · Hardware-Software Integration Award',
+    summary:
+      'Presented in recognition of dedication, commitment, and excellence at the IoT Tech Expo 2024 organized by the Department of Basic Engineering Sciences – II, Freshman Engineering Department, KL University.',
+    skills: ['IoT', 'Embedded Systems', 'Hardware-Software Integration'],
+  },
+  {
     id: 'aicte-eh-internship',
     title: 'Ethical Hacking Virtual Internship',
     issuer: 'AICTE & EduSkills Academy',
@@ -504,61 +646,9 @@ export const CERTIFICATIONS: CertificationItem[] = [
       'Earned verified completion certification demonstrating foundational cybersecurity, threat discovery, and ethical defense practices.',
     skills: ['Cybersecurity', 'System Hardening', 'Security Analysis'],
   },
-  {
-    id: 'ibm-skillsbuild-fe',
-    title: 'Getting Started with Front-End and Web Development',
-    issuer: 'IBM SkillsBuild',
-    badgeKey: 'ibm',
-    tag: 'Verified',
-    verified: true,
-    imagePath: '/badges/ibm-frontend.png',
-    hoverHint: 'IBM Digital Credential · Responsive UI & Web Standards',
-    summary:
-      'Completed IBM SkillsBuild curriculum covering semantic HTML5, modern CSS layouts, JavaScript basics, and accessible web design principles.',
-    skills: ['HTML5', 'CSS3', 'JavaScript', 'Responsive Web Design'],
-  },
-  {
-    id: 'cambridge-linguaskill',
-    title: 'Linguaskill General Test (CEFR B1)',
-    issuer: 'Cambridge English',
-    badgeKey: 'cambridge',
-    tag: 'Verified',
-    verified: true,
-    hoverHint: 'CEFR Level B1 · Reading, Listening, Writing & Speaking',
-    summary:
-      'Assessed by Cambridge English Linguaskill across workplace & technical communication domains, achieving certified CEFR B1 proficiency.',
-    skills: ['Technical Communication', 'CEFR B1 Certified', 'Documentation'],
-  },
 ];
 
-export const CERT_PLACEHOLDERS: CertificationItem[] = [
-  {
-    id: 'slot-add-1',
-    title: 'Add Certificate / Badge',
-    issuer: 'Drop image in public/certificates/',
-    badgeKey: 'aws',
-    tag: 'Slot 01',
-    verified: false,
-    isPlaceholder: true,
-    hoverHint: 'Ready for uploaded badge/certificate image & verify URL',
-    summary:
-      'Modular placeholder slot ready to link an uploaded certificate file (e.g. /certificates/your-cert.png) and official verification URL.',
-    skills: ['Upload Image', 'Add Credential URL'],
-  },
-  {
-    id: 'slot-add-2',
-    title: 'Add Certificate / Badge',
-    issuer: 'Drop image in public/certificates/',
-    badgeKey: 'docker',
-    tag: 'Slot 02',
-    verified: false,
-    isPlaceholder: true,
-    hoverHint: 'Modular certificate card template for cloud or backend credentials',
-    summary:
-      'Drop your badge or PDF snapshot into public/certificates/ and register its filename inside src/data/resume.ts to display it here.',
-    skills: ['Cloud / DevOps', 'Backend Credential'],
-  },
-];
+export const CERT_PLACEHOLDERS: CertificationItem[] = [];
 
 export const COURSEWORK = [
   'Data Structures',

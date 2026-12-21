@@ -33,7 +33,6 @@ const Landing = ({ children }: PropsWithChildren) => {
       const targetWidth = Math.max(0, wrap.clientWidth - padX) * 0.975;
       if (!targetWidth) return;
 
-      // Sum untransformed child offsetWidths + flex gaps so per-letter assembly transforms never skew sizing
       const refSize = 200;
       text.style.fontSize = `${refSize}px`;
       const letters = text.children;
@@ -50,7 +49,6 @@ const Landing = ({ children }: PropsWithChildren) => {
       const fitted = Math.max(48, (targetWidth / measured) * refSize);
       text.style.fontSize = `${fitted.toFixed(2)}px`;
 
-      // Compute vertical scale inside safe zone between navbar and bottom copy row
       const width = window.innerWidth;
       const isDesktop = width > 1024;
       const isTablet = width >= 640 && width <= 1024;
@@ -83,7 +81,6 @@ const Landing = ({ children }: PropsWithChildren) => {
 
   return (
     <section className="landing-section" id="landingDiv">
-      {/* Soft Studio Keylight Glow (keeps galaxy spiral clean with zero stiff circular wireframe rings) */}
       <div className="hero-radar-rings" aria-hidden="true">
         <motion.span
           className="hero-studio-glow"
@@ -93,10 +90,8 @@ const Landing = ({ children }: PropsWithChildren) => {
         />
       </div>
 
-      {/* Python-Simulated Logarithmic Spiral Galaxy Animation */}
       <HeroBackgroundCanvas />
 
-      {/* Centered Stage Wrapper: keeps `PORTFOLIO`, 3D logo medallions & portrait locked together */}
       <div className="hero-stage-center">
         <div
           className="hero-wordmark"
@@ -171,7 +166,6 @@ const Landing = ({ children }: PropsWithChildren) => {
           </span>
         </div>
 
-        {/* Inline Portrait Slot on Mobile/Tablet (matches MainContainer > 1024px breakpoint) */}
         {children && (
           <div className="hero-mobile-portrait-slot">
             {children}
@@ -179,7 +173,6 @@ const Landing = ({ children }: PropsWithChildren) => {
         )}
       </div>
 
-      {/* Bottom Copy Row (assembles cleanly from left & right edges above bottom dock) */}
       <div className="landing-container">
         <motion.div
           className="landing-intro"

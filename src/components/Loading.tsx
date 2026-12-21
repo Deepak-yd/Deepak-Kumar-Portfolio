@@ -11,7 +11,6 @@ const Loading = ({ percent }: { percent: number }) => {
 
   const clampedPercent = Math.min(Math.max(percent, 0), 100);
 
-  // Step 1: At 100%, switch text to "Open" and transition immediately into the main page
   useEffect(() => {
     if (clampedPercent < 100) return;
 
@@ -29,7 +28,6 @@ const Loading = ({ percent }: { percent: number }) => {
     };
   }, [clampedPercent]);
 
-  // Step 2: Reveal main page immediately and unmount the preloader right after fade-out
   useEffect(() => {
     if (!clicked) return;
 

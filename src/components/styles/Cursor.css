@@ -33,7 +33,6 @@
   opacity: 1;
 }
 
-/* Pure soft glowing aura (no border / no circle outline) */
 .cursor-aura {
   width: 240px;
   height: 240px;
@@ -48,7 +47,6 @@
   transition: opacity 0.35s ease, background 0.35s ease;
 }
 
-/* Invisible label anchor — circle border & outer ring removed completely */
 .cursor-ring {
   --ringW: 1px;
   --ringH: 1px;
@@ -80,7 +78,6 @@
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* Glowing starlight core dot */
 .cursor-dot {
   width: 8px;
   height: 8px;
@@ -98,7 +95,6 @@
     opacity 0.2s ease;
 }
 
-/* Smooth glowing comet trail dots */
 .cursor-trail {
   width: 6px;
   height: 6px;
@@ -108,11 +104,6 @@
   transition: background-color 0.28s ease, box-shadow 0.28s ease, opacity 0.2s ease;
 }
 
-/* =====================================================================
-   SECTION-COLORED GLOW PALETTES (NO CIRCLES / NO BOXES)
-   ===================================================================== */
-
-/* 1. HERO — Cyan & Violet Starlight Glow */
 .cursor-layer[data-section="hero"] .cursor-aura {
   background: radial-gradient(
     circle,
@@ -126,7 +117,6 @@
   box-shadow: 0 0 12px rgba(125, 211, 252, 0.78);
 }
 
-/* 2. ABOUT / INTRO — Soft Pearl White Glow */
 .cursor-layer[data-section="about"] .cursor-aura {
   background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 72%);
 }
@@ -138,7 +128,6 @@
   box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
 }
 
-/* 3. EDUCATION — Warm Golden Amber Glow */
 .cursor-layer[data-section="career"] .cursor-aura {
   background: radial-gradient(circle, rgba(250, 204, 21, 0.24) 0%, transparent 72%);
 }
@@ -151,7 +140,6 @@
   box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
 }
 
-/* 4. CRAFT / WHAT I DO — Electric Sky-Cyan Glow */
 .cursor-layer[data-section="craft"] .cursor-aura {
   background: radial-gradient(circle, rgba(56, 189, 248, 0.26) 0%, transparent 72%);
 }
@@ -164,7 +152,6 @@
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
 }
 
-/* 5. SELECTED WORK — Crisp Pearl-Violet Glow */
 .cursor-layer[data-section="work"] .cursor-aura {
   background: radial-gradient(
     circle,
@@ -178,7 +165,6 @@
   box-shadow: 0 0 10px rgba(196, 181, 253, 0.6);
 }
 
-/* 6. LEADERSHIP — Violet Glow */
 .cursor-layer[data-section="leadership"] .cursor-aura {
   background: radial-gradient(circle, rgba(167, 139, 250, 0.28) 0%, transparent 72%);
 }
@@ -191,7 +177,6 @@
   box-shadow: 0 0 12px rgba(167, 139, 250, 0.8);
 }
 
-/* 7. TECHNICAL SKILLS — Emerald & Cyan Glow */
 .cursor-layer[data-section="skills"] .cursor-aura {
   background: radial-gradient(
     circle,
@@ -209,7 +194,23 @@
   box-shadow: 0 0 12px rgba(74, 222, 128, 0.78);
 }
 
-/* 8. CERTIFICATIONS — Mint Emerald Glow */
+.cursor-layer[data-section="arcade"] .cursor-aura {
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.26) 0%,
+    rgba(129, 140, 248, 0.14) 44%,
+    transparent 72%
+  );
+}
+.cursor-layer[data-section="arcade"] .cursor-dot {
+  background: #e0f2fe;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.98), 0 0 30px rgba(129, 140, 248, 0.68);
+}
+.cursor-layer[data-section="arcade"] .cursor-trail {
+  background: rgba(56, 189, 248, calc(0.7 - var(--trail-i, 0) * 0.12));
+  box-shadow: 0 0 12px rgba(129, 140, 248, 0.8);
+}
+
 .cursor-layer[data-section="certs"] .cursor-aura {
   background: radial-gradient(circle, rgba(52, 211, 153, 0.24) 0%, transparent 72%);
 }
@@ -222,7 +223,6 @@
   box-shadow: 0 0 12px rgba(52, 211, 153, 0.75);
 }
 
-/* 9. CONTACT — Warm Rose-Violet Glow */
 .cursor-layer[data-section="contact"] .cursor-aura {
   background: radial-gradient(
     circle,
@@ -239,10 +239,6 @@
   background: rgba(251, 113, 133, calc(0.68 - var(--trail-i, 0) * 0.12));
   box-shadow: 0 0 12px rgba(251, 113, 133, 0.75);
 }
-
-/* =====================================================================
-   INTERACTIVE HOVER STATES (GLOW BOOST + FLOATING LABEL, NO CIRCLES)
-   ===================================================================== */
 
 .cursor-layer[data-target="button"] .cursor-dot,
 .cursor-layer[data-target="link"] .cursor-dot {
@@ -276,7 +272,6 @@
   opacity: 0 !important;
 }
 
-/* Click glow burst (soft radial light pulse, no hard circle border) */
 .cursor-layer.is-pressed .cursor-dot {
   width: 13px;
   height: 13px;
@@ -304,6 +299,9 @@
 }
 .cursor-ripple--skills {
   background: radial-gradient(circle, rgba(220, 252, 231, 0.85) 0%, rgba(74, 222, 128, 0.42) 52%, transparent 72%);
+}
+.cursor-ripple--arcade {
+  background: radial-gradient(circle, rgba(224, 242, 254, 0.88) 0%, rgba(56, 189, 248, 0.45) 52%, transparent 72%);
 }
 .cursor-ripple--certs {
   background: radial-gradient(circle, rgba(209, 250, 229, 0.85) 0%, rgba(52, 211, 153, 0.42) 52%, transparent 72%);

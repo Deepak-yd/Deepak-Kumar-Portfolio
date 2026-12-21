@@ -53,9 +53,6 @@ interface SpatialChassisProps {
   variant?: 'default' | 'blueprint';
 }
 
-/**
- * Clean executive dual-surface container panel tailored for corporate recruiter readability.
- */
 export function SpatialChassis({
   children,
   className = '',
@@ -98,9 +95,6 @@ interface SpotlightCardBaseProps {
   ariaLabel?: string;
 }
 
-/**
- * Understated executive card surface with subtle cursor-following border sheen.
- */
 export const SpotlightCard = React.forwardRef<HTMLElement, SpotlightCardBaseProps>(
   function SpotlightCard(
     {

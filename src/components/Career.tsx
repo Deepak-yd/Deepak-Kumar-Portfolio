@@ -77,7 +77,6 @@ const Career = () => {
             </div>
           </div>
 
-          {/* Minimalist Hairline Timeline Rows matching video 00:13 */}
           <div className="border-t border-white/14">
             {entries.map((item) => {
               const isEdu = item.type === 'Education';

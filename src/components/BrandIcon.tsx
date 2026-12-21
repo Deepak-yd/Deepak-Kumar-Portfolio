@@ -14,6 +14,7 @@ import {
   SiC,
   SiCodechef,
   SiCodeforces,
+  SiCoursera,
   SiCplusplus,
   SiDocker,
   SiFastapi,
@@ -26,11 +27,13 @@ import {
   SiJsonwebtokens,
   SiLeetcode,
   SiLinux,
+  SiMeta,
   SiMysql,
   SiPostgresql,
   SiPostman,
   SiPython,
   SiReact,
+  SiSiemens,
   SiSpringboot,
   SiSpringsecurity,
   SiTailwindcss,
@@ -44,7 +47,6 @@ export interface BrandMeta {
 }
 
 const BRAND_MAP: Record<string, BrandMeta> = {
-  // Coding Platforms
   leetcode: {
     color: '#FFA116',
     render: (cls) => <SiLeetcode className={cls} style={{ color: '#FFA116' }} />,
@@ -62,7 +64,6 @@ const BRAND_MAP: Record<string, BrandMeta> = {
     render: (cls) => <SiHackerrank className={cls} style={{ color: '#00EA64' }} />,
   },
 
-  // Programming Languages
   java: {
     color: '#F89820',
     render: (cls) => <FaJava className={cls} style={{ color: '#F89820' }} />,
@@ -92,7 +93,6 @@ const BRAND_MAP: Record<string, BrandMeta> = {
     render: (cls) => <Database className={cls} style={{ color: '#38BDF8' }} />,
   },
 
-  // Frameworks & Web
   'react.js': {
     color: '#61DAFB',
     render: (cls) => <SiReact className={cls} style={{ color: '#61DAFB' }} />,
@@ -134,7 +134,6 @@ const BRAND_MAP: Record<string, BrandMeta> = {
     render: (cls) => <SiFastapi className={cls} style={{ color: '#2DD4BF' }} />,
   },
 
-  // Databases & Cloud
   postgresql: {
     color: '#4169E1',
     render: (cls) => <SiPostgresql className={cls} style={{ color: '#60A5FA' }} />,
@@ -164,7 +163,6 @@ const BRAND_MAP: Record<string, BrandMeta> = {
     render: (cls) => <SiLinux className={cls} style={{ color: '#FACC15' }} />,
   },
 
-  // Developer Platforms & Tools
   git: {
     color: '#F05032',
     render: (cls) => <SiGit className={cls} style={{ color: '#F97316' }} />,
@@ -190,7 +188,6 @@ const BRAND_MAP: Record<string, BrandMeta> = {
     render: (cls) => <SiApachemaven className={cls} style={{ color: '#F472B6' }} />,
   },
 
-  // Project / Cert Badges
   iot: {
     color: '#34D399',
     render: (cls) => <Cpu className={cls} style={{ color: '#34D399' }} />,
@@ -247,33 +244,81 @@ const BRAND_MAP: Record<string, BrandMeta> = {
     ),
   },
   ibm: {
-    color: '#38BDF8',
+    color: '#0F62FE',
     render: (cls) => (
-      <svg viewBox="0 0 24 24" className={cls} fill="none" aria-hidden="true">
-        <rect x="3" y="5" width="18" height="2.2" rx="0.8" fill="#38BDF8" />
-        <rect x="5" y="8.6" width="14" height="2.2" rx="0.8" fill="#60A5FA" />
-        <rect x="3" y="12.2" width="18" height="2.2" rx="0.8" fill="#38BDF8" />
-        <rect x="5" y="15.8" width="14" height="2.2" rx="0.8" fill="#93C5FD" />
+      <svg viewBox="0 0 64 26" className={cls} fill="none" aria-hidden="true">
+        <path
+          fill="#38BDF8"
+          d="M0 1h12v2.2H0zm0 3.6h12v2.2H0zm2.4 3.6h7.2v2.2H2.4zm0 3.6h7.2V14H2.4zm0 3.6h7.2v2.2H2.4zM0 19h12v2.2H0zm0 3.6h12v2.2H0zM15 1h16.5c2 0 3.5.7 4.4 2.2H15zm0 3.6h22.2v2.2H15zm2.4 3.6h7.2v2.2h-7.2zm12.8 0h7.4c-.3 1-.9 1.7-1.8 2.2h-5.6zm-12.8 3.6h17.8c1.4.4 2.3 1.1 2.8 2.2H17.4zm0 3.6h7.2v2.2h-7.2zm12.8 0h7.8v2.2h-7.8zM15 19h22.6c-.4 1-1.1 1.7-2 2.2H15zm0 3.6h16.5c1.8 0 3.2-.6 4.1-1.8H15zM41 1h8.8l1.2 2.2H41zm13.2 0H63v2.2h-8.8zM41 4.6h10.2l1.2 2.2H41zm11.6 0H63v2.2H52.6zM43.2 8.2h6.6l.9 2.2h-7.5zm10.6 0h7.2v2.2h-7.2zm-10.6 3.6h17.8v2.2H43.2zm0 3.6h7.2v2.2h-7.2zm10.6 0h7.2v2.2h-7.2zM41 19h9.4v2.2H41zm13.4 0H63v2.2h-8.6zM41 22.6h9.4v2.2H41zm13.4 0H63v2.2h-8.6z"
+        />
       </svg>
     ),
   },
+  coursera: {
+    color: '#0056D2',
+    render: (cls) => <SiCoursera className={cls} style={{ color: '#38BDF8' }} />,
+  },
   cambridge: {
-    color: '#FBBF24',
+    color: '#DC2626',
     render: (cls) => (
       <svg viewBox="0 0 24 24" className={cls} fill="none" aria-hidden="true">
         <path
-          d="M5 4.5h14v7.2c0 4.6-3.1 7.9-7 9.8-3.9-1.9-7-5.2-7-9.8V4.5z"
+          d="M4.5 3.5h15v8.2c0 5-3.2 8.1-7.5 9.8-4.3-1.7-7.5-4.8-7.5-9.8V3.5z"
+          fill="#7F1D1D"
           stroke="#FBBF24"
-          strokeWidth="1.8"
-          fill="rgba(251,191,36,0.12)"
+          strokeWidth="1.5"
         />
-        <path
-          d="M9 11.5h6M12 8.5v6"
-          stroke="#FDE68A"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
+        <path d="M12 4.5v16M5.5 11.2h13" stroke="#FDE68A" strokeWidth="1.6" />
+        <rect x="6.8" y="5.8" width="3.5" height="3.5" rx="0.6" fill="#F59E0B" opacity="0.85" />
+        <rect x="13.7" y="5.8" width="3.5" height="3.5" rx="0.6" fill="#F59E0B" opacity="0.85" />
+        <circle cx="8.5" cy="14.5" r="1.4" fill="#FDE68A" />
+        <circle cx="15.5" cy="14.5" r="1.4" fill="#FDE68A" />
       </svg>
+    ),
+  },
+  meta: {
+    color: '#0081FB',
+    render: (cls) => <SiMeta className={cls} style={{ color: '#38BDF8' }} />,
+  },
+  siemens: {
+    color: '#009999',
+    render: (cls) => <SiSiemens className={cls} style={{ color: '#2DD4BF' }} />,
+  },
+  codec: {
+    color: '#0EA5E9',
+    render: (cls) => (
+      <svg viewBox="0 0 24 24" className={cls} fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.2" stroke="#38BDF8" strokeWidth="1.5" fill="rgba(14,165,233,0.12)" />
+        <ellipse cx="12" cy="12" rx="4.4" ry="9.2" stroke="#0EA5E9" strokeWidth="1.2" />
+        <ellipse cx="12" cy="12" rx="9.2" ry="4" stroke="#7DD3FC" strokeWidth="1.1" />
+        <path d="M12 2.8v18.4" stroke="#38BDF8" strokeWidth="1.1" />
+      </svg>
+    ),
+  },
+  sih: {
+    color: '#F97316',
+    render: (cls) => (
+      <svg viewBox="0 0 24 24" className={cls} fill="none" aria-hidden="true">
+        <path
+          d="M12 2.6a6.2 6.2 0 0 0-3.8 11.1c.7.5 1.2 1.3 1.3 2.2h5c.1-.9.6-1.7 1.3-2.2A6.2 6.2 0 0 0 12 2.6z"
+          fill="rgba(249,115,22,0.18)"
+          stroke="#FB923C"
+          strokeWidth="1.6"
+        />
+        <path d="M9.6 18.2h4.8M10.2 20.8h3.6" stroke="#FBBF24" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M12 6.2v4.6M9.8 8.5h4.4" stroke="#22C55E" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  kl: {
+    color: '#E11D48',
+    render: (cls) => (
+      <img
+        src="/images/edu/kl-university.png"
+        alt="KL University"
+        className={`${cls} rounded-md bg-white object-contain p-0.5`}
+        draggable={false}
+      />
     ),
   },
 };
@@ -285,6 +330,11 @@ export function getBrandMeta(name: string): BrandMeta {
   if (key.includes('eduskills')) return BRAND_MAP.eduskills;
   if (key.includes('ibm')) return BRAND_MAP.ibm;
   if (key.includes('cambridge')) return BRAND_MAP.cambridge;
+  if (key.includes('meta')) return BRAND_MAP.meta;
+  if (key.includes('siemens')) return BRAND_MAP.siemens;
+  if (key.includes('codec')) return BRAND_MAP.codec;
+  if (key.includes('sih')) return BRAND_MAP.sih;
+  if (key === 'kl' || key.includes('klu')) return BRAND_MAP.kl;
   return {
     color: '#C2A4FF',
     render: (cls) => <FileCode2 className={cls} style={{ color: '#C2A4FF' }} />,

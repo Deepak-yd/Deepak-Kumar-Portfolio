@@ -1,9 +1,3 @@
-/**
- * Global SVG Optical Refraction Filters powering REAL Liquid Glass containers.
- * Uses the Python-generated rounded-squircle convex meniscus displacement map
- * (/images/liquid-glass-map.png) so background cosmic nebula ribbons and stars
- * physically bend around the curved glass bezel — zero flat muddy CSS blur!
- */
 export function LiquidGlassDefs() {
   return (
     <svg
@@ -18,7 +12,6 @@ export function LiquidGlassDefs() {
       }}
     >
       <defs>
-        {/* Strong curved optical refraction for prominent hero/project showcase panels */}
         <filter
           id="real-liquid-glass"
           x="-8%"
@@ -51,7 +44,6 @@ export function LiquidGlassDefs() {
           </feComponentTransfer>
         </filter>
 
-        {/* Subtle optical lens refraction for smaller cards, pills & header dock */}
         <filter
           id="real-liquid-glass-sm"
           x="-6%"

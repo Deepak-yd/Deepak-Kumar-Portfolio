@@ -18,7 +18,6 @@ export const LoadingProvider = ({ children }: PropsWithChildren) => {
   const [loading, setLoading] = useState<number>(0);
 
   useEffect(() => {
-    // Safety fallback so loading screen never traps a visitor if 3D asset takes long
     const fallback = window.setTimeout(() => {
       setLoading(100);
     }, 2800);

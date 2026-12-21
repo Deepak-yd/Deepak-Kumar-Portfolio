@@ -1,5 +1,6 @@
 import { useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../context/ThemeProvider';
 
 interface StarNode {
   x: number;
@@ -10,13 +11,12 @@ interface StarNode {
   phase: number;
 }
 
-/**
- * Ultra-subtle Monochrome Studio Ambient Layer.
- * Quiet faint silver dust motes behind matte obsidian editorial sections.
- */
 export function SpaceBackdrop() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -57,7 +57,7 @@ export function SpaceBackdrop() {
       const scrollY = window.scrollY || 0;
       ctx.clearRect(0, 0, w, h);
 
-      ctx.fillStyle = '#e4e4e7';
+      ctx.fillStyle = themeRef.current === 'light' ? '#64748b' : '#e4e4e7';
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         const py = ((s.y - scrollY * 0.06) % h + h) % h;

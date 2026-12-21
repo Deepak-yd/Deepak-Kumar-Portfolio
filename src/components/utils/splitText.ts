@@ -12,9 +12,6 @@ interface AnimatedElement extends HTMLElement {
 
 const CYBER_CHARS = '01//XO_<>#*~';
 
-/**
- * Splits matched elements into GSAP SplitText character/word/line spans for masked slide-ups.
- */
 export function splitElementChars(selector: string, linesClass = 'split-line') {
   const split = SplitText.create(selector, {
     type: 'chars,words,lines',
@@ -29,9 +26,6 @@ export function splitElementChars(selector: string, linesClass = 'split-line') {
   };
 }
 
-/**
- * Triggers a smooth cyber-style character decode animation using GSAP ScrambleTextPlugin.
- */
 export function scrambleElement(el: HTMLElement, targetText: string, duration = 0.72) {
   gsap.to(el, {
     duration,
@@ -45,11 +39,6 @@ export function scrambleElement(el: HTMLElement, targetText: string, duration = 
   });
 }
 
-/**
- * Kinetic Typography System using official GSAP SplitText & ScrambleTextPlugin:
- * - Masked slide-up character reveals on `.title` / `.para` blocks
- * - Cyber character-decoding scramble reveals on `.stage-eyebrow` pills & `[data-scramble]`
- */
 export default function setSplitText() {
   ScrollTrigger.config({ ignoreMobileResize: true });
 
@@ -158,13 +147,11 @@ export default function setSplitText() {
     }
   });
 
-  // Cyber-style ScrambleTextPlugin reveal across section eyebrow telemetry badges
   const eyebrows = document.querySelectorAll<AnimatedElement>('.stage-eyebrow, [data-scramble]');
   eyebrows.forEach((pill, idx) => {
     if (pill.dataset.scrambleBound === 'true') return;
     pill.dataset.scrambleBound = 'true';
 
-    // Find the pure text node inside `.stage-eyebrow` so indicator dot spans stay intact
     let textTarget = pill.querySelector<HTMLElement>('[data-scramble-text]');
     if (!textTarget) {
       const textNodes = Array.from(pill.childNodes).filter(

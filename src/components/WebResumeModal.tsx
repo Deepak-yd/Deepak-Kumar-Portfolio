@@ -108,7 +108,6 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
             onClick={(e) => e.stopPropagation()}
             className="space-tech-modal resume-modal-dialog relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-cyan-300/25 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.95),0_0_52px_-18px_rgba(34,211,238,0.28)]"
           >
-            {/* Modal Action Header (Hidden in Print) */}
             <div className="print-hidden flex flex-wrap items-center justify-between gap-3 border-b border-cyan-200/15 bg-slate-950/65 px-5 py-4 sm:px-8">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-300/30 bg-cyan-400/10 text-[#22d3ee]">
@@ -170,9 +169,7 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
               </div>
             </div>
 
-            {/* Structured HTML/CSS Resume Body */}
             <div className="print-resume-sheet overflow-y-auto p-5 sm:p-8 space-y-6 text-[#eae5ec]">
-              {/* Header & Contact */}
               <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-5">
                 <div>
                   <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
@@ -220,7 +217,6 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
                 </div>
               </header>
 
-              {/* Summary */}
               <section className="space-y-2">
                 <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-[#c2a4ff]">
                   Professional Summary
@@ -230,7 +226,6 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
                 </p>
               </section>
 
-              {/* Education */}
               <section className="space-y-3">
                 <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-[#c2a4ff]">
                   Education
@@ -256,7 +251,6 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
                 </div>
               </section>
 
-              {/* Technical Skills */}
               <section className="space-y-3">
                 <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-[#c2a4ff]">
                   Technical Skills
@@ -286,7 +280,6 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
                 </div>
               </section>
 
-              {/* Projects */}
               <section className="space-y-3">
                 <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-[#c2a4ff]">
                   Featured Projects
@@ -324,7 +317,6 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
                 </div>
               </section>
 
-              {/* Leadership & Certifications */}
               <div className="grid gap-5 sm:grid-cols-2">
                 <section className="space-y-2.5">
                   <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-[#c2a4ff]">
