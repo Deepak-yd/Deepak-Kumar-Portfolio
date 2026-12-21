@@ -1,9 +1,10 @@
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Plus } from 'lucide-react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { SKILL_GROUPS, WHAT_I_DO_ROLES } from '../data/resume';
 import { BrandIcon, getBrandMeta } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
+import { SpaceModalShell } from './ui/SpaceModalShell';
 import './styles/WhatIDo.css';
 
 interface EngineerLogoNode {
@@ -166,14 +167,28 @@ const ENGINEER_WORD = 'ENGINEER.';
 const ENGINEER_CENTER = (ENGINEER_WORD.length - 1) / 2;
 
 const WhatIDo = () => {
-  const [openId, setOpenId] = useState<string | null>(CAPABILITY_ROWS[0].id);
+  const [activeRow, setActiveRow] = useState<AccordionRow | null>(null);
   const shouldReduceMotion = useReducedMotion();
-  const { scrollTo } = useSmoothScroll();
+  const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
   const bandRef = useRef<HTMLDivElement>(null);
   const swStretchRef = useRef<HTMLDivElement>(null);
   const swTextRef = useRef<HTMLSpanElement>(null);
   const isBandInView = useInView(bandRef, { once: true, amount: 'some' });
   const showBand = isBandInView || Boolean(shouldReduceMotion);
+
+  useEffect(() => {
+    if (activeRow) pauseScroll();
+    else resumeScroll();
+    return () => resumeScroll();
+  }, [activeRow, pauseScroll, resumeScroll]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveRow(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useLayoutEffect(() => {
     const band = bandRef.current;
@@ -205,8 +220,8 @@ const WhatIDo = () => {
     };
 
     fitSoftware();
-    document.fonts?.load('800 200px "Big Shoulders Display"').then(fitSoftware).catch(() => {});
-    document.fonts?.ready.then(fitSoftware).catch(() => {});
+    document.fonts?.load('800 200px "Big Shoulders Display"').then(fitSoftware).catch(() => { });
+    document.fonts?.ready.then(fitSoftware).catch(() => { });
 
     const ro = new ResizeObserver(fitSoftware);
     ro.observe(band);
@@ -375,10 +390,10 @@ const WhatIDo = () => {
                 animate={
                   showBand
                     ? {
-                        opacity: 1,
-                        scale: 1,
-                        y: shouldReduceMotion ? 0 : [0, idx % 2 === 0 ? -4 : 4, 0],
-                      }
+                      opacity: 1,
+                      scale: 1,
+                      y: shouldReduceMotion ? 0 : [0, idx % 2 === 0 ? -4 : 4, 0],
+                    }
                     : { opacity: 0, scale: 0.72, y: -12 }
                 }
                 transition={{
@@ -434,21 +449,21 @@ const WhatIDo = () => {
                     shouldReduceMotion
                       ? false
                       : {
-                          opacity: 0,
-                          x: (idx - ENGINEER_CENTER) * -22,
-                          scaleX: 0.65,
-                          scaleY: 0.86,
-                        }
+                        opacity: 0,
+                        x: (idx - ENGINEER_CENTER) * -22,
+                        scaleX: 0.65,
+                        scaleY: 0.86,
+                      }
                   }
                   animate={
                     showBand
                       ? { opacity: 1, x: 0, scaleX: 1, scaleY: 1 }
                       : {
-                          opacity: 0,
-                          x: (idx - ENGINEER_CENTER) * -22,
-                          scaleX: 0.65,
-                          scaleY: 0.86,
-                        }
+                        opacity: 0,
+                        x: (idx - ENGINEER_CENTER) * -22,
+                        scaleX: 0.65,
+                        scaleY: 0.86,
+                      }
                   }
                   transition={{
                     duration: 0.82,
@@ -472,10 +487,10 @@ const WhatIDo = () => {
                 animate={
                   showBand
                     ? {
-                        opacity: 1,
-                        scale: 1,
-                        y: shouldReduceMotion ? 0 : [0, idx % 2 === 0 ? 4 : -4, 0],
-                      }
+                      opacity: 1,
+                      scale: 1,
+                      y: shouldReduceMotion ? 0 : [0, idx % 2 === 0 ? 4 : -4, 0],
+                    }
                     : { opacity: 0, scale: 0.72, y: 12 }
                 }
                 transition={{
@@ -500,133 +515,162 @@ const WhatIDo = () => {
 
       <div className="section-container craft-list-wrap">
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some' }}
-          transition={{ duration: 0.58, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8"
+          transition={{ duration: 0.56, ease: [0.16, 1, 0.3, 1] }}
+          className="craft-stage-header"
         >
           <div>
             <span className="stage-eyebrow">
-              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+              <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
               03 · Capabilities
             </span>
             <h2 className="craft-heading grad-craft mt-4">
-              WHAT I<br />CAN DO
+              WHAT I CAN DO
             </h2>
           </div>
+
+          <button
+            type="button"
+            onClick={() => scrollTo('#work')}
+            data-cursor="disable"
+            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/16 bg-white/[0.04] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-200 transition hover:border-white/40 hover:text-white"
+          >
+            See Selected Work <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
         </motion.div>
 
-        <div className="craft-accordion">
-          {CAPABILITY_ROWS.map((row, idx) => {
-            const isOpen = openId === row.id;
-            return (
-              <motion.div
-                key={row.id}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 'some' }}
-                transition={{ duration: 0.48, delay: Math.min(idx * 0.05, 0.22), ease: [0.16, 1, 0.3, 1] }}
-                className={`craft-row ${isOpen ? 'is-open' : ''}`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenId(isOpen ? null : row.id)}
-                  aria-expanded={isOpen}
-                  data-cursor="disable"
-                  className="craft-row-trigger"
-                >
-                  <span className="craft-row-index">{row.index}</span>
-                  <span className="craft-row-title">{row.title}</span>
-                  <span className={`craft-row-icon ${isOpen ? 'is-open' : ''}`}>
-                    <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
+        <div className="craft-compact-grid">
+          {CAPABILITY_ROWS.map((row, idx) => (
+            <motion.button
+              key={row.id}
+              type="button"
+              onClick={() => setActiveRow(row)}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{
+                duration: 0.45,
+                delay: Math.min(idx * 0.04, 0.2),
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="craft-card group text-left"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <span className="craft-row-index">{row.index}</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+              </div>
+
+              <h3 className="craft-row-title mt-3 group-hover:text-sky-200 transition-colors">
+                {row.title}
+              </h3>
+
+              <p className="mt-2 text-xs sm:text-[13px] text-zinc-400 leading-relaxed line-clamp-2">
+                {row.summary}
+              </p>
+
+              <div className="mt-auto pt-4 flex flex-wrap items-center gap-1.5">
+                {row.details.tools.slice(0, 4).map((tool) => (
+                  <span key={tool} className="craft-tag">
+                    <BrandIcon name={tool} className="h-3 w-3 opacity-90" />
+                    {tool}
                   </span>
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <div className="craft-row-panel">
-                        <p className="text-sm text-zinc-300 leading-relaxed max-w-3xl">
-                          {row.summary}
-                        </p>
-
-                        <div className="craft-detail-grid mt-5">
-                          <div className="craft-detail-card">
-                            <span className="craft-detail-heading">What We Do</span>
-                            <ul className="mt-2.5 space-y-2 text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
-                              {row.details.whatWeDo.map((point) => (
-                                <li key={point} className="flex items-start gap-2">
-                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
-                                  <span>{point}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          <div className="craft-detail-card">
-                            <span className="craft-detail-heading">Components Built</span>
-                            <ul className="mt-2.5 space-y-2 text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
-                              {row.details.components.map((comp) => (
-                                <li key={comp} className="flex items-start gap-2">
-                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
-                                  <span>{comp}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          <div className="craft-detail-card">
-                            <span className="craft-detail-heading">Tools &amp; Technologies</span>
-                            <div className="mt-2.5 flex flex-wrap gap-1.5">
-                              {row.details.tools.map((tool) => (
-                                <span key={tool} className="craft-tag">
-                                  <BrandIcon name={tool} className="h-3.5 w-3.5 opacity-90" />
-                                  {tool}
-                                </span>
-                              ))}
-                            </div>
-                            <p className="mt-3 pt-2.5 border-t border-white/[0.08] font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400">
-                              Applied In:{' '}
-                              <span className="text-sky-300">{row.details.projectLink}</span>
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {row.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="rounded-full border border-white/10 bg-white/[0.02] px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => scrollTo('#work')}
-                            className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white hover:text-zinc-300"
-                          >
-                            See Builds <ArrowUpRight className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
+                ))}
+                {row.details.tools.length > 4 && (
+                  <span className="font-mono text-[10px] text-zinc-400 px-1">
+                    +{row.details.tools.length - 4}
+                  </span>
+                )}
+              </div>
+            </motion.button>
+          ))}
         </div>
       </div>
+
+      <SpaceModalShell
+        open={Boolean(activeRow)}
+        onClose={() => setActiveRow(null)}
+        tone="cyan"
+        maxWidthClass="max-w-3xl"
+        eyebrow={activeRow ? `${activeRow.index} · Capability Details` : ''}
+        title={activeRow?.title ?? ''}
+        subtitle={activeRow ? `Applied In: ${activeRow.details.projectLink}` : undefined}
+        closeLabel="Close capability details"
+      >
+        {activeRow && (
+          <div className="space-y-4">
+            <p className="text-sm text-zinc-200 leading-relaxed">
+              {activeRow.summary}
+            </p>
+
+            <div className="craft-detail-grid">
+              <div className="craft-detail-card">
+                <span className="craft-detail-heading">What We Do</span>
+                <ul className="mt-2.5 space-y-2 text-[13px] text-zinc-300 leading-relaxed">
+                  {activeRow.details.whatWeDo.map((point) => (
+                    <li key={point} className="flex items-start gap-2.5">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="craft-detail-card">
+                <span className="craft-detail-heading">Components Built</span>
+                <ul className="mt-2.5 space-y-2 text-[13px] text-zinc-300 leading-relaxed">
+                  {activeRow.details.components.map((comp) => (
+                    <li key={comp} className="flex items-start gap-2.5">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
+                      <span>{comp}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="craft-detail-card">
+                <span className="craft-detail-heading">Tools &amp; Technologies</span>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {activeRow.details.tools.map((tool) => (
+                    <span key={tool} className="craft-tag">
+                      <BrandIcon name={tool} className="h-3.5 w-3.5 opacity-90" />
+                      {tool}
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-auto pt-3 border-t border-white/[0.08] font-mono text-[10.5px] uppercase tracking-[0.12em] text-zinc-400">
+                  Applied In:{' '}
+                  <span className="text-sky-300">{activeRow.details.projectLink}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {activeRow.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-zinc-300"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveRow(null);
+                  scrollTo('#work');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#07080a] hover:bg-zinc-200"
+              >
+                See Selected Work <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+      </SpaceModalShell>
     </section>
   );
 };

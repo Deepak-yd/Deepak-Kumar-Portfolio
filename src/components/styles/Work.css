@@ -3,16 +3,16 @@
   z-index: 20;
   width: 100%;
   background: #07080a;
-  padding: 92px 0 96px;
+  padding: var(--section-pad-y) 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .work-heading {
   font-family: "Syne", var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.35rem, 5.8vw, 4.9rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  font-size: var(--heading-size);
+  line-height: var(--heading-lh);
+  letter-spacing: var(--heading-track);
   text-transform: uppercase;
 }
 
@@ -83,7 +83,7 @@
 
 @media only screen and (max-width: 639px) {
   .work-section {
-    padding: 68px 0;
+    padding: var(--section-pad-y-mobile) 0;
   }
   .work-split-row {
     padding: 32px 0;

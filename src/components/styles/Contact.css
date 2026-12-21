@@ -4,16 +4,16 @@
   width: 100%;
   background: #07080a;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 88px;
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  padding-top: var(--section-pad-y);
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
 }
 
 .contact-heading {
   font-family: "Syne", var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.35rem, 5.8vw, 4.9rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  font-size: var(--heading-size);
+  line-height: var(--heading-lh);
+  letter-spacing: var(--heading-track);
   text-transform: uppercase;
 }
 
@@ -37,7 +37,7 @@
 
 @media only screen and (max-width: 768px) {
   .contact-section {
-    padding-top: 64px;
-    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    padding-top: var(--section-pad-y-mobile);
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 }

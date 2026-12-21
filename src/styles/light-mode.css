@@ -25,7 +25,7 @@ html[data-theme="light"] a:hover {
 .leadership-section,
 .whatIDO,
 .work-section,
-.arcade-section,
+.skills-section,
 .contact-section,
 .post-about-stage {
   transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
@@ -44,7 +44,7 @@ html[data-theme="light"] .education-section,
 html[data-theme="light"] .leadership-section,
 html[data-theme="light"] .whatIDO,
 html[data-theme="light"] .work-section,
-html[data-theme="light"] .arcade-section,
+html[data-theme="light"] .skills-section,
 html[data-theme="light"] .contact-section,
 html[data-theme="light"] #credentials,
 html[data-theme="light"] #skills {
@@ -134,13 +134,6 @@ html[data-theme="light"] .grad-certs {
   color: transparent;
 }
 
-html[data-theme="light"] .grad-arcade {
-  background: linear-gradient(115deg, #0f172a 0%, #0284c7 52%, #4f46e5 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 html[data-theme="light"] .grad-contact {
   background: linear-gradient(115deg, #0f172a 0%, #be123c 55%, #6d28d9 100%);
   -webkit-background-clip: text;
@@ -162,7 +155,6 @@ html[data-theme="light"] .grad-career,
 html[data-theme="light"] .grad-leadership,
 html[data-theme="light"] .grad-skills,
 html[data-theme="light"] .grad-certs,
-html[data-theme="light"] .grad-arcade,
 html[data-theme="light"] .grad-contact,
 html[data-theme="light"] .grad-signature {
   background-size: 200% 100%;
@@ -630,38 +622,21 @@ html[data-theme="light"] .engineer-logo-chip span {
   color: #1e293b !important;
 }
 
-html[data-theme="light"] .craft-accordion {
-  border-top-color: rgba(15, 23, 42, 0.14);
+html[data-theme="light"] .craft-card {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 16px 40px -24px rgba(15, 23, 42, 0.16);
 }
 
-html[data-theme="light"] .craft-row {
-  border-bottom-color: rgba(15, 23, 42, 0.12);
-}
-
-html[data-theme="light"] .craft-row.is-open {
-  background: rgba(255, 255, 255, 0.72);
-}
-
-html[data-theme="light"] .craft-row-trigger {
-  background: transparent;
-  color: #1e293b;
-}
-
-html[data-theme="light"] .craft-row-trigger:hover {
-  color: #0f172a;
+html[data-theme="light"] .craft-card:hover {
+  border-color: rgba(2, 132, 199, 0.42);
 }
 
 html[data-theme="light"] .craft-row-index {
-  color: #64748b;
+  color: #0369a1;
 }
 
-html[data-theme="light"] .craft-row-icon {
-  border-color: rgba(15, 23, 42, 0.18);
-  color: #334155;
-}
-
-html[data-theme="light"] .craft-row-icon.is-open {
-  border-color: #0f172a;
+html[data-theme="light"] .craft-row-title {
   color: #0f172a;
 }
 
@@ -682,164 +657,6 @@ html[data-theme="light"] .work-preview-frame {
 
 html[data-theme="light"] .work-split-row:hover .work-preview-frame {
   border-color: rgba(37, 99, 235, 0.38);
-}
-
-html[data-theme="light"] .arcade-mode-tabs {
-  border-color: rgba(15, 23, 42, 0.12);
-  background: #ffffff;
-}
-
-html[data-theme="light"] .arcade-mode-tab {
-  color: #475569;
-}
-
-html[data-theme="light"] .arcade-mode-tab:hover {
-  color: #0f172a;
-}
-
-html[data-theme="light"] .arcade-mode-tab.is-active {
-  background: rgba(14, 165, 233, 0.14);
-  border-color: rgba(2, 132, 199, 0.45);
-  color: #0369a1;
-}
-
-html[data-theme="light"] .arcade-shell {
-  border-color: rgba(15, 23, 42, 0.12);
-  background: #ffffff;
-  box-shadow: 0 26px 64px -32px rgba(15, 23, 42, 0.2);
-}
-
-html[data-theme="light"] .arcade-hud,
-html[data-theme="light"] .arcade-touch-pad {
-  border-color: rgba(15, 23, 42, 0.09);
-  background: #f8fafc;
-}
-
-html[data-theme="light"] .arcade-stat-label {
-  color: #64748b;
-}
-
-html[data-theme="light"] .arcade-stat-value {
-  color: #0f172a;
-}
-
-html[data-theme="light"] .arcade-control-btn {
-  border-color: rgba(15, 23, 42, 0.14);
-  background: #ffffff;
-  color: #1e293b;
-}
-
-html[data-theme="light"] .arcade-control-btn:hover {
-  border-color: rgba(2, 132, 199, 0.5);
-  background: rgba(224, 242, 254, 0.6);
-  color: #0f172a;
-}
-
-html[data-theme="light"] .arcade-control-btn.is-active {
-  border-color: rgba(2, 132, 199, 0.5);
-  background: rgba(224, 242, 254, 0.8);
-  color: #0369a1;
-}
-
-html[data-theme="light"] .arcade-play-btn {
-  background: #0f172a;
-  color: #ffffff;
-  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.45);
-}
-
-html[data-theme="light"] .arcade-play-btn:hover {
-  background: #1e293b;
-}
-
-html[data-theme="light"] .arcade-overlay {
-  background: rgba(250, 249, 246, 0.86);
-}
-
-html[data-theme="light"] .catch-arena {
-  background:
-    linear-gradient(rgba(37, 99, 235, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
-    radial-gradient(circle at 50% 0%, rgba(191, 219, 254, 0.34) 0%, transparent 56%),
-    radial-gradient(circle at 80% 90%, rgba(253, 230, 138, 0.2) 0%, transparent 50%),
-    #f7f5f0;
-  background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%, 100% 100%;
-}
-
-html[data-theme="light"] .catch-item {
-  border-color: rgba(15, 23, 42, 0.14);
-  background: #ffffff;
-}
-
-html[data-theme="light"] .catch-item.is-bug {
-  background: #ffe4e6;
-  border-color: rgba(225, 29, 72, 0.65);
-}
-
-html[data-theme="light"] .catch-item.is-shield {
-  background: #d1fae5;
-  border-color: rgba(5, 150, 105, 0.65);
-}
-
-html[data-theme="light"] .catch-item.is-fever {
-  background: #fef3c7;
-  border-color: rgba(217, 119, 6, 0.7);
-}
-
-html[data-theme="light"] .catch-catcher {
-  background: linear-gradient(90deg, #0284c7 0%, #0f172a 50%, #4f46e5 100%);
-  box-shadow: 0 0 18px rgba(14, 165, 233, 0.45);
-}
-
-html[data-theme="light"] .catch-bonus-chip {
-  border-color: rgba(217, 119, 6, 0.42);
-  background: rgba(254, 243, 199, 0.75);
-  color: #92400e;
-}
-
-html[data-theme="light"] .arcade-nudge-btn {
-  border-color: rgba(15, 23, 42, 0.14);
-  background: #ffffff;
-  color: #0f172a;
-}
-
-html[data-theme="light"] .match-front {
-  border-color: rgba(15, 23, 42, 0.12);
-  background: #f1f5f9;
-  color: #64748b;
-}
-
-html[data-theme="light"] .match-back {
-  border-color: rgba(15, 23, 42, 0.16);
-  background: #ffffff;
-}
-
-html[data-theme="light"] .rush-logo-pedestal {
-  border-color: rgba(15, 23, 42, 0.14);
-  background: #ffffff;
-  box-shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.2);
-}
-
-html[data-theme="light"] .rush-option-btn {
-  border-color: rgba(15, 23, 42, 0.14);
-  background: #f8fafc;
-  color: #0f172a;
-}
-
-html[data-theme="light"] .rush-option-btn:hover:not(:disabled) {
-  border-color: rgba(2, 132, 199, 0.55);
-  background: rgba(224, 242, 254, 0.65);
-}
-
-html[data-theme="light"] .rush-option-btn.is-correct {
-  border-color: rgba(5, 150, 105, 0.75);
-  background: rgba(209, 250, 229, 0.9);
-  color: #065f46;
-}
-
-html[data-theme="light"] .rush-option-btn.is-wrong {
-  border-color: rgba(225, 29, 72, 0.7);
-  background: rgba(255, 228, 230, 0.9);
-  color: #9f1239;
 }
 
 html[data-theme="light"] .liquid-glass,
@@ -893,7 +710,7 @@ html[data-theme="light"] .cursor-label {
   text-shadow: 0 1px 10px rgba(255, 255, 255, 0.95);
 }
 
-html[data-theme="light"] .text-white:not(.bg-white):not(.hero-pill-btn):not(.arcade-play-btn) {
+html[data-theme="light"] .text-white:not(.bg-white):not(.hero-pill-btn) {
   color: #0f172a !important;
 }
 
@@ -908,8 +725,7 @@ html[data-theme="light"] .bg-white.text-\[\#07080a\] svg,
 html[data-theme="light"] button.bg-white svg,
 html[data-theme="light"] button.bg-white span,
 html[data-theme="light"] a.bg-white span,
-html[data-theme="light"] .hero-pill-btn:not(.hero-pill-btn--ghost) *,
-html[data-theme="light"] .arcade-play-btn * {
+html[data-theme="light"] .hero-pill-btn:not(.hero-pill-btn--ghost) * {
   color: #ffffff !important;
 }
 
@@ -1057,4 +873,247 @@ html[data-theme="light"] textarea::placeholder {
 html[data-theme="light"] .hover\:bg-white\/\[0\.025\]:hover,
 html[data-theme="light"] .hover\:bg-white\/10:hover {
   background-color: rgba(15, 23, 42, 0.045) !important;
+}
+
+html[data-theme="light"] .cert-featured-card {
+  border-color: rgba(5, 150, 105, 0.28);
+  background: linear-gradient(135deg, #ffffff 0%, #f7f9fc 62%, #ecfdf5 100%);
+  box-shadow: 0 22px 54px -26px rgba(15, 23, 42, 0.22);
+}
+
+html[data-theme="light"] .cert-featured-card:hover {
+  border-color: rgba(5, 150, 105, 0.55);
+  box-shadow: 0 28px 64px -24px rgba(15, 23, 42, 0.26);
+}
+
+html[data-theme="light"] .cert-card {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 16px 38px -22px rgba(15, 23, 42, 0.18);
+}
+
+html[data-theme="light"] .cert-card:hover {
+  border-color: rgba(2, 132, 199, 0.45);
+  box-shadow: 0 22px 48px -22px rgba(15, 23, 42, 0.24);
+}
+
+html[data-theme="light"] .cert-media-frame,
+html[data-theme="light"] .cert-modal-stage {
+  border-color: rgba(15, 23, 42, 0.1);
+  background: radial-gradient(circle at 50% 45%, #e2e8f0 0%, #f1f5f9 100%);
+}
+
+html[data-theme="light"] .cert-media-ambient {
+  opacity: 0.16;
+  filter: blur(22px) saturate(1.1);
+}
+
+html[data-theme="light"] .cert-media-img,
+html[data-theme="light"] .cert-modal-img {
+  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.34);
+}
+
+html[data-theme="light"] .cert-emblem-stage {
+  border-color: rgba(15, 23, 42, 0.16);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(2, 132, 199, 0.08) 0%, transparent 65%),
+    rgba(255, 255, 255, 0.8);
+}
+
+html[data-theme="light"] .cert-lightbox-backdrop {
+  background: rgba(241, 245, 249, 0.96);
+}
+
+html[data-theme="light"] .cert-lightbox-img {
+  box-shadow:
+    0 28px 80px -20px rgba(15, 23, 42, 0.34),
+    0 0 0 1px rgba(15, 23, 42, 0.1);
+}
+
+html[data-theme="light"] .skills-glow {
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.16) 0%,
+    rgba(14, 165, 233, 0.1) 48%,
+    transparent 74%
+  );
+}
+
+html[data-theme="light"] .skills-glow--right {
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.14) 0%,
+    rgba(14, 165, 233, 0.08) 52%,
+    transparent 74%
+  );
+}
+
+html[data-theme="light"] .skills-watermark {
+  color: rgba(17, 24, 39, 0.045);
+}
+
+html[data-theme="light"] .skills-ledger,
+html[data-theme="light"] .skills-row {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+html[data-theme="light"] .skills-row::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--domain-accent, #059669) 9%, transparent) 0%,
+    transparent 58%
+  );
+}
+
+html[data-theme="light"] .skills-row-title {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .skills-row-summary {
+  color: #475569;
+}
+
+html[data-theme="light"] .skill-tile {
+  border-color: rgba(15, 23, 42, 0.11);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 8px 20px -16px rgba(15, 23, 42, 0.22);
+}
+
+html[data-theme="light"] .skill-tile:hover {
+  border-color: color-mix(in srgb, var(--skill-accent, #0284c7) 65%, rgba(15, 23, 42, 0.15));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--skill-accent, #0284c7) 10%, #ffffff) 0%,
+    #ffffff 100%
+  );
+  box-shadow:
+    0 14px 28px -18px rgba(15, 23, 42, 0.28),
+    0 0 0 1px color-mix(in srgb, var(--skill-accent, #0284c7) 25%, transparent);
+}
+
+html[data-theme="light"] .skill-tile-icon {
+  border-color: rgba(15, 23, 42, 0.1);
+  background: #f1f5f9;
+}
+
+html[data-theme="light"] .skill-tile[data-skill="github"] svg {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .skill-tile[data-skill="javascript"] .skill-tile-icon,
+html[data-theme="light"] .skill-tile[data-skill="python"] .skill-tile-icon,
+html[data-theme="light"] .skill-tile[data-skill="linux"] .skill-tile-icon {
+  background: #1e293b;
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+html[data-theme="light"] .skill-tile-label {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .skill-tile-badge {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.05);
+  color: #334155;
+}
+
+html[data-theme="light"] .skill-tile:hover .skill-tile-badge {
+  border-color: color-mix(in srgb, var(--skill-accent, #0284c7) 45%, rgba(15, 23, 42, 0.15));
+  color: #0f172a;
+}
+
+html[data-theme="light"] .skill-tile-tail {
+  color: #64748b;
+}
+
+html[data-theme="light"] .about-intro-char {
+  background: linear-gradient(115deg, #0f172a 0%, #1e40af 52%, #6d28d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme="light"] .about-meta-label {
+  color: #475569;
+}
+
+html[data-theme="light"] .about-meta-val {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .about-marquee-wrap {
+  border-color: rgba(15, 23, 42, 0.1);
+  background: #f1f5f9;
+}
+
+html[data-theme="light"] .about-marquee-item {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .career-index {
+  color: #475569;
+}
+
+html[data-theme="light"] .career-pill,
+html[data-theme="light"] .career-chip {
+  color: #1e293b;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+html[data-theme="light"] .career-pill.is-active {
+  border-color: #0f172a;
+  color: #0f172a;
+}
+
+html[data-theme="light"] .text-white\/95,
+html[data-theme="light"] .text-white\/90,
+html[data-theme="light"] .text-white\/80,
+html[data-theme="light"] .text-white\/70 {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .text-white\/40,
+html[data-theme="light"] .text-white\/25 {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] .text-amber-300\/80,
+html[data-theme="light"] .text-amber-200\/80,
+html[data-theme="light"] .text-amber-200\/75 {
+  color: #b45309 !important;
+}
+
+html[data-theme="light"] .text-violet-300\/85 {
+  color: #6d28d9 !important;
+}
+
+html[data-theme="light"] .bg-\[\#0a0b0e\]\/95,
+html[data-theme="light"] .bg-\[\#111216\]\/95,
+html[data-theme="light"] .bg-slate-950\/80,
+html[data-theme="light"] .bg-black\/60 {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .hover\:text-white:hover:not(.bg-white):not(.hero-pill-btn),
+html[data-theme="light"] .group:hover .group-hover\:text-white:not(.bg-white),
+html[data-theme="light"] .group:hover .group-hover\:text-zinc-200,
+html[data-theme="light"] .hover\:text-zinc-300:hover {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .group:hover .group-hover\:text-amber-100 {
+  color: #92400e !important;
+}
+
+html[data-theme="light"] .group:hover .group-hover\:text-violet-100 {
+  color: #5b21b6 !important;
+}
+
+html[data-theme="light"] .group:hover .group-hover\:text-emerald-200 {
+  color: #047857 !important;
+}
+
+html[data-theme="light"] .group:hover .group-hover\:text-sky-200 {
+  color: #0369a1 !important;
 }

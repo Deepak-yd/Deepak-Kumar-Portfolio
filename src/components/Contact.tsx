@@ -70,7 +70,7 @@ const Contact = () => {
             <div>
               <span className="stage-eyebrow">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                09 · Contact
+                08 · Contact
               </span>
               <h2 className="contact-heading grad-contact mt-4">
                 LET&apos;S BUILD<br />TOGETHER

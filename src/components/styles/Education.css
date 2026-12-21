@@ -4,7 +4,7 @@
   z-index: 20;
   width: 100%;
   background: #07080a;
-  padding: 96px 0;
+  padding: var(--section-pad-y) 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   overflow-x: clip;
 }
@@ -73,11 +73,11 @@
 
 .edu-heading {
   margin: 0;
-  font-family: "Big Shoulders Display", "Syne", var(--font-display);
+  font-family: "Syne", var(--font-display);
   font-weight: 800;
-  font-size: clamp(3.2rem, 7vw, 5.8rem);
-  line-height: 0.94;
-  letter-spacing: 0.03em;
+  font-size: var(--heading-size);
+  line-height: var(--heading-lh);
+  letter-spacing: var(--heading-track);
   text-transform: uppercase;
 }
 
@@ -192,7 +192,7 @@
 @media only screen and (max-width: 639px) {
   .education-section,
   .leadership-section {
-    padding: 68px 0;
+    padding: var(--section-pad-y-mobile) 0;
   }
   .edu-hero-card,
   .edu-school-card,

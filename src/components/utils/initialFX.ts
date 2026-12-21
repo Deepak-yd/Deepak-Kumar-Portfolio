@@ -4,7 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 export function initialFX(resumeLenis?: () => void) {
-  document.body.style.overflowY = 'auto';
+  document.documentElement.style.overflowY = 'auto';
+  document.body.style.overflowY = 'visible';
   resumeLenis?.();
   window.setTimeout(() => ScrollTrigger.refresh(), 140);
 

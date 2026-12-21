@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -8,7 +8,7 @@ import {
   School,
   Sparkles,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CODING_PROFILES, EDUCATION_ITEMS, HIGHLIGHTS, PROFILE } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
@@ -37,10 +37,15 @@ const QUICK_METRICS = [
 ] as const;
 
 const REVEAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const INTRO_WORD = 'INTRO';
+const INTRO_CENTER = (INTRO_WORD.length - 1) / 2;
 
 const About = () => {
   const [dossierOpen, setDossierOpen] = useState(false);
+  const introRef = useRef<HTMLHeadingElement>(null);
+  const isIntroInView = useInView(introRef, { once: true, amount: 'some' });
   const shouldReduceMotion = useReducedMotion();
+  const showIntro = isIntroInView || Boolean(shouldReduceMotion);
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
 
   useEffect(() => {
@@ -128,15 +133,46 @@ const About = () => {
               01 · Profile &amp; Summary
             </motion.span>
 
-            <motion.h2
+            <h2
+              ref={introRef}
               className="about-heading grad-intro mt-3"
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 'some' }}
-              transition={{ duration: 0.65, delay: 0.06, ease: REVEAL_EASE }}
+              aria-label={INTRO_WORD}
             >
-              INTRO
-            </motion.h2>
+              {INTRO_WORD.split('').map((char, idx) => (
+                <motion.span
+                  key={`${char}-${idx}`}
+                  aria-hidden="true"
+                  className="about-intro-char"
+                  initial={
+                    shouldReduceMotion
+                      ? false
+                      : {
+                          opacity: 0,
+                          x: (idx - INTRO_CENTER) * -26,
+                          scaleX: 0.62,
+                          scaleY: 0.88,
+                        }
+                  }
+                  animate={
+                    showIntro
+                      ? { opacity: 1, x: 0, scaleX: 1, scaleY: 1 }
+                      : {
+                          opacity: 0,
+                          x: (idx - INTRO_CENTER) * -26,
+                          scaleX: 0.62,
+                          scaleY: 0.88,
+                        }
+                  }
+                  transition={{
+                    duration: 0.85,
+                    delay: 0.08 + Math.abs(idx - INTRO_CENTER) * 0.075,
+                    ease: REVEAL_EASE,
+                  }}
+                >
+                  {char}
+                </motion.span>
+              ))}
+            </h2>
 
             <motion.div
               className="about-summary-card mt-4"

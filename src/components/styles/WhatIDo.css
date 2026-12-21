@@ -268,97 +268,96 @@
 }
 
 .craft-list-wrap {
-  padding: 88px 0 96px;
+  padding: var(--section-pad-y) 0;
+}
+
+.craft-stage-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 28px;
+}
+
+@media only screen and (min-width: 768px) {
+  .craft-stage-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 32px;
+  }
 }
 
 .craft-heading {
   font-family: "Syne", var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.35rem, 5.8vw, 4.9rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  font-size: var(--heading-size);
+  line-height: var(--heading-lh);
+  letter-spacing: var(--heading-track);
   text-transform: uppercase;
 }
 
-.craft-accordion {
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.craft-row {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  transition: background-color 0.22s ease;
-}
-
-.craft-row.is-open {
-  background: rgba(255, 255, 255, 0.025);
-}
-
-.craft-row-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
+.craft-compact-grid {
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 16px;
-  padding: 22px 6px;
-  text-align: left;
-  background: #07080a;
-  border: none;
-  cursor: pointer;
-  color: #e4e4e7;
-  transition: color 0.2s ease, padding-left 0.24s ease;
 }
 
-.craft-row-trigger:hover {
-  color: #ffffff;
-  padding-left: 14px;
+@media only screen and (min-width: 640px) {
+  .craft-compact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (min-width: 1024px) {
+  .craft-compact-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+.craft-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(180deg, rgba(16, 18, 24, 0.94) 0%, rgba(10, 11, 15, 0.98) 100%);
+  padding: 20px 22px;
+  cursor: pointer;
+  box-shadow: 0 18px 46px -26px rgba(0, 0, 0, 0.88);
+  transition: border-color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.craft-card:hover {
+  border-color: rgba(56, 189, 248, 0.42);
+  transform: translateY(-3px);
 }
 
 .craft-row-index {
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.14em;
-  color: #71717a;
-  width: 34px;
-  flex-shrink: 0;
+  color: #7dd3fc;
 }
 
 .craft-row-title {
-  flex: 1;
-  min-width: 0;
+  margin: 0;
   font-family: "Syne", var(--font-display);
-  font-size: clamp(1.05rem, 2.3vw, 1.95rem);
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
   font-weight: 700;
+  line-height: 1.28;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-}
-
-.craft-row-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #d4d4d8;
-  flex-shrink: 0;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
-}
-
-.craft-row-icon.is-open {
-  transform: rotate(45deg);
-  border-color: #ffffff;
   color: #ffffff;
-}
-
-.craft-row-panel {
-  padding: 0 12px 24px 50px;
 }
 
 .craft-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.03);
@@ -387,7 +386,7 @@
 }
 
 .craft-detail-card {
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.09);
   background: rgba(255, 255, 255, 0.025);
   padding: 15px 16px;
@@ -397,9 +396,9 @@
 
 .craft-detail-heading {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #7dd3fc;
 }
@@ -417,19 +416,12 @@ html[data-theme="light"] .craft-detail-heading {
 @media only screen and (max-width: 639px) {
   .engineer-band {
     min-height: 46vh;
-    padding: 72px 0;
-  }
-  .craft-list-wrap {
     padding: 64px 0;
   }
-  .craft-row-panel {
-    padding: 0 6px 20px 6px;
+  .craft-list-wrap {
+    padding: var(--section-pad-y-mobile) 0;
   }
-  .craft-row-trigger {
-    padding: 18px 2px;
-    gap: 10px;
-  }
-  .craft-row-trigger:hover {
-    padding-left: 2px;
+  .craft-card {
+    padding: 18px;
   }
 }

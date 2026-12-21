@@ -83,9 +83,13 @@ export interface CertificationItem {
   issuer: string;
   badgeKey: string;
   tag: string;
+  priorityLabel?: string;
   verified: boolean;
   isPlaceholder?: boolean;
   imagePath?: string;
+  previewImage?: string;
+  secondaryPreviewImage?: string;
+  secondaryPreviewLabel?: string;
   pdfUrl?: string;
   secondaryPdfLabel?: string;
   secondaryPdfUrl?: string;
@@ -220,16 +224,6 @@ export const HIGHLIGHTS = [
   },
 ];
 
-export const GAME_LANGUAGE_TOKENS = [
-  { id: 'java', label: 'Java', accent: '#F89820' },
-  { id: 'python', label: 'Python', accent: '#FFD43B' },
-  { id: 'c', label: 'C', accent: '#659AD2' },
-  { id: 'cpp', label: 'C++', accent: '#38BDF8' },
-  { id: 'js', label: 'JavaScript', accent: '#F7DF1E' },
-  { id: 'ts', label: 'TypeScript', accent: '#60A5FA' },
-  { id: 'sql', label: 'SQL', accent: '#38BDF8' },
-];
-
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: 'languages',
@@ -347,7 +341,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     accentFrom: 'from-cyan-500/25',
     accentTo: 'to-indigo-500/20',
-    githubUrl: 'https://github.com/Deepak-yd',
+    githubUrl: 'https://github.com/Deepak-yd/DocuVault-AI',
   },
   {
     id: 'prohire',
@@ -494,7 +488,11 @@ export const CERTIFICATIONS: CertificationItem[] = [
     issuer: 'Amazon Web Services (AWS)',
     badgeKey: 'aws',
     tag: 'Score: 981/1000',
+    priorityLabel: 'Top Credential · Industry Cloud Cert',
     verified: true,
+    previewImage: '/certificates/previews/aws-cloud-practitioner-cert.png',
+    secondaryPreviewImage: '/certificates/previews/aws-cloud-practitioner-score.png',
+    secondaryPreviewLabel: 'Score Report',
     pdfUrl: '/certificates/aws-cloud-practitioner-cert.pdf',
     secondaryPdfLabel: 'Score Report PDF',
     secondaryPdfUrl: '/certificates/aws-cloud-practitioner-score.pdf',
@@ -515,6 +513,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     issuer: 'Siemens Industry Software · AICTE & EduSkills',
     badgeKey: 'siemens',
     tag: 'Grade: O',
+    priorityLabel: 'Enterprise Internship',
     verified: true,
     imagePath: '/certificates/siemens-data-science-2026.webp',
     issueDate: 'August – October 2026',
@@ -531,7 +530,9 @@ export const CERTIFICATIONS: CertificationItem[] = [
     issuer: 'Codec Technologies Pvt. Ltd. · Google for Education Partner',
     badgeKey: 'codec',
     tag: 'AI Intern',
+    priorityLabel: 'AI Internship',
     verified: true,
+    previewImage: '/certificates/previews/codec-ai-internship-2026.png',
     pdfUrl: '/certificates/codec-ai-internship-2026.pdf',
     issueDate: '28 May 2026 – 28 July 2026',
     credentialId: 'CORPORATE6759d549ce59e1733940553',
@@ -546,8 +547,11 @@ export const CERTIFICATIONS: CertificationItem[] = [
     issuer: 'IBM Skills Network · Coursera',
     badgeKey: 'ibm',
     tag: 'Oct 2025',
+    priorityLabel: 'IBM Credential',
     verified: true,
-    imagePath: '/badges/ibm-frontend.png',
+    previewImage: '/certificates/previews/ibm-coursera-frontend-2025.png',
+    secondaryPreviewImage: '/certificates/previews/ibm-credly-badge-2025.png',
+    secondaryPreviewLabel: 'IBM Badge Cert',
     pdfUrl: '/certificates/ibm-coursera-frontend-2025.pdf',
     secondaryPdfLabel: 'IBM Badge PDF',
     secondaryPdfUrl: '/certificates/ibm-credly-badge-2025.pdf',
@@ -567,7 +571,9 @@ export const CERTIFICATIONS: CertificationItem[] = [
     issuer: 'Meta · Coursera',
     badgeKey: 'meta',
     tag: 'Nov 2025',
+    priorityLabel: 'Meta Credential',
     verified: true,
+    previewImage: '/certificates/previews/meta-coursera-frontend-2025.png',
     pdfUrl: '/certificates/meta-coursera-frontend-2025.pdf',
     issueDate: 'Nov 6, 2025',
     credentialId: 'JM5I3GJX7Q3Y',
@@ -578,29 +584,14 @@ export const CERTIFICATIONS: CertificationItem[] = [
     skills: ['HTML5', 'CSS3', 'JavaScript', 'UI Frameworks', 'Responsive Design'],
   },
   {
-    id: 'cambridge-linguaskill',
-    title: 'Linguaskill General Test (CEFR B1)',
-    issuer: 'Cambridge English · KL University (IA143)',
-    badgeKey: 'cambridge',
-    tag: 'Avg: 157 · B1',
-    verified: true,
-    pdfUrl: '/certificates/cambridge-linguaskill-2025.pdf',
-    issueDate: '20 March 2025',
-    credentialId: 'IA143KLV-Y24-B 32-44 · Candidate 2400031114',
-    scoreOrGrade: 'Avg 157 (B1) · L:157 (B1) · R:162 (B2) · S:160 (B2) · W:149 (B1)',
-    verifyUrl: 'https://results.linguaskill.com',
-    hoverHint: 'CEFR B1 Overall · B2 in Reading & Speaking',
-    summary:
-      'Assessed by Cambridge English Linguaskill General across Listening (157 · B1), Reading (162 · B2), Speaking (160 · B2), and Writing (149 · B1), demonstrating confident workplace and technical English proficiency.',
-    skills: ['Reading B2', 'Speaking B2', 'Listening B1', 'Writing B1'],
-  },
-  {
     id: 'sih-2025-internal',
     title: 'Smart India Hackathon 2025 — Internal Round',
     issuer: "KL University · MDI&E & CIIE (MoE's Innovation Cell · AICTE)",
     badgeKey: 'sih',
     tag: 'Hackathon',
+    priorityLabel: 'National Hackathon',
     verified: true,
+    previewImage: '/certificates/previews/sih-2025-internal.png',
     pdfUrl: '/certificates/sih-2025-internal.pdf',
     issueDate: '2025',
     hoverHint: 'Certificate of Appreciation · SIH 2025 Internal Round',
@@ -614,6 +605,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     issuer: 'KL University · Dept. of Basic Engineering Sciences – II',
     badgeKey: 'kl',
     tag: 'Meritorious',
+    priorityLabel: 'Engineering Award',
     verified: true,
     imagePath: '/certificates/iot-tech-expo-2024.jpg',
     issueDate: '2024',
@@ -623,28 +615,45 @@ export const CERTIFICATIONS: CertificationItem[] = [
     skills: ['IoT', 'Embedded Systems', 'Hardware-Software Integration'],
   },
   {
-    id: 'aicte-eh-internship',
-    title: 'Ethical Hacking Virtual Internship',
-    issuer: 'AICTE & EduSkills Academy',
-    badgeKey: 'aicte',
-    tag: 'Verified',
+    id: 'cambridge-linguaskill',
+    title: 'Linguaskill General Test (CEFR B1)',
+    issuer: 'Cambridge English · KL University (IA143)',
+    badgeKey: 'cambridge',
+    tag: 'Avg: 157 · B1',
+    priorityLabel: 'Global Assessment',
     verified: true,
-    hoverHint: 'Virtual Internship · Penetration Testing & Network Security',
+    previewImage: '/certificates/previews/cambridge-linguaskill-2025.png',
+    pdfUrl: '/certificates/cambridge-linguaskill-2025.pdf',
+    issueDate: '20 March 2025',
+    credentialId: 'IA143KLV-Y24-B 32-44 · Candidate 2400031114',
+    scoreOrGrade: 'Avg 157 (B1) · L:157 (B1) · R:162 (B2) · S:160 (B2) · W:149 (B1)',
+    verifyUrl: 'https://results.linguaskill.com',
+    hoverHint: 'CEFR B1 Overall · B2 in Reading & Speaking',
     summary:
-      'Completed hands-on virtual internship structured around ethical hacking workflows, network security concepts, and vulnerability assessment.',
-    skills: ['Ethical Hacking', 'Network Security', 'Vulnerability Assessment'],
+      'Assessed by Cambridge English Linguaskill General across Listening (157 · B1), Reading (162 · B2), Speaking (160 · B2), and Writing (149 · B1), demonstrating confident workplace and technical English proficiency.',
+    skills: ['Reading B2', 'Speaking B2', 'Listening B1', 'Writing B1'],
   },
   {
-    id: 'eduskills-eh-cert',
-    title: 'Ethical Hacking Certification',
-    issuer: 'EduSkills Academy',
-    badgeKey: 'eduskills',
-    tag: 'Verified',
+    id: 'aicte-eh-internship',
+    title: 'Ethical Hacking Virtual Internship (10 Weeks / 120 Hours)',
+    issuer: 'AICTE · EduSkills Academy & APSCHE',
+    badgeKey: 'aicte',
+    tag: 'Grade: P · 120h',
+    priorityLabel: 'Cybersecurity Internship',
     verified: true,
-    hoverHint: 'Security Testing, Defensive Analysis & Hardening Concepts',
+    previewImage: '/certificates/previews/aicte-eh-internship-2025.png',
+    secondaryPreviewImage: '/certificates/previews/eduskills-eh-apsche-2025.png',
+    secondaryPreviewLabel: 'APSCHE Cert',
+    pdfUrl: '/certificates/aicte-eh-internship-2025.pdf',
+    secondaryPdfLabel: 'APSCHE PDF',
+    secondaryPdfUrl: '/certificates/eduskills-eh-apsche-2025.pdf',
+    issueDate: 'July – September 2025 (Issued 30 Sep 2025)',
+    credentialId: '4e7a8c51f4ddb6488670afb719d8deca · 2EBPY3H7HTDV',
+    scoreOrGrade: 'Grade P (Pass) · 120 Hours · Student STU687e794e246651753119054',
+    hoverHint: '10-Week / 120-Hour AICTE–EduSkills & APSCHE Ethical Hacking Internship',
     summary:
-      'Earned verified completion certification demonstrating foundational cybersecurity, threat discovery, and ethical defense practices.',
-    skills: ['Cybersecurity', 'System Hardening', 'Security Analysis'],
+      'Completed the 10-week (120-hour) Ethical Hacking Virtual Internship organized by AICTE–EduSkills Academy in collaboration with the Andhra Pradesh State Council of Higher Education (APSCHE) under B.Tech CSE (Semester 3), KL University — covering ethical hacking workflows, network security concepts, and vulnerability assessment.',
+    skills: ['Ethical Hacking', 'Network Security', 'Vulnerability Assessment', 'Cybersecurity', 'System Hardening'],
   },
 ];
 

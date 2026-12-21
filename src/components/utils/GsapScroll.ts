@@ -239,7 +239,6 @@ export function setAllTimeline() {
     'credentials',
     'leadership',
     'skills',
-    'arcade',
     'contact',
   ] as const;
   stageIds.forEach((id, idx) => {

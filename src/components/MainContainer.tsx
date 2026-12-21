@@ -1,7 +1,6 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PropsWithChildren, useEffect, useState } from 'react';
 import About from './About';
-import ArcadeGame from './ArcadeGame';
 import { CommandPalette } from './CommandPalette';
 import Contact from './Contact';
 import CredentialsSection from './CredentialsSection';
@@ -91,7 +90,6 @@ const MainContainer = ({ children }: PropsWithChildren) => {
               <CredentialsSection />
               <Leadership />
               <TechStack />
-              <ArcadeGame />
               <Contact />
             </div>
           </div>

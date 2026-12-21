@@ -21,9 +21,8 @@ export const PORTFOLIO_SECTIONS = [
   { id: 'work', label: '04 · WORK', short: 'Selected Work' },
   { id: 'credentials', label: '05 · CERTS', short: 'Certifications' },
   { id: 'leadership', label: '06 · LEADERSHIP', short: 'Leadership' },
-  { id: 'skills', label: '07 · STACK', short: 'Skills Game' },
-  { id: 'arcade', label: '08 · ARCADE', short: 'Logo Games' },
-  { id: 'contact', label: '09 · CONTACT', short: 'Contact' },
+  { id: 'skills', label: '07 · STACK', short: 'Technical Skills' },
+  { id: 'contact', label: '08 · CONTACT', short: 'Contact' },
 ] as const;
 
 export interface PageTransitionEvent {

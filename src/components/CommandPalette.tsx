@@ -55,8 +55,7 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
       { id: 'sec-what', group: 'Navigation', label: 'Jump to What I Do', hint: '#what-i-do', action: () => scrollTo('#what-i-do') },
       { id: 'sec-projects', group: 'Navigation', label: 'Jump to My Work / Projects', hint: '#work', action: () => scrollTo('#work') },
       { id: 'sec-leadership', group: 'Navigation', label: 'Jump to Leadership Experience', hint: '#leadership', action: () => scrollTo('#leadership') },
-      { id: 'sec-skills', group: 'Navigation', label: 'Jump to 3D Techstack', hint: '#skills', action: () => scrollTo('#skills') },
-      { id: 'sec-arcade', group: 'Navigation', label: 'Play Dev Arcade (Logo Games)', hint: '#arcade', action: () => scrollTo('#arcade') },
+      { id: 'sec-skills', group: 'Navigation', label: 'Jump to Technical Skills', hint: '#skills', action: () => scrollTo('#skills') },
       { id: 'sec-credentials', group: 'Navigation', label: 'Jump to Badges & Certifications', hint: '#credentials', action: () => scrollTo('#credentials') },
       { id: 'sec-contact', group: 'Navigation', label: 'Jump to Contact', hint: '#contact', action: () => scrollTo('#contact') },
     ];
