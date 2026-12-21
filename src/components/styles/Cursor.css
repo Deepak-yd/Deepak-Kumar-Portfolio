@@ -1,137 +1,335 @@
+.cursor-layer,
+.cursor-ripple-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  display: none;
+}
+
+@media only screen and (hover: hover) and (pointer: fine) {
+  .cursor-layer,
+  .cursor-ripple-layer {
+    display: block;
+  }
+}
+
 .cursor-aura,
 .cursor-ring,
-.cursor-dot {
+.cursor-dot,
+.cursor-trail {
   position: fixed;
   top: 0;
   left: 0;
   pointer-events: none;
   opacity: 0;
   will-change: transform, opacity;
+}
+
+.cursor-layer.is-visible .cursor-aura,
+.cursor-layer.is-visible .cursor-ring,
+.cursor-layer.is-visible .cursor-dot,
+.cursor-layer.is-visible .cursor-trail {
+  opacity: 1;
+}
+
+/* Pure soft glowing aura (no border / no circle outline) */
+.cursor-aura {
+  width: 240px;
+  height: 240px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(125, 211, 252, 0.28) 0%,
+    rgba(196, 181, 253, 0.14) 38%,
+    transparent 72%
+  );
+  filter: blur(18px);
+  transition: opacity 0.35s ease, background 0.35s ease;
+}
+
+/* Invisible label anchor — circle border & outer ring removed completely */
+.cursor-ring {
+  --ringW: 1px;
+  --ringH: 1px;
+  width: auto;
+  height: auto;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cursor-ring::after,
+.cursor-cross {
   display: none;
 }
 
-@media only screen and (hover: hover) and (pointer: fine) {
-  .cursor-aura,
-  .cursor-ring,
-  .cursor-dot {
-    display: block;
-  }
+.cursor-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(125, 211, 252, 0.85), 0 2px 8px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(22px, -18px) scale(0.8);
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.cursor-aura {
-  width: 190px;
-  height: 190px;
-  border-radius: 50%;
-  z-index: 97;
-  background: radial-gradient(
-    circle,
-    rgba(194, 164, 255, 0.14) 0%,
-    rgba(127, 64, 255, 0.06) 45%,
-    transparent 74%
-  );
-  filter: blur(8px);
-  transition: opacity 0.35s ease;
-}
-
-.cursor-ring {
-  --ringSize: 34px;
-  width: var(--ringSize);
-  height: var(--ringSize);
-  border-radius: 50%;
-  z-index: 98;
-  border: 1.5px solid rgba(194, 164, 255, 0.65);
-  box-shadow:
-    0 0 18px rgba(194, 164, 255, 0.28),
-    inset 0 0 10px rgba(194, 164, 255, 0.12);
-  background: radial-gradient(
-    circle at 30% 30%,
-    rgba(194, 164, 255, 0.08),
-    transparent 70%
-  );
-  transition:
-    width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.24s ease,
-    border-radius 0.24s ease,
-    box-shadow 0.24s ease,
-    opacity 0.2s ease;
-}
-
-.cursor-ring::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: inherit;
-  border: 1px dashed rgba(56, 189, 248, 0.36);
-  opacity: 0.7;
-  animation: cursorOrbitSpin 8s linear infinite;
-}
-
+/* Glowing starlight core dot */
 .cursor-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  z-index: 99;
-  background: #f5f2fa;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ffffff;
   box-shadow:
-    0 0 10px rgba(194, 164, 255, 0.95),
-    0 0 22px rgba(127, 64, 255, 0.75);
+    0 0 10px rgba(255, 255, 255, 0.98),
+    0 0 24px rgba(125, 211, 252, 0.9),
+    0 0 44px rgba(196, 181, 253, 0.55);
   transition:
     width 0.2s ease,
     height 0.2s ease,
-    background-color 0.2s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
     opacity 0.2s ease;
 }
 
-/* Interactive Link / Button Hover */
-.cursor-ring.is-active {
-  --ringSize: 48px;
-  border-color: rgba(56, 189, 248, 0.85);
+/* Smooth glowing comet trail dots */
+.cursor-trail {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, calc(0.68 - var(--trail-i, 0) * 0.11));
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.72);
+  transition: background-color 0.28s ease, box-shadow 0.28s ease, opacity 0.2s ease;
+}
+
+/* =====================================================================
+   SECTION-COLORED GLOW PALETTES (NO CIRCLES / NO BOXES)
+   ===================================================================== */
+
+/* 1. HERO — Cyan & Violet Starlight Glow */
+.cursor-layer[data-section="hero"] .cursor-aura {
+  background: radial-gradient(
+    circle,
+    rgba(125, 211, 252, 0.3) 0%,
+    rgba(196, 181, 253, 0.14) 40%,
+    transparent 72%
+  );
+}
+.cursor-layer[data-section="hero"] .cursor-trail {
+  background: rgba(196, 181, 253, calc(0.7 - var(--trail-i, 0) * 0.12));
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.78);
+}
+
+/* 2. ABOUT / INTRO — Soft Pearl White Glow */
+.cursor-layer[data-section="about"] .cursor-aura {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 72%);
+}
+.cursor-layer[data-section="about"] .cursor-dot {
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 26px rgba(147, 197, 253, 0.65);
+}
+.cursor-layer[data-section="about"] .cursor-trail {
+  background: rgba(255, 255, 255, calc(0.45 - var(--trail-i, 0) * 0.08));
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+/* 3. EDUCATION — Warm Golden Amber Glow */
+.cursor-layer[data-section="career"] .cursor-aura {
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.24) 0%, transparent 72%);
+}
+.cursor-layer[data-section="career"] .cursor-dot {
+  background: #fef9c3;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.95), 0 0 28px rgba(250, 204, 21, 0.68);
+}
+.cursor-layer[data-section="career"] .cursor-trail {
+  background: rgba(253, 224, 71, calc(0.68 - var(--trail-i, 0) * 0.12));
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
+}
+
+/* 4. CRAFT / WHAT I DO — Electric Sky-Cyan Glow */
+.cursor-layer[data-section="craft"] .cursor-aura {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.26) 0%, transparent 72%);
+}
+.cursor-layer[data-section="craft"] .cursor-dot {
+  background: #e0f2fe;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.98), 0 0 30px rgba(56, 189, 248, 0.68);
+}
+.cursor-layer[data-section="craft"] .cursor-trail {
+  background: rgba(56, 189, 248, calc(0.7 - var(--trail-i, 0) * 0.12));
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+}
+
+/* 5. SELECTED WORK — Crisp Pearl-Violet Glow */
+.cursor-layer[data-section="work"] .cursor-aura {
+  background: radial-gradient(
+    circle,
+    rgba(226, 232, 240, 0.2) 0%,
+    rgba(196, 181, 253, 0.1) 44%,
+    transparent 72%
+  );
+}
+.cursor-layer[data-section="work"] .cursor-trail {
+  background: rgba(226, 232, 240, calc(0.58 - var(--trail-i, 0) * 0.1));
+  box-shadow: 0 0 10px rgba(196, 181, 253, 0.6);
+}
+
+/* 6. LEADERSHIP — Violet Glow */
+.cursor-layer[data-section="leadership"] .cursor-aura {
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.28) 0%, transparent 72%);
+}
+.cursor-layer[data-section="leadership"] .cursor-dot {
+  background: #ede9fe;
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.98), 0 0 30px rgba(139, 92, 246, 0.72);
+}
+.cursor-layer[data-section="leadership"] .cursor-trail {
+  background: rgba(167, 139, 250, calc(0.7 - var(--trail-i, 0) * 0.12));
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.8);
+}
+
+/* 7. TECHNICAL SKILLS — Emerald & Cyan Glow */
+.cursor-layer[data-section="skills"] .cursor-aura {
+  background: radial-gradient(
+    circle,
+    rgba(74, 222, 128, 0.22) 0%,
+    rgba(34, 211, 238, 0.12) 44%,
+    transparent 72%
+  );
+}
+.cursor-layer[data-section="skills"] .cursor-dot {
+  background: #dcfce7;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.98), 0 0 30px rgba(34, 211, 238, 0.65);
+}
+.cursor-layer[data-section="skills"] .cursor-trail {
+  background: rgba(74, 222, 128, calc(0.7 - var(--trail-i, 0) * 0.12));
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.78);
+}
+
+/* 8. CERTIFICATIONS — Mint Emerald Glow */
+.cursor-layer[data-section="certs"] .cursor-aura {
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.24) 0%, transparent 72%);
+}
+.cursor-layer[data-section="certs"] .cursor-dot {
+  background: #d1fae5;
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.95), 0 0 28px rgba(52, 211, 153, 0.65);
+}
+.cursor-layer[data-section="certs"] .cursor-trail {
+  background: rgba(52, 211, 153, calc(0.68 - var(--trail-i, 0) * 0.12));
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.75);
+}
+
+/* 9. CONTACT — Warm Rose-Violet Glow */
+.cursor-layer[data-section="contact"] .cursor-aura {
+  background: radial-gradient(
+    circle,
+    rgba(251, 113, 133, 0.26) 0%,
+    rgba(196, 181, 253, 0.12) 48%,
+    transparent 72%
+  );
+}
+.cursor-layer[data-section="contact"] .cursor-dot {
+  background: #ffe4e6;
+  box-shadow: 0 0 12px rgba(251, 113, 133, 0.98), 0 0 30px rgba(251, 113, 133, 0.65);
+}
+.cursor-layer[data-section="contact"] .cursor-trail {
+  background: rgba(251, 113, 133, calc(0.68 - var(--trail-i, 0) * 0.12));
+  box-shadow: 0 0 12px rgba(251, 113, 133, 0.75);
+}
+
+/* =====================================================================
+   INTERACTIVE HOVER STATES (GLOW BOOST + FLOATING LABEL, NO CIRCLES)
+   ===================================================================== */
+
+.cursor-layer[data-target="button"] .cursor-dot,
+.cursor-layer[data-target="link"] .cursor-dot {
+  width: 11px;
+  height: 11px;
   box-shadow:
-    0 0 24px rgba(56, 189, 248, 0.36),
-    inset 0 0 14px rgba(194, 164, 255, 0.16);
-}
-.cursor-dot.is-active {
-  width: 4px;
-  height: 4px;
-  background: #38bdf8;
+    0 0 16px rgba(255, 255, 255, 1),
+    0 0 34px rgba(125, 211, 252, 0.95);
 }
 
-/* Press Feedback */
-.cursor-ring.is-pressed {
-  width: 24px;
-  height: 24px;
-  border-color: #ffffff;
-  box-shadow: 0 0 28px rgba(194, 164, 255, 0.75);
-}
-.cursor-dot.is-pressed {
-  width: 10px;
-  height: 10px;
+.cursor-layer[data-target="link"] .cursor-label,
+.cursor-layer[data-target="project"] .cursor-label {
+  opacity: 1;
+  transform: translate(24px, -18px) scale(1);
 }
 
-/* Social Icon Pill Snap */
-.cursor-ring.is-icons {
-  width: var(--ringW, 46px);
-  height: var(--ringH, 46px);
-  border-radius: 14px;
-  border-color: rgba(194, 164, 255, 0.85);
-  box-shadow: 0 0 22px rgba(194, 164, 255, 0.4);
+.cursor-layer[data-target="input"] .cursor-dot {
+  width: 2px;
+  height: 22px;
+  border-radius: 2px;
+  animation: cursorCaretBlink 1s steps(2, start) infinite;
 }
 
-/* Disabled zones */
-.cursor-ring.is-hidden,
-.cursor-dot.is-hidden {
-  width: 0px;
-  height: 0px;
-  border-width: 0px;
+.cursor-layer[data-target="input"] .cursor-trail {
   opacity: 0 !important;
 }
 
-@keyframes cursorOrbitSpin {
-  from {
-    transform: rotate(0deg);
+.cursor-layer[data-target="hide"] .cursor-aura,
+.cursor-layer[data-target="hide"] .cursor-dot,
+.cursor-layer[data-target="hide"] .cursor-trail {
+  opacity: 0 !important;
+}
+
+/* Click glow burst (soft radial light pulse, no hard circle border) */
+.cursor-layer.is-pressed .cursor-dot {
+  width: 13px;
+  height: 13px;
+}
+
+.cursor-ripple {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(125, 211, 252, 0.35) 50%, transparent 72%);
+  transform: translate(-50%, -50%) scale(0.5);
+  pointer-events: none;
+  filter: blur(4px);
+  animation: cursorGlowBurst 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.cursor-ripple--career {
+  background: radial-gradient(circle, rgba(254, 249, 195, 0.8) 0%, rgba(250, 204, 21, 0.4) 52%, transparent 72%);
+}
+.cursor-ripple--craft {
+  background: radial-gradient(circle, rgba(224, 242, 254, 0.85) 0%, rgba(56, 189, 248, 0.42) 52%, transparent 72%);
+}
+.cursor-ripple--leadership {
+  background: radial-gradient(circle, rgba(237, 233, 254, 0.85) 0%, rgba(167, 139, 250, 0.42) 52%, transparent 72%);
+}
+.cursor-ripple--skills {
+  background: radial-gradient(circle, rgba(220, 252, 231, 0.85) 0%, rgba(74, 222, 128, 0.42) 52%, transparent 72%);
+}
+.cursor-ripple--certs {
+  background: radial-gradient(circle, rgba(209, 250, 229, 0.85) 0%, rgba(52, 211, 153, 0.42) 52%, transparent 72%);
+}
+.cursor-ripple--contact {
+  background: radial-gradient(circle, rgba(255, 228, 230, 0.85) 0%, rgba(251, 113, 133, 0.42) 52%, transparent 72%);
+}
+
+@keyframes cursorCaretBlink {
+  to { opacity: 0; }
+}
+
+@keyframes cursorGlowBurst {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.6);
   }
-  to {
-    transform: rotate(360deg);
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(5.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-trail,
+  .cursor-ripple-layer {
+    display: none !important;
   }
 }

@@ -1,6 +1,5 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { splitElementChars } from './splitText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,41 +15,16 @@ export function initialFX(resumeLenis?: () => void) {
   }
 
   gsap.to('body', {
-    backgroundColor: '#0b080c',
+    backgroundColor: '#07080a',
     duration: 0.35,
   });
 
-  const landingText = splitElementChars(
-    '.landing-info h3, .landing-intro h2, .landing-intro h1',
-    'split-line'
-  );
-  gsap.fromTo(
-    landingText.chars,
-    { opacity: 0.15, y: 36 },
-    {
-      opacity: 1,
-      duration: 0.65,
-      ease: 'power3.out',
-      y: 0,
-      stagger: 0.015,
-    }
-  );
-
-  gsap.fromTo(
-    '.landing-info',
-    { opacity: 0.2, y: 20 },
-    {
-      opacity: 1,
-      y: 0,
-      duration: 0.6,
-      ease: 'power3.out',
-    }
-  );
-
+  // Hero wordmark letters, portrait, radar rings, Python canvas, and bottom copy
+  // run a coordinated Framer Motion + Canvas assembly sequence when `isLoading` clears.
   gsap.to(['.header', '.icons-section', '.nav-fade'], {
     opacity: 1,
     y: 0,
-    duration: 0.5,
-    ease: 'power2.out',
+    duration: 0.55,
+    ease: 'power3.out',
   });
 }

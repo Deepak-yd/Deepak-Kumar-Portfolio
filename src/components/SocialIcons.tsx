@@ -2,8 +2,6 @@ import { MdArrowOutward } from 'react-icons/md';
 import { TbFileText } from 'react-icons/tb';
 import { CODING_PROFILES } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
-import HoverLinks from './HoverLinks';
-import { useSmoothScroll } from './SmoothScrollContext';
 import './styles/SocialIcons.css';
 
 interface SocialIconsProps {
@@ -11,21 +9,14 @@ interface SocialIconsProps {
 }
 
 const SocialIcons = ({ onOpenResume }: SocialIconsProps) => {
-  const { activeSectionIndex } = useSmoothScroll();
-  const boostedGlow = activeSectionIndex >= 5;
   return (
     <div className="icons-section">
-      {/* Space-Tech Vertical Coding Telemetry Dock */}
+      {/* Compact Monochrome Coding Links Dock (desktop left corner) */}
       <nav
-        className="social-icons coding-telemetry-dock"
+        className="coding-telemetry-dock"
         id="social"
         aria-label="Coding platform profiles"
       >
-        <div className="coding-dock-header">
-          <span className="coding-dock-pulse" aria-hidden="true" />
-          <span>CODING // TELEMETRY</span>
-        </div>
-
         <div className="coding-dock-list">
           {CODING_PROFILES.map((profile) => (
             <a
@@ -34,37 +25,27 @@ const SocialIcons = ({ onOpenResume }: SocialIconsProps) => {
               target="_blank"
               rel="noreferrer"
               aria-label={`${profile.name} profile (${profile.handle})`}
-              title={`${profile.name} · ${profile.handle}`}
-              style={{ '--plat-accent': profile.accent } as React.CSSProperties}
+              title={`${profile.name} · @${profile.handle}`}
               className="coding-profile-pill group"
             >
-              <span className="coding-profile-emblem">
-                <BrandIcon
-                  name={profile.id}
-                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110 sm:h-4.5 sm:w-4.5"
-                />
-              </span>
-              <span className="coding-profile-meta">
-                <span className="coding-profile-label">{profile.name}</span>
-                <span className="coding-profile-handle">@{profile.handle}</span>
-              </span>
+              <BrandIcon name={profile.id} className="h-3.5 w-3.5 shrink-0 opacity-85 group-hover:opacity-100 transition-opacity" />
+              <span className="coding-profile-label">{profile.name}</span>
               <MdArrowOutward className="coding-profile-arrow" aria-hidden="true" />
             </a>
           ))}
         </div>
       </nav>
 
-      {/* Interactive Web Resume Button */}
+      {/* Bottom-right Emerald-Dot Status Pill (matching reference video's floating pill) */}
       <button
         type="button"
         onClick={onOpenResume}
-        className={`resume-button liquid-glass-pill ${boostedGlow ? 'resume-button--cosmic' : ''}`}
+        className="resume-button"
         aria-label="Open Interactive Web Resume"
       >
-        <HoverLinks text="RESUME" />
-        <span>
-          <TbFileText />
-        </span>
+        <span className="resume-status-dot" aria-hidden="true" />
+        <span>Resume &amp; PDF</span>
+        <TbFileText className="h-3.5 w-3.5 text-zinc-300" />
       </button>
     </div>
   );

@@ -61,29 +61,19 @@ export function SpatialChassis({
   className = '',
   innerClassName = '',
   tone = 'violet',
-  variant = 'default',
 }: SpatialChassisProps) {
   const palette = TONE_MAP[tone];
-  const isBlueprint = variant === 'blueprint';
 
   return (
     <div
-      className={`relative rounded-3xl border p-1 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.92)] ${
-        isBlueprint
-          ? 'border-slate-300/[0.14] bg-[#070b15]/[0.96]'
-          : 'border-white/[0.1] bg-[#0e0b14]/[0.96]'
-      } ${className}`}
+      className={`relative rounded-3xl border border-white/12 bg-[#0b0c0f] p-1 ${className}`}
     >
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-12 top-0 h-[1px] bg-gradient-to-r from-transparent ${palette.topGleam} to-transparent`}
       />
       <div
-        className={`relative h-full w-full rounded-[20px] border p-5 sm:p-7 ${
-          isBlueprint
-            ? 'border-cyan-200/[0.07] bg-[linear-gradient(155deg,rgba(34,211,238,0.035)_0%,rgba(11,17,32,0.96)_45%,rgba(6,10,20,0.99)_100%)]'
-            : 'border-white/[0.05] bg-[linear-gradient(160deg,rgba(255,255,255,0.025)_0%,rgba(16,13,24,0.96)_45%,rgba(11,9,17,0.98)_100%)]'
-        } ${innerClassName}`}
+        className={`relative h-full w-full rounded-[20px] border border-white/10 bg-[#0d0e12] p-5 sm:p-7 ${innerClassName}`}
       >
         {children}
       </div>
@@ -152,14 +142,14 @@ export const SpotlightCard = React.forwardRef<HTMLElement, SpotlightCardBaseProp
       onMouseLeave?.();
     };
 
-    const outerCls = `group relative overflow-hidden rounded-2xl border text-left transition-[transform,border-color,background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] ${
+    const outerCls = `liquid-chromatic-edge group relative overflow-hidden rounded-2xl border text-left transition-[transform,border-color,background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] ${
       active
         ? isBlueprint
-          ? 'border-[#22d3ee]/50 bg-[#0d162a]/96 shadow-[0_18px_48px_-16px_rgba(34,211,238,0.22)]'
-          : 'border-[#c2a4ff]/45 bg-[#141020]/96 shadow-[0_16px_42px_-16px_rgba(0,0,0,0.85)]'
+          ? 'border-[#22d3ee]/65 bg-[#0f1a33]/[0.98] shadow-[0_18px_48px_-16px_rgba(34,211,238,0.3)]'
+          : 'border-[#c2a4ff]/60 bg-[#171226]/[0.98] shadow-[0_16px_42px_-16px_rgba(0,0,0,0.85)]'
         : isBlueprint
-          ? 'border-slate-300/[0.11] bg-[linear-gradient(155deg,rgba(15,23,42,0.95)_0%,rgba(8,13,26,0.98)_100%)] shadow-[0_14px_36px_-18px_rgba(0,0,0,0.85)] hover:border-cyan-300/[0.26]'
-          : 'border-white/[0.09] bg-[#110e19]/94 shadow-[0_12px_32px_-18px_rgba(0,0,0,0.78)] hover:border-white/[0.18]'
+          ? 'border-cyan-200/22 bg-[linear-gradient(155deg,rgba(18,28,52,0.96)_0%,rgba(9,15,30,0.98)_100%)] shadow-[0_14px_36px_-18px_rgba(0,0,0,0.85)] hover:border-cyan-300/50'
+          : 'border-white/18 bg-[#14101f]/96 shadow-[0_12px_32px_-18px_rgba(0,0,0,0.78)] hover:border-white/32'
     } ${className}`;
 
     const chrome = (

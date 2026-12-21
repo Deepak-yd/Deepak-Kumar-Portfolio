@@ -1,21 +1,14 @@
+import { motion } from 'framer-motion';
 import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'framer-motion';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
+  ArrowUpRight,
   BadgeCheck,
   BookOpen,
   CheckCircle2,
   ExternalLink,
   FolderPlus,
   ImagePlus,
-  ShieldCheck,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CERTIFICATIONS,
   CERT_PLACEHOLDERS,
@@ -24,86 +17,18 @@ import {
 } from '../data/resume';
 import { BrandIcon } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
-import { HeroStageRail, HeroStageRow } from './ui/HeroPointerStage';
 import { SpaceModalShell } from './ui/SpaceModalShell';
-import { SpatialChassis, SpotlightCard } from './ui/SpatialContainer';
-import { bindScrollAssemble, scheduleScrollRefresh } from './utils/scrollAssemble';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const ALL_CREDENTIAL_SLOTS: CertificationItem[] = [...CERTIFICATIONS, ...CERT_PLACEHOLDERS];
 
 const CredentialsSection = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const courseworkWrapRef = useRef<HTMLDivElement>(null);
   const [activeCert, setActiveCert] = useState<CertificationItem | null>(null);
   const [showAllCourses, setShowAllCourses] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll } = useSmoothScroll();
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 90%', 'start 38%'],
-  });
-  const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
-
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || shouldReduceMotion) return;
-
-    const ctx = gsap.context(() => {
-      if (headerRef.current) {
-        bindScrollAssemble(headerRef.current, {
-          idPrefix: 'creds-head-asm',
-          trigger: section,
-          start: 'top 92%',
-          end: 'top 50%',
-          scrub: 0.45,
-          refreshPriority: 2,
-        });
-      }
-
-      if (courseworkWrapRef.current) {
-        gsap.fromTo(
-          courseworkWrapRef.current,
-          { y: 28, rotateX: 6, scale: 0.95, opacity: 0 },
-          {
-            y: 0,
-            rotateX: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.52,
-            delay: 0.12,
-            ease: 'power3.out',
-            transformPerspective: 1000,
-            clearProps: 'transform',
-            scrollTrigger: {
-              id: 'creds-coursework-asm',
-              trigger: courseworkWrapRef.current,
-              start: 'top 92%',
-              toggleActions: 'play none none reverse',
-              refreshPriority: 2,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
-      }
-    }, section);
-
-    scheduleScrollRefresh(80);
-
-    return () => {
-      ctx.revert();
-    };
-  }, [shouldReduceMotion, showAllCourses]);
-
-  useEffect(() => {
-    if (activeCert) {
-      pauseScroll();
-    } else {
-      resumeScroll();
-    }
+    if (activeCert) pauseScroll();
+    else resumeScroll();
     return () => resumeScroll();
   }, [activeCert, pauseScroll, resumeScroll]);
 
@@ -115,213 +40,172 @@ const CredentialsSection = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const displayedCourses = showAllCourses ? COURSEWORK : COURSEWORK.slice(0, 8);
+  const displayedCourses = showAllCourses ? COURSEWORK : COURSEWORK.slice(0, 10);
 
   return (
     <section
-      ref={sectionRef}
       id="credentials"
-      className="section-container relative py-16 sm:py-24 space-y-8 overflow-x-clip"
+      className="relative z-20 w-full border-t border-white/[0.08] bg-[#07080a] py-20 sm:py-28"
     >
-      {/* Header */}
-      <div
-        ref={headerRef}
-        className="relative flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-cyan-200/12 pb-6"
-      >
-        <div data-assemble="tl">
-          <span className="stage-eyebrow">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            06 · Verified Badges &amp; Coursework
+      <div className="section-container space-y-12">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/12 pb-8">
+          <div>
+            <span className="stage-eyebrow">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              05 · Credentials
+            </span>
+            <h2 className="grad-certs mt-4 font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-[-0.04em] leading-[1.02]">
+              Verified<br />Certifications
+            </h2>
+          </div>
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-4 py-1.5 font-mono text-[11px] text-zinc-200">
+            <BadgeCheck className="h-3.5 w-3.5 text-emerald-400" />
+            {CERTIFICATIONS.length} Verified Credentials
           </span>
-          <h2 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight text-slate-50">
-            Certifications <span className="stage-heading-gradient">&amp; Coursework</span>
-          </h2>
-          <p className="mt-1.5 text-xs sm:text-sm text-slate-300/80">
-            Official industry certifications paired with Core Computer Science &amp; Cloud coursework at KL University.
-          </p>
         </div>
 
-        <span
-          data-assemble="tr"
-          className="inline-flex w-fit items-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-3.5 py-2 font-mono text-[11px] font-semibold text-emerald-300"
-        >
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-          {CERTIFICATIONS.length} Verified Credentials
-        </span>
-
-        <motion.div
-          style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX, transformOrigin: 'left center' }}
-          className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-emerald-400/80 via-[#22d3ee]/70 to-amber-300/50"
-        />
-      </div>
-
-      {/* Hero-Linked Verified Certifications & Modular Badge Bus */}
-      <HeroStageRail
-        idPrefix="creds"
-        kicker="HERO // CERTS"
-        spineGradient="linear-gradient(180deg, #34d399 0%, #22d3ee 45%, #818cf8 75%, #fbbf24 100%)"
-      >
-        {ALL_CREDENTIAL_SLOTS.map((cert) => {
-          const isPlaceholder = Boolean(cert.isPlaceholder);
-          const accent = cert.verified ? '#34d399' : isPlaceholder ? '#fbbf24' : '#818cf8';
-
-          return (
-            <HeroStageRow key={cert.id} accent={accent}>
-              <SpotlightCard
-                tone={cert.verified ? 'emerald' : isPlaceholder ? 'amber' : 'indigo'}
-                variant="blueprint"
-                showCorners={!isPlaceholder}
+        {/* Hairline Editorial Rows */}
+        <div className="border-t border-white/12">
+          {ALL_CREDENTIAL_SLOTS.map((cert, idx) => {
+            const isPlaceholder = Boolean(cert.isPlaceholder);
+            return (
+              <button
+                key={cert.id}
+                type="button"
                 onClick={() => setActiveCert(cert)}
-                className={`w-full hover:translate-x-1 ${isPlaceholder ? 'border-dashed opacity-85 hover:opacity-100' : ''}`}
-                innerClassName="p-4 sm:p-5"
+                className={`group flex w-full flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 py-5 px-1 sm:px-2 text-left transition hover:bg-white/[0.025] ${
+                  isPlaceholder ? 'opacity-65 hover:opacity-100' : ''
+                }`}
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-200/20 bg-slate-950/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_6px_20px_-6px_rgba(34,211,238,0.3)] transition-transform duration-300 group-hover:scale-105">
-                      {isPlaceholder ? (
-                        <FolderPlus className="h-5 w-5 text-amber-300/80" />
-                      ) : (
-                        <BrandIcon name={cert.badgeKey} className="h-5 w-5" />
-                      )}
-                    </div>
-
-                    <div className="min-w-0">
-                      <h3
-                        className={`text-sm sm:text-base font-semibold leading-snug transition-colors ${
-                          isPlaceholder
-                            ? 'text-[#eae5ec]/75 group-hover:text-white'
-                            : 'text-white group-hover:text-[#c2a4ff]'
-                        }`}
-                      >
-                        {cert.title}
-                      </h3>
-                      <p className="mt-0.5 font-mono text-[11px] text-[#eae5ec]/65">{cert.issuer}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    {cert.verified ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                        <BadgeCheck className="h-3 w-3" />
-                        {cert.tag}
-                      </span>
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="hidden sm:inline font-mono text-[11px] text-zinc-500 w-7 shrink-0">
+                    0{idx + 1}
+                  </span>
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.03]">
+                    {isPlaceholder ? (
+                      <FolderPlus className="h-4 w-4 text-zinc-400" />
                     ) : (
-                      <span className="liquid-glass-pill rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#eae5ec]/65">
-                        {cert.tag}
-                      </span>
+                      <BrandIcon name={cert.badgeKey} className="h-5 w-5" />
                     )}
-                    <span className="font-mono text-[10.5px] text-[#c2a4ff] group-hover:text-white transition-colors">
-                      {isPlaceholder ? 'Add Slot →' : 'Details →'}
-                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-bold text-white leading-snug group-hover:text-zinc-200">
+                      {cert.title}
+                    </h3>
+                    <p className="font-mono text-[11px] text-zinc-400">{cert.issuer}</p>
                   </div>
                 </div>
-              </SpotlightCard>
-            </HeroStageRow>
-          );
-        })}
-      </HeroStageRail>
 
-      {/* Compact Core CS & Coursework Chassis */}
-      <div ref={courseworkWrapRef} style={{ perspective: 1000 }}>
-        <SpatialChassis tone="cyan" variant="blueprint">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-cyan-200/10 pb-3.5">
-          <div className="flex items-center gap-2.5">
-            <BookOpen className="h-4 w-4 text-[#22d3ee]" />
-            <h3 className="text-base sm:text-lg font-bold text-slate-50">
-              Core CS &amp; Coursework Matrix
-            </h3>
-          </div>
-          <span className="font-mono text-xs text-slate-400">
-            {COURSEWORK.length} Subjects · KL University CSE
-          </span>
+                <div className="flex flex-wrap items-center gap-3 shrink-0 pl-14 sm:pl-0">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                    {cert.verified && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />}
+                    {cert.tag}
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                </div>
+              </button>
+            );
+          })}
         </div>
 
-        <motion.div layout className="flex flex-wrap gap-2">
-          {displayedCourses.map((course) => (
-            <motion.span
-              key={course}
-              layout
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="rounded-lg border border-cyan-200/12 bg-slate-950/75 px-3.5 py-1.5 font-mono text-[11px] text-slate-200"
-            >
-              {course}
-            </motion.span>
-          ))}
-        </motion.div>
+        {/* Core CS & Coursework */}
+        <div className="rounded-2xl border border-white/10 bg-[#0b0c0f] p-5 sm:p-7">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4 mb-5">
+            <div className="flex items-center gap-2.5">
+              <BookOpen className="h-4 w-4 text-zinc-300" />
+              <h3 className="text-base sm:text-lg font-bold text-white">
+                Core CS &amp; Coursework
+              </h3>
+            </div>
+            <span className="font-mono text-[11px] text-zinc-400">
+              {COURSEWORK.length} Subjects · KL University CSE
+            </span>
+          </div>
 
-        <button
-          type="button"
-          onClick={() => setShowAllCourses((prev) => !prev)}
-          data-cursor="disable"
-          className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/25 bg-cyan-400/10 px-4 py-1.5 font-mono text-xs font-semibold text-[#67e8f9] transition hover:border-[#22d3ee] hover:bg-cyan-400/20"
-        >
-          {showAllCourses ? 'Show Fewer' : `Show All ${COURSEWORK.length} Subjects`}
-        </button>
-        </SpatialChassis>
+          <motion.div layout className="flex flex-wrap gap-2">
+            {displayedCourses.map((course) => (
+              <motion.span
+                key={course}
+                layout
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="rounded-full border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-zinc-200"
+              >
+                {course}
+              </motion.span>
+            ))}
+          </motion.div>
+
+          <button
+            type="button"
+            onClick={() => setShowAllCourses((prev) => !prev)}
+            data-cursor="disable"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.04] px-4 py-1.5 font-mono text-[11px] font-medium text-white transition hover:border-white/45"
+          >
+            {showAllCourses ? 'Show Fewer' : `Show All ${COURSEWORK.length} Subjects`}
+          </button>
+        </div>
       </div>
 
-      {/* Space-Tech Certificate / Badge Pop-Up Modal */}
+      {/* Certification Detail Modal */}
       <SpaceModalShell
         open={Boolean(activeCert)}
         onClose={() => setActiveCert(null)}
         tone={activeCert?.verified ? 'emerald' : 'amber'}
         maxWidthClass="max-w-md"
-        eyebrow={activeCert?.verified ? 'CREDENTIAL // VERIFIED' : 'CREDENTIAL_SLOT // MODULAR'}
+        eyebrow={activeCert?.verified ? 'Verified Credential' : 'Credential Slot'}
         title={activeCert?.title ?? ''}
         subtitle={activeCert?.issuer}
         closeLabel="Close certification details"
       >
         {activeCert && (
           <div className="space-y-4">
-            {/* Certificate / Badge Preview Image Slot */}
-            <div className="space-telemetry-panel flex flex-col items-center justify-center p-5 text-center">
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] flex flex-col items-center justify-center p-5 text-center">
               {activeCert.imagePath ? (
                 <img
                   src={activeCert.imagePath}
                   alt={activeCert.title}
-                  className="max-h-40 w-auto object-contain drop-shadow-[0_10px_25px_rgba(34,211,238,0.35)]"
+                  className="max-h-40 w-auto object-contain"
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 py-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-300/25 bg-slate-900/90 shadow-inner">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/12 bg-black/50">
                     {activeCert.isPlaceholder ? (
-                      <ImagePlus className="h-8 w-8 text-amber-300" />
+                      <ImagePlus className="h-7 w-7 text-zinc-400" />
                     ) : (
                       <BrandIcon name={activeCert.badgeKey} className="h-8 w-8" />
                     )}
                   </div>
-                  <span className="font-mono text-[10.5px] uppercase tracking-wider text-slate-400">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                     {activeCert.isPlaceholder
                       ? 'Image Preview Slot · public/certificates/'
-                      : `${activeCert.issuer} · Digital Badge Slot`}
+                      : `${activeCert.issuer} · Digital Badge`}
                   </span>
                 </div>
               )}
             </div>
 
             {activeCert.verified && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Verified Credential
-                </span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Verified Credential
+              </span>
             )}
 
-            <p className="space-telemetry-panel p-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <p className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-xs sm:text-sm text-zinc-200 leading-relaxed">
               {activeCert.summary}
             </p>
 
             <div>
-              <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                 Skills Validated
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {activeCert.skills.map((sk) => (
                   <span
                     key={sk}
-                    className="rounded-lg border border-cyan-300/20 bg-slate-900/85 px-3 py-1 font-mono text-[10.5px] text-[#67e8f9]"
+                    className="rounded-full border border-white/12 bg-white/[0.03] px-3 py-1 font-mono text-[10.5px] text-zinc-200"
                   >
                     {sk}
                   </span>
@@ -334,15 +218,15 @@ const CredentialsSection = () => {
                 href={activeCert.verifyUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#22d3ee] to-emerald-400 px-5 py-3 text-sm font-bold text-[#050914] transition hover:brightness-110"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-[#07080a] hover:bg-zinc-200"
               >
-                Verify / View Credential <ExternalLink className="h-4 w-4" />
+                Verify Credential <ExternalLink className="h-3.5 w-3.5" />
               </a>
             ) : (
-              <div className="space-telemetry-panel px-4 py-2.5 text-center font-mono text-[11px] text-slate-400">
-                Add <span className="text-[#67e8f9]">imagePath</span> &amp;{' '}
-                <span className="text-emerald-300">verifyUrl</span> in{' '}
-                <code className="text-slate-200">src/data/resume.ts</code>
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-2.5 text-center font-mono text-[10.5px] text-zinc-400">
+                Add <code className="text-white">imagePath</code> &amp;{' '}
+                <code className="text-white">verifyUrl</code> in{' '}
+                <code className="text-zinc-300">src/data/resume.ts</code>
               </div>
             )}
           </div>

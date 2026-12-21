@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   CERTIFICATIONS,
   CODING_PROFILES,
@@ -86,15 +87,17 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
     }
   }
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       {open && (
         <motion.div
+          role="dialog"
+          aria-modal="true"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="resume-modal-backdrop fixed inset-0 z-[10050] flex items-center justify-center bg-[#02050d]/85 p-2 sm:p-6 backdrop-blur-lg"
+          className="resume-modal-backdrop fixed inset-0 z-[10050] flex items-center justify-center bg-[#02050f]/90 p-2 sm:p-6 backdrop-blur-md"
         >
           <motion.div
             data-lenis-prevent
@@ -371,4 +374,7 @@ export function WebResumeModal({ open, onClose }: WebResumeModalProps) {
       )}
     </AnimatePresence>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(modalContent, document.body);
 }

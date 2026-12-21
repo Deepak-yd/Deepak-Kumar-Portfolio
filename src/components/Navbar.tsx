@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Mail, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PROFILE } from '../data/resume';
-import HoverLinks from './HoverLinks';
 import { useSmoothScroll } from './SmoothScrollContext';
 import './styles/Navbar.css';
 
@@ -11,23 +10,32 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS = [
-  { id: 'about', index: '01', label: 'ABOUT', href: '#about' },
-  { id: 'work', index: '02', label: 'WORK', href: '#work' },
-  { id: 'credentials', index: '03', label: 'CERTS', href: '#credentials' },
-  { id: 'contact', index: '04', label: 'CONTACT', href: '#contact' },
+  { id: 'landingDiv', label: 'HOME', href: '#landingDiv' },
+  { id: 'about', label: 'ABOUT', href: '#about' },
+  { id: 'education', label: 'EDUCATION', href: '#education' },
+  { id: 'what-i-do', label: 'CRAFT', href: '#what-i-do' },
+  { id: 'work', label: 'WORK', href: '#work' },
+  { id: 'leadership', label: 'LEADERSHIP', href: '#leadership' },
+  { id: 'contact', label: 'CONTACT', href: '#contact' },
 ] as const;
 
 const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
-  const [activeId, setActiveId] = useState<string>('about');
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string>('landingDiv');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
       Boolean
     ) as HTMLElement[];
-
     if (!sections.length) return;
 
     const observer = new IntersectionObserver(
@@ -40,7 +48,7 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
         }
       },
       {
-        rootMargin: '-32% 0px -45% 0px',
+        rootMargin: '-28% 0px -48% 0px',
         threshold: [0.1, 0.35, 0.65],
       }
     );
@@ -66,8 +74,6 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const currentHighlight = hoveredId ?? activeId;
-
   function handleMobileNav(href: string, id: string) {
     setActiveId(id);
     setMobileOpen(false);
@@ -76,92 +82,55 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
 
   return (
     <>
-      <div className="header">
+      <header className={`header ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="navbar-left">
-          <a href="#landingDiv" className="navbar-title" data-cursor="disable">
-            DEEPAK.K
-          </a>
-
-          <a
-            href={`mailto:${PROFILE.email}`}
-            className="navbar-connect"
-            data-cursor="disable"
-          >
-            {PROFILE.email}
+          <a href="#landingDiv" className="navbar-brand" data-cursor="disable">
+            <span className="navbar-brand-mark" aria-hidden="true">D</span>
+            <span className="navbar-title">DEEPAK.</span>
           </a>
         </div>
 
-        {/* Desktop Liquid-Glass Floating Nav Dock */}
-        <nav className="nav-dock hidden md:flex" aria-label="Primary navigation">
-          <ul
-            className="nav-dock-list"
-            onMouseLeave={() => setHoveredId(null)}
-          >
+        {/* Clean Minimal Uppercase Editorial Nav (matches reference video) */}
+        <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+          <ul className="nav-minimal-list">
             {NAV_ITEMS.map((item) => {
-              const isHighlighted = currentHighlight === item.id;
               const isActive = activeId === item.id;
-
               return (
-                <li key={item.id} className="nav-dock-item">
+                <li key={item.id}>
                   <a
-                    data-href={item.href}
                     href={item.href}
-                    onMouseEnter={() => setHoveredId(item.id)}
                     onClick={() => setActiveId(item.id)}
-                    className={`nav-pill ${isActive ? 'is-active' : ''}`}
+                    data-cursor="disable"
+                    className={`nav-minimal-link ${isActive ? 'is-active' : ''}`}
                   >
-                    {isHighlighted && (
-                      <motion.span
-                        layoutId="nav-active-pill"
-                        className="nav-pill-bg"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 420,
-                          damping: 32,
-                        }}
-                      />
-                    )}
-
-                    <span className="nav-pill-content">
-                      <span className="nav-pill-index" aria-hidden="true">
-                        {item.index}
-                      </span>
-                      <HoverLinks text={item.label} />
-                    </span>
-
-                    <span
-                      className={`nav-pill-dot ${isActive ? 'is-visible' : ''}`}
-                      aria-hidden="true"
-                    />
+                    {item.label}
                   </a>
                 </li>
               );
             })}
-
-            {onOpenCommandPalette && (
-              <li className="nav-dock-cmd-wrap">
-                <button
-                  type="button"
-                  onClick={onOpenCommandPalette}
-                  data-cursor="disable"
-                  aria-label="Open command navigator"
-                  className="nav-cmd-btn"
-                >
-                  <span className="nav-cmd-key">⌘K</span>
-                </button>
-              </li>
-            )}
           </ul>
+
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              data-cursor="disable"
+              aria-label="Open command navigator"
+              className="nav-cmd-btn"
+            >
+              ⌘K
+            </button>
+          )}
         </nav>
 
         {/* Mobile Compact Controls */}
-        <div className="flex items-center gap-2 md:hidden justify-self-end">
+        <div className="flex items-center gap-2 md:hidden">
           {onOpenCommandPalette && (
             <button
               type="button"
               onClick={onOpenCommandPalette}
               aria-label="Open command navigator"
-              className="liquid-glass-pill rounded-full px-3 py-1.5 font-mono text-xs font-semibold text-[#c2a4ff]"
+              className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] font-semibold text-zinc-200"
             >
               ⌘K
             </button>
@@ -171,14 +140,14 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="liquid-glass-pill flex h-10 w-10 items-center justify-center rounded-full text-[#eae5ec] transition hover:border-[#c2a4ff]"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white transition hover:border-white/40"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Liquid Transparent Mobile Navigation Pop-Up Drawer */}
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -186,48 +155,46 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 z-[9998] flex items-start justify-center bg-black/65 px-4 pt-20 pb-6 backdrop-blur-lg md:hidden"
+            className="fixed inset-0 z-[9998] flex items-start justify-center bg-black/75 px-4 pt-20 pb-6 backdrop-blur-md md:hidden"
           >
             <motion.div
               data-lenis-prevent
-              initial={{ opacity: 0, y: -16, scale: 0.96 }}
+              initial={{ opacity: 0, y: -14, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -14, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+              exit={{ opacity: 0, y: -12, scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 30 }}
               onClick={(e) => e.stopPropagation()}
               className="liquid-glass-modal w-full max-w-sm rounded-3xl p-5 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#c2a4ff]">
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-zinc-400">
                   Navigation
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300 border border-emerald-400/25">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   AWS 981/1000
                 </span>
               </div>
 
-              <div className="space-y-2">
-                {NAV_ITEMS.map((item) => {
+              <div className="divide-y divide-white/[0.08]">
+                {NAV_ITEMS.map((item, idx) => {
                   const isActive = activeId === item.id;
                   return (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => handleMobileNav(item.href, item.id)}
-                      className={`flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left transition ${
-                        isActive
-                          ? 'border border-[#c2a4ff]/50 bg-[#c2a4ff]/15 text-white'
-                          : 'border border-white/10 bg-white/[0.03] text-[#eae5ec]/85 hover:border-white/25'
+                      className={`flex w-full items-center justify-between py-3.5 text-left transition ${
+                        isActive ? 'text-white' : 'text-zinc-400 hover:text-white'
                       }`}
                     >
                       <span className="flex items-center gap-3">
-                        <span className="font-mono text-xs text-[#c2a4ff]">{item.index}</span>
-                        <span className="font-display text-sm font-semibold tracking-wider">
+                        <span className="font-mono text-[10px] text-zinc-500">0{idx}</span>
+                        <span className="font-display text-sm font-semibold tracking-[0.14em]">
                           {item.label}
                         </span>
                       </span>
-                      <ArrowUpRight className="h-4 w-4 text-[#c2a4ff]" />
+                      <ArrowUpRight className="h-4 w-4 text-zinc-400" />
                     </button>
                   );
                 })}
@@ -236,13 +203,13 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
               <div className="border-t border-white/10 pt-3 space-y-2.5">
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs text-[#eae5ec]"
+                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-zinc-200"
                 >
                   <span className="flex items-center gap-2 truncate">
-                    <Mail className="h-4 w-4 shrink-0 text-[#c2a4ff]" />
+                    <Mail className="h-4 w-4 shrink-0 text-zinc-300" />
                     <span className="truncate font-mono">{PROFILE.email}</span>
                   </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#c2a4ff]" />
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
                 </a>
 
                 <div className="grid grid-cols-3 gap-2">
@@ -250,7 +217,7 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
                     href={PROFILE.githubUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-xl border border-white/10 bg-white/[0.04] py-2 text-center font-mono text-[11px] text-[#eae5ec]/85"
+                    className="rounded-xl border border-white/10 bg-white/[0.03] py-2 text-center font-mono text-[11px] text-zinc-300"
                   >
                     GitHub
                   </a>
@@ -258,7 +225,7 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
                     href={PROFILE.linkedinUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-xl border border-white/10 bg-white/[0.04] py-2 text-center font-mono text-[11px] text-[#eae5ec]/85"
+                    className="rounded-xl border border-white/10 bg-white/[0.03] py-2 text-center font-mono text-[11px] text-zinc-300"
                   >
                     LinkedIn
                   </a>
@@ -266,7 +233,7 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
                     href={PROFILE.credlyUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-xl border border-white/10 bg-white/[0.04] py-2 text-center font-mono text-[11px] text-[#eae5ec]/85"
+                    className="rounded-xl border border-white/10 bg-white/[0.03] py-2 text-center font-mono text-[11px] text-zinc-300"
                   >
                     Credly
                   </a>
@@ -277,9 +244,7 @@ const Navbar = ({ onOpenCommandPalette }: NavbarProps) => {
         )}
       </AnimatePresence>
 
-      <div className="landing-circle1"></div>
-      <div className="landing-circle2"></div>
-      <div className="nav-fade"></div>
+      <div className="nav-fade" />
     </>
   );
 };

@@ -1,49 +1,425 @@
 .about-section {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  background: #07080a;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 72px;
+  overflow-x: clip;
+}
+
+/* Ambient Hero-echoing glow orbs & micro grid */
+.about-ambient-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.about-glow-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(80px);
+}
+
+.about-glow-orb--left {
+  width: min(48vw, 560px);
+  height: min(48vw, 560px);
+  left: -6%;
+  top: 12%;
+  background: radial-gradient(
+    circle,
+    rgba(125, 211, 252, 0.14) 0%,
+    rgba(139, 92, 246, 0.09) 45%,
+    transparent 74%
+  );
+}
+
+.about-glow-orb--right {
+  width: min(42vw, 480px);
+  height: min(42vw, 480px);
+  right: -8%;
+  bottom: 18%;
+  background: radial-gradient(
+    circle,
+    rgba(196, 181, 253, 0.1) 0%,
+    rgba(56, 189, 248, 0.05) 50%,
+    transparent 75%
+  );
+}
+
+.about-grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 32% 46%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 80% 70% at 32% 46%, #000 0%, transparent 78%);
+}
+
+.about-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+  align-items: center;
+  padding-bottom: 64px;
+}
+
+/* LEFT PORTRAIT STAGE — frames Deepak cleanly with hero-scale aura, rings & floating pills */
+.about-portrait-stage {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 62%,
+    rgba(125, 211, 252, 0.09) 0%,
+    rgba(139, 92, 246, 0.05) 45%,
+    rgba(12, 13, 18, 0.45) 100%
+  );
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.about-stage-watermark {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Big Shoulders Display", "Space Grotesk", sans-serif;
+  font-weight: 800;
+  font-size: clamp(5rem, 11.5vw, 11rem);
+  line-height: 0.86;
+  letter-spacing: 0.08em;
+  text-indent: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.048);
+  user-select: none;
+  pointer-events: none;
+}
+
+.about-stage-halo {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  z-index: 20;
-  opacity: 1;
-  height: auto;
-  width: var(--cWidth);
-  max-width: var(--cMaxWidth);
-  margin: 0 auto;
-  padding: 24px 0;
+  pointer-events: none;
 }
+
+.about-halo-glow {
+  position: absolute;
+  width: min(74%, 440px);
+  height: min(74%, 440px);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(125, 211, 252, 0.16) 0%,
+    rgba(167, 139, 250, 0.08) 44%,
+    transparent 74%
+  );
+}
+
+.about-halo-ring {
+  position: absolute;
+  border-radius: 999px;
+}
+
+.about-halo-ring--inner {
+  width: min(68%, 380px);
+  height: min(68%, 380px);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+}
+
+.about-halo-ring--outer {
+  width: min(88%, 500px);
+  height: min(88%, 500px);
+  border: 1px dashed rgba(196, 181, 253, 0.22);
+  animation: aboutRingSpin 26s linear infinite;
+}
+
+@keyframes aboutRingSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.about-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(255, 255, 255, 0.34);
+  pointer-events: none;
+}
+
+.about-corner--tl { top: 14px; left: 14px; border-top: 1.5px solid; border-left: 1.5px solid; }
+.about-corner--tr { top: 14px; right: 14px; border-top: 1.5px solid; border-right: 1.5px solid; }
+.about-corner--bl { bottom: 14px; left: 14px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+.about-corner--br { bottom: 14px; right: 14px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+.about-float-badge {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(11, 12, 17, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f4f4f5;
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.88);
+}
+
+/* Inset cleanly away from corner reticles & centered `PROFILE` watermark */
+.about-float-badge--tl { top: 32px; left: 30px; }
+.about-float-badge--tr { top: 38%; right: 26px; }
+.about-float-badge--br { bottom: 34px; right: 30px; }
+
+.about-stage-portrait {
+  position: relative;
+  z-index: 3;
+  height: clamp(275px, 46svh, 390px);
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.82));
+  -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+}
+
+/* RIGHT EDITORIAL COLUMN */
 .about-me {
   width: 100%;
-  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
 }
-.about-me h3 {
-  font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+
+.about-heading {
+  margin: 0;
+  font-family: "Space Grotesk", var(--font-display);
+  font-size: clamp(2.85rem, 5.4vw, 4.6rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
   text-transform: uppercase;
-  letter-spacing: 4px;
-  font-weight: 500;
-  color: var(--accentColor);
 }
-.about-lead {
-  font-size: clamp(0.95rem, 1.8vw, 1.18rem);
+
+.about-summary-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(13, 15, 22, 0.88) 55%,
+    rgba(9, 10, 14, 0.94) 100%
+  );
+  padding: 20px 22px;
+  box-shadow: 0 20px 48px -22px rgba(0, 0, 0, 0.85);
+}
+
+.about-card-gleam {
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(125, 211, 252, 0.55) 45%,
+    rgba(196, 181, 253, 0.5) 65%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.about-copy {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(0.92rem, 1.1vw, 1.02rem);
+  font-weight: 400;
+  line-height: 1.72;
+  text-wrap: pretty;
+  color: #e4e4e7;
+}
+
+.about-metric-pill {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 11px 13px;
+  transition: border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.about-metric-pill:hover {
+  border-color: rgba(125, 211, 252, 0.42);
+  background: rgba(125, 211, 252, 0.06);
+}
+
+/* Hover-elevated structured metadata rows */
+.about-meta-cards {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-meta-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(13, 14, 19, 0.72);
+  padding: 13px 16px;
+  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
+}
+
+.about-meta-card:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(20, 22, 30, 0.9);
+  transform: translateX(4px);
+}
+
+.about-meta-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+}
+
+.about-meta-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #a1a1aa;
+}
+
+.about-meta-val {
+  margin: 3px 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: #f4f4f5;
   line-height: 1.55;
-  letter-spacing: 0.01em;
+  text-wrap: pretty;
+}
+
+/* Marquee strip with smooth vignette edge fades */
+.about-marquee-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0a0b0e;
+  padding: 18px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.about-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 28px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #d4d4d8;
+  white-space: nowrap;
+}
+
+@media only screen and (max-width: 639px) {
+  .about-float-badge--tr {
+    display: none;
+  }
+  .about-float-badge--tl {
+    top: 24px;
+    left: 22px;
+    font-size: 9px;
+    padding: 5px 10px;
+  }
+  .about-float-badge--br {
+    bottom: 24px;
+    right: 22px;
+    font-size: 9px;
+    padding: 5px 10px;
+  }
+  .about-summary-card {
+    padding: 16px;
+  }
 }
 
 @media only screen and (min-width: 1025px) {
   .about-section {
-    width: min(860px, calc(100vw - 38vw));
-    margin-left: auto;
-    margin-right: clamp(20px, 3.2vw, 48px);
-    justify-content: flex-end;
-    min-height: 92vh;
-    padding: 76px 0 64px;
-    opacity: 1;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 96px;
   }
-  .about-me {
-    width: 100%;
-    max-width: 780px;
+
+  .about-grid {
+    grid-template-columns: minmax(380px, 0.94fr) minmax(0, 1.06fr);
+    gap: 48px;
+    padding-bottom: 56px;
+    flex: 1;
+    align-items: stretch;
   }
-  .about-lead {
-    font-size: clamp(1rem, 1.25vw, 1.32rem);
-    line-height: 1.52;
+
+  .about-portrait-stage {
+    height: auto;
+    min-height: 540px;
+    max-height: 680px;
+    background: radial-gradient(
+      ellipse 85% 75% at 50% 60%,
+      rgba(125, 211, 252, 0.09) 0%,
+      rgba(139, 92, 246, 0.05) 45%,
+      rgba(12, 13, 18, 0.42) 100%
+    );
+  }
+
+  .about-stage-portrait {
+    width: auto;
+    height: auto;
+    max-height: 90%;
+    max-width: 96%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-halo-ring--outer {
+    animation: none;
+  }
+  .about-stage-portrait {
+    opacity: 1 !important;
   }
 }

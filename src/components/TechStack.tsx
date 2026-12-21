@@ -1,4 +1,5 @@
 import {
+  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
@@ -8,14 +9,16 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Matter from 'matter-js';
 import {
+  ArrowRight,
   ArrowUpRight,
   Award,
   CheckCircle2,
   FolderGit2,
   Gamepad2,
-  Magnet,
+  Layers,
+  Play,
   RotateCcw,
-  Target,
+  Sparkles,
   Zap,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -34,8 +37,97 @@ import { SpaceModalShell } from './ui/SpaceModalShell';
 import { SpatialChassis, SpatialTone, SpotlightCard } from './ui/SpatialContainer';
 import { bindScrollAssemble, scheduleScrollRefresh } from './utils/scrollAssemble';
 
-type ArenaMode = 'collect' | 'attract' | 'repel';
+type GameEngineMode = 'stack' | 'gravity';
 type BubbleFilter = 'all' | 'languages' | 'frameworks' | 'db-cloud' | 'tools';
+type StackTierId = 'frontend' | 'backend' | 'data' | 'cloud';
+
+interface StackTierSpec {
+  id: StackTierId;
+  order: number;
+  label: string;
+  accent: string;
+  slotHint: string;
+}
+
+const STACK_TIERS: StackTierSpec[] = [
+  { id: 'frontend', order: 4, label: 'L4 · UI / Interface', accent: '#22d3ee', slotHint: 'Client Rendering Layer' },
+  { id: 'backend', order: 3, label: 'L3 · Service & API', accent: '#818cf8', slotHint: 'Business Logic & Auth' },
+  { id: 'data', order: 2, label: 'L2 · Data Engine', accent: '#c2a4ff', slotHint: 'Relational & Vector Store' },
+  { id: 'cloud', order: 1, label: 'L1 · Cloud & Infra', accent: '#34d399', slotHint: 'Container & Host Base' },
+];
+
+interface StackModule {
+  label: string;
+  tier: StackTierId;
+  accent: string;
+  role: string;
+}
+
+const STACK_PALETTE: StackModule[] = [
+  { label: 'React.js', tier: 'frontend', accent: '#61DAFB', role: 'Component SPA' },
+  { label: 'TypeScript', tier: 'frontend', accent: '#60A5FA', role: 'Typed UI Contracts' },
+  { label: 'Tailwind CSS', tier: 'frontend', accent: '#22D3EE', role: 'Design System' },
+  { label: 'Spring Boot', tier: 'backend', accent: '#6DB33F', role: 'Enterprise REST' },
+  { label: 'Java', tier: 'backend', accent: '#F89820', role: 'Core Services' },
+  { label: 'Python', tier: 'backend', accent: '#FFD43B', role: 'FastAPI & RAG AI' },
+  { label: 'PostgreSQL', tier: 'data', accent: '#38BDF8', role: 'ACID & pgvector' },
+  { label: 'MySQL', tier: 'data', accent: '#F29111', role: 'Relational Store' },
+  { label: 'SQL', tier: 'data', accent: '#C2A4FF', role: 'Query Engine' },
+  { label: 'AWS', tier: 'cloud', accent: '#FF9900', role: 'Cloud Foundation' },
+  { label: 'Docker', tier: 'cloud', accent: '#2496ED', role: 'Container Runtime' },
+  { label: 'Linux', tier: 'cloud', accent: '#34D399', role: 'Server OS' },
+];
+
+interface StackMission {
+  id: string;
+  level: string;
+  title: string;
+  projectMatch: string;
+  subtitle: string;
+  required: Record<StackTierId, string>;
+}
+
+const STACK_MISSIONS: StackMission[] = [
+  {
+    id: 'erp',
+    level: 'LVL 01 // FULL-STACK',
+    title: 'College ERP Platform',
+    projectMatch: 'College ERP Management System',
+    subtitle: 'Assemble the 4-tier architecture from Cloud base up to React UI.',
+    required: {
+      cloud: 'AWS',
+      data: 'PostgreSQL',
+      backend: 'Spring Boot',
+      frontend: 'React.js',
+    },
+  },
+  {
+    id: 'rag',
+    level: 'LVL 02 // AI & RAG',
+    title: 'DocuVault Intelligence',
+    projectMatch: 'DocuVault AI (Role-Aware Enterprise RAG & Document Intelligence Platform)',
+    subtitle: 'Connect containerized hybrid RAG backend with TypeScript UI.',
+    required: {
+      cloud: 'Docker',
+      data: 'PostgreSQL',
+      backend: 'Python',
+      frontend: 'TypeScript',
+    },
+  },
+  {
+    id: 'prohire',
+    level: 'LVL 03 // CLOUD SERVICE',
+    title: 'ProHire Scalable Core',
+    projectMatch: 'ProHire',
+    subtitle: 'Lock Java services over MySQL & Linux with styled frontend.',
+    required: {
+      cloud: 'Linux',
+      data: 'MySQL',
+      backend: 'Java',
+      frontend: 'Tailwind CSS',
+    },
+  },
+];
 
 interface MatterTokenEntry {
   id: string;
@@ -43,36 +135,7 @@ interface MatterTokenEntry {
   accent: string;
   r: number;
   body: Matter.Body;
-  cooldown: number;
-  bounced: boolean;
 }
-
-const TOKEN_STATS: Record<string, { proficiency: string; role: string }> = {
-  Java: { proficiency: '92% · Core OOP & Spring Boot', role: 'Backend & ERP APIs' },
-  Python: { proficiency: '90% · FastAPI, RAG & AI/ML', role: 'AI & Automation' },
-  C: { proficiency: '85% · Systems & DSA', role: 'Memory & Algorithms' },
-  'C++': { proficiency: '88% · Competitive DSA', role: 'Problem Solving' },
-  JavaScript: { proficiency: '90% · React & ES6+ UI', role: 'Full-Stack Web' },
-  TypeScript: { proficiency: '88% · Type-Safe Frontend', role: 'UI Architecture' },
-  SQL: { proficiency: '89% · PostgreSQL & MySQL', role: 'Relational Modeling' },
-};
-
-interface BurstParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  maxLife: number;
-  color: string;
-  size: number;
-}
-
-const ARENA_MODES: { id: ArenaMode; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'collect', label: 'Orbit & Catch', icon: Target },
-  { id: 'attract', label: 'Magnet', icon: Magnet },
-  { id: 'repel', label: 'Repel Pulse', icon: Zap },
-];
 
 const TechStack = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -82,20 +145,19 @@ const TechStack = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tokenRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const [arenaMode, setArenaMode] = useState<ArenaMode>('collect');
-  const arenaModeRef = useRef<ArenaMode>('collect');
+  const [skillsTab, setSkillsTab] = useState<'all' | 'playground' | 'matrix'>('all');
+  const [gameMode, setGameMode] = useState<GameEngineMode>('stack');
+  const [missionIdx, setMissionIdx] = useState(0);
+  const [slots, setSlots] = useState<Partial<Record<StackTierId, string>>>({});
   const [score, setScore] = useState(0);
-  const [combo, setCombo] = useState(1);
-  const [targetIndex, setTargetIndex] = useState(0);
-  const targetIndexRef = useRef(0);
-  const [caughtIds, setCaughtIds] = useState<string[]>([]);
-  const [hoveredToken, setHoveredToken] = useState<string | null>(null);
-  const resetPulseRef = useRef(0);
+  const [streak, setStreak] = useState(0);
+  const [feedback, setFeedback] = useState<{ text: string; ok: boolean } | null>(null);
+  const [shakeTier, setShakeTier] = useState<string | null>(null);
 
+  const resetPulseRef = useRef(0);
   const [bubbleFilter, setBubbleFilter] = useState<BubbleFilter>('all');
   const [hoveredSkill, setHoveredSkill] = useState<{ label: string; group: string } | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
-  const [skillsTab, setSkillsTab] = useState<'all' | 'playground' | 'matrix'>('all');
 
   const shouldReduceMotion = useReducedMotion();
   const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
@@ -106,13 +168,10 @@ const TechStack = () => {
   });
   const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
 
-  useEffect(() => {
-    arenaModeRef.current = arenaMode;
-  }, [arenaMode]);
-
-  useEffect(() => {
-    targetIndexRef.current = targetIndex;
-  }, [targetIndex]);
+  const currentMission = STACK_MISSIONS[missionIdx % STACK_MISSIONS.length];
+  const filledCount = STACK_TIERS.filter((t) => Boolean(slots[t.id])).length;
+  const syncPct = Math.round((filledCount / STACK_TIERS.length) * 100);
+  const missionComplete = filledCount === STACK_TIERS.length;
 
   useEffect(() => {
     if (selectedSkill) {
@@ -140,8 +199,6 @@ const TechStack = () => {
           idPrefix: 'skills-head-asm',
           trigger: sectionRef.current,
           start: 'top 92%',
-          end: 'top 48%',
-          scrub: 0.45,
           refreshPriority: 3,
         });
       }
@@ -149,20 +206,20 @@ const TechStack = () => {
       if ((skillsTab === 'all' || skillsTab === 'matrix') && matrixRef.current) {
         gsap.fromTo(
           '.skill-chip-pill',
-          { y: -14, opacity: 0, scale: 0.9 },
+          { y: 10, opacity: 0.35, scale: 0.94 },
           {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 0.45,
-            ease: 'back.out(1.4)',
-            stagger: { each: 0.018, from: 'start' },
+            duration: 0.38,
+            ease: 'power2.out',
+            stagger: { each: 0.01, from: 'start' },
             clearProps: 'transform,opacity',
             scrollTrigger: {
               id: 'skills-chips-cascade',
               trigger: matrixRef.current,
-              start: 'top 88%',
-              toggleActions: 'play none none reverse',
+              start: 'top 95%',
+              once: true,
               refreshPriority: 3,
               invalidateOnRefresh: true,
             },
@@ -177,6 +234,236 @@ const TechStack = () => {
       ctx.revert();
     };
   }, [shouldReduceMotion, skillsTab, bubbleFilter]);
+
+  // Mode 2: Matter.js Gravity Stacker Arena (runs only when gameMode === 'gravity')
+  useEffect(() => {
+    if (skillsTab === 'matrix' || gameMode !== 'gravity') return;
+    const arena = arenaRef.current;
+    const canvas = canvasRef.current;
+    if (!arena || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = arena.clientWidth || 640;
+    let height = arena.clientHeight || 310;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isMobile = width < 640;
+    const tokenRadius = isMobile ? 27 : 33;
+
+    const engine = Matter.Engine.create({
+      gravity: { x: 0, y: 1.05, scale: 0.001 },
+    });
+
+    const wallThick = 80;
+    const wallOpts: Matter.IChamferableBodyDefinition = {
+      isStatic: true,
+      restitution: 0.65,
+      friction: 0.12,
+    };
+
+    const floorWall = Matter.Bodies.rectangle(width / 2, height + wallThick / 2, width + 200, wallThick, wallOpts);
+    const leftWall = Matter.Bodies.rectangle(-wallThick / 2, height / 2, wallThick, height * 3, wallOpts);
+    const rightWall = Matter.Bodies.rectangle(width + wallThick / 2, height / 2, wallThick, height * 3, wallOpts);
+
+    // Dual staggered physics stack ledges for orbital piling
+    const shelfLeft = Matter.Bodies.rectangle(width * 0.32, height * 0.66, width * 0.28, 10, {
+      ...wallOpts,
+      angle: 0.08,
+    });
+    const shelfRight = Matter.Bodies.rectangle(width * 0.68, height * 0.5, width * 0.28, 10, {
+      ...wallOpts,
+      angle: -0.08,
+    });
+
+    Matter.Composite.add(engine.world, [floorWall, leftWall, rightWall, shelfLeft, shelfRight]);
+
+    const tokens: MatterTokenEntry[] = GAME_LANGUAGE_TOKENS.map((t, i) => {
+      const cols = GAME_LANGUAGE_TOKENS.length;
+      const startX = ((i + 0.75) / (cols + 0.5)) * width;
+      const startY = -tokenRadius * 1.8 - (i % 3) * 30;
+      const body = Matter.Bodies.circle(startX, startY, tokenRadius, {
+        restitution: 0.72,
+        friction: 0.05,
+        frictionAir: 0.015,
+        density: 0.0022,
+      });
+      return { id: t.id, label: t.label, accent: t.accent, r: tokenRadius, body };
+    });
+
+    Matter.Composite.add(engine.world, tokens.map((t) => t.body));
+
+    const syncSize = () => {
+      width = arena.clientWidth || 640;
+      height = arena.clientHeight || 310;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      Matter.Body.setPosition(floorWall, { x: width / 2, y: height + wallThick / 2 });
+      Matter.Body.setPosition(leftWall, { x: -wallThick / 2, y: height / 2 });
+      Matter.Body.setPosition(rightWall, { x: width + wallThick / 2, y: height / 2 });
+      Matter.Body.setPosition(shelfLeft, { x: width * 0.32, y: height * 0.66 });
+      Matter.Body.setPosition(shelfRight, { x: width * 0.68, y: height * 0.5 });
+    };
+    syncSize();
+
+    const pointer = { x: -999, y: -999, active: false };
+    let lastReset = resetPulseRef.current;
+
+    const onMove = (e: PointerEvent) => {
+      const rect = arena.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      pointer.active = true;
+    };
+    const onLeave = () => {
+      pointer.active = false;
+    };
+
+    arena.addEventListener('pointermove', onMove, { passive: true });
+    arena.addEventListener('pointerleave', onLeave);
+    window.addEventListener('resize', syncSize);
+
+    let isVisible = false;
+    const visObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0.06 }
+    );
+    visObserver.observe(arena);
+
+    let rafId = 0;
+    const step = () => {
+      rafId = window.requestAnimationFrame(step);
+      if (document.hidden || !isVisible) return;
+
+      if (resetPulseRef.current !== lastReset) {
+        lastReset = resetPulseRef.current;
+        tokens.forEach((tk, i) => {
+          const cols = tokens.length;
+          Matter.Body.setPosition(tk.body, {
+            x: ((i + 0.75) / (cols + 0.5)) * width,
+            y: -tk.r * 1.8 - (i % 3) * 28,
+          });
+          Matter.Body.setVelocity(tk.body, { x: (Math.random() - 0.5) * 3.2, y: 1 });
+        });
+      }
+
+      if (pointer.active) {
+        for (let i = 0; i < tokens.length; i++) {
+          const tk = tokens[i];
+          const dx = pointer.x - tk.body.position.x;
+          const dy = pointer.y - tk.body.position.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 8 && dist < 165) {
+            const lift = ((165 - dist) / 165) * 0.0024;
+            Matter.Body.applyForce(tk.body, tk.body.position, {
+              x: (dx / dist) * lift,
+              y: (dy / dist) * lift - 0.0008,
+            });
+          }
+        }
+      }
+
+      Matter.Engine.update(engine, 1000 / 60);
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw glowing stack shelves
+      [
+        { b: shelfLeft, col: '#22d3ee', w: width * 0.28 },
+        { b: shelfRight, col: '#c2a4ff', w: width * 0.28 },
+      ].forEach((sh) => {
+        ctx.save();
+        ctx.translate(sh.b.position.x, sh.b.position.y);
+        ctx.rotate(sh.b.angle);
+        ctx.strokeStyle = sh.col;
+        ctx.lineWidth = 3;
+        ctx.shadowColor = sh.col;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(-sh.w / 2, 0);
+        ctx.lineTo(sh.w / 2, 0);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      for (let i = 0; i < tokens.length; i++) {
+        const tk = tokens[i];
+        const domEl = tokenRefs.current[tk.id];
+        if (domEl) {
+          domEl.style.transform = `translate3d(${tk.body.position.x - tk.r}px, ${tk.body.position.y - tk.r}px, 0)`;
+        }
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      visObserver.disconnect();
+      arena.removeEventListener('pointermove', onMove);
+      arena.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('resize', syncSize);
+      Matter.Composite.clear(engine.world, false);
+      Matter.Engine.clear(engine);
+    };
+  }, [gameMode, skillsTab]);
+
+  function handleStackModuleClick(mod: StackModule) {
+    if (missionComplete) return;
+    const expectedLabel = currentMission.required[mod.tier];
+    const alreadyFilled = slots[mod.tier];
+
+    if (alreadyFilled === expectedLabel) {
+      setFeedback({ text: `${mod.tier.toUpperCase()} already locked with ${expectedLabel}.`, ok: true });
+      return;
+    }
+
+    if (mod.label === expectedLabel) {
+      const nextSlots = { ...slots, [mod.tier]: mod.label };
+      const nextStreak = streak + 1;
+      const bonus = Object.keys(nextSlots).length === 4 ? 150 : 0;
+      setSlots(nextSlots);
+      setStreak(nextStreak);
+      setScore((prev) => prev + 100 + nextStreak * 20 + bonus);
+      setFeedback({
+        text:
+          Object.keys(nextSlots).length === 4
+            ? `Stack Complete! ${currentMission.title} locked at 100%.`
+            : `Locked ${mod.label} into ${mod.tier.toUpperCase()} tier (+${100 + nextStreak * 20} pts)`,
+        ok: true,
+      });
+    } else {
+      setStreak(0);
+      setShakeTier(mod.label);
+      window.setTimeout(() => setShakeTier(null), 420);
+      setFeedback({
+        text: `Mission requires ${expectedLabel} for ${mod.tier.toUpperCase()} tier (picked ${mod.label}).`,
+        ok: false,
+      });
+    }
+  }
+
+  function handleAutoAssembleMission() {
+    setSlots(currentMission.required);
+    setScore((prev) => prev + 250);
+    setStreak((prev) => prev + 1);
+    setFeedback({ text: `Auto-assembled ${currentMission.title} stack!`, ok: true });
+  }
+
+  function handleNextMission() {
+    setMissionIdx((prev) => (prev + 1) % STACK_MISSIONS.length);
+    setSlots({});
+    setFeedback(null);
+  }
+
+  function handleResetStack() {
+    setSlots({});
+    setFeedback(null);
+  }
 
   const skillProof = useMemo(() => {
     if (!selectedSkill) return null;
@@ -202,369 +489,12 @@ const TechStack = () => {
       category: matchedGroup?.label || 'Programming Language',
       description:
         matchedGroup?.summary ||
-        'Core programming language exercised across full-stack engineering, backend systems, and coding platforms.',
+        'Core technology exercised across full-stack engineering, backend systems, and coding platforms.',
       projects: relatedProjects,
       certs: relatedCerts,
     };
   }, [selectedSkill]);
 
-  // Matter.js 60FPS Gravity Drop & Magnetic Physics Engine
-  useEffect(() => {
-    if (skillsTab === 'matrix') return;
-    const arena = arenaRef.current;
-    const canvas = canvasRef.current;
-    if (!arena || !canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let width = arena.clientWidth || 640;
-    let height = arena.clientHeight || 340;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const isMobile = width < 640;
-    const tokenRadius = isMobile ? 30 : 37;
-
-    const engine = Matter.Engine.create({
-      gravity: { x: 0, y: 0, scale: 0.001 },
-    });
-
-    const wallThick = 80;
-    const wallOpts: Matter.IChamferableBodyDefinition = {
-      isStatic: true,
-      restitution: 0.74,
-      friction: 0.04,
-    };
-
-    const floorWall = Matter.Bodies.rectangle(width / 2, height + wallThick / 2, width + 200, wallThick, wallOpts);
-    const leftWall = Matter.Bodies.rectangle(-wallThick / 2, height / 2, wallThick, height * 3, wallOpts);
-    const rightWall = Matter.Bodies.rectangle(width + wallThick / 2, height / 2, wallThick, height * 3, wallOpts);
-    const topWall = Matter.Bodies.rectangle(width / 2, -wallThick / 2, width + 200, wallThick, wallOpts);
-    let ceilingAdded = shouldReduceMotion;
-
-    const initialWalls = shouldReduceMotion
-      ? [floorWall, leftWall, rightWall, topWall]
-      : [floorWall, leftWall, rightWall];
-    Matter.Composite.add(engine.world, initialWalls);
-
-    const tokens: MatterTokenEntry[] = GAME_LANGUAGE_TOKENS.map((t, i) => {
-      const cols = GAME_LANGUAGE_TOKENS.length;
-      const startX = shouldReduceMotion
-        ? width / 2 + Math.cos((i / cols) * Math.PI * 2) * Math.max(width * 0.25, 96)
-        : ((i + 0.75) / (cols + 0.5)) * width;
-      const startY = shouldReduceMotion
-        ? height / 2 + Math.sin((i / cols) * Math.PI * 2) * Math.max(height * 0.25, 72)
-        : -tokenRadius * 2.1 - (i % 3) * 28;
-
-      const body = Matter.Bodies.circle(startX, startY, tokenRadius, {
-        restitution: 0.76,
-        friction: 0.015,
-        frictionAir: 0.02,
-        density: 0.0022,
-      });
-
-      return {
-        id: t.id,
-        label: t.label,
-        accent: t.accent,
-        r: tokenRadius,
-        body,
-        cooldown: 0,
-        bounced: false,
-      };
-    });
-
-    Matter.Composite.add(
-      engine.world,
-      tokens.map((t) => t.body)
-    );
-
-    const syncCanvasSize = () => {
-      width = arena.clientWidth || 640;
-      height = arena.clientHeight || 340;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      Matter.Body.setPosition(floorWall, { x: width / 2, y: height + wallThick / 2 });
-      Matter.Body.setPosition(leftWall, { x: -wallThick / 2, y: height / 2 });
-      Matter.Body.setPosition(rightWall, { x: width + wallThick / 2, y: height / 2 });
-      Matter.Body.setPosition(topWall, { x: width / 2, y: -wallThick / 2 });
-    };
-    syncCanvasSize();
-
-    const particles: BurstParticle[] = [];
-    const pointer = { x: -999, y: -999, active: false };
-    let lastReset = resetPulseRef.current;
-    let comboResetTimer = 0;
-    let dropStarted = shouldReduceMotion;
-    let dropElapsed = shouldReduceMotion ? 999 : 0;
-
-    const triggerGravityDrop = (spread = false) => {
-      dropStarted = true;
-      dropElapsed = 0;
-      if (ceilingAdded) {
-        Matter.Composite.remove(engine.world, topWall);
-        ceilingAdded = false;
-      }
-      engine.gravity.y = 1.15;
-      tokens.forEach((tk, i) => {
-        const cols = tokens.length;
-        const posX = spread
-          ? ((i + 0.75) / (cols + 0.5)) * width
-          : Math.min(Math.max(tk.body.position.x, tk.r + 12), width - tk.r - 12);
-        const posY = -tk.r * 1.9 - (i % 3) * 32;
-        Matter.Body.setPosition(tk.body, { x: posX, y: posY });
-        Matter.Body.setVelocity(tk.body, { x: (Math.random() - 0.5) * 3.8, y: 0.8 + (i % 2) * 0.6 });
-        tk.cooldown = 0;
-        tk.bounced = false;
-      });
-    };
-
-    const spawnBurst = (x: number, y: number, color: string, count = 16) => {
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.35;
-        const speed = 1.6 + Math.random() * 4.2;
-        particles.push({
-          x,
-          y,
-          vx: Math.cos(ang) * speed,
-          vy: Math.sin(ang) * speed,
-          life: 1,
-          maxLife: 24 + Math.random() * 14,
-          color,
-          size: 2.2 + Math.random() * 2.5,
-        });
-      }
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = arena.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
-      pointer.active = true;
-    };
-
-    const onPointerLeave = () => {
-      pointer.active = false;
-      pointer.x = -999;
-      pointer.y = -999;
-    };
-
-    arena.addEventListener('pointermove', onPointerMove, { passive: true });
-    arena.addEventListener('pointerleave', onPointerLeave);
-    window.addEventListener('resize', syncCanvasSize);
-
-    // Sync initial button transforms
-    tokens.forEach((tk) => {
-      const domEl = tokenRefs.current[tk.id];
-      if (domEl) {
-        domEl.style.transform = `translate3d(${tk.body.position.x - tk.r}px, ${tk.body.position.y - tk.r}px, 0)`;
-      }
-    });
-
-    let isVisible = false;
-    const visObserver = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry || !entry.isIntersecting) {
-          isVisible = false;
-          return;
-        }
-        isVisible = true;
-        if (!dropStarted && (entry.intersectionRatio >= 0.45 || entry.boundingClientRect.top < window.innerHeight * 0.65)) {
-          triggerGravityDrop(false);
-        }
-      },
-      { threshold: [0.05, 0.45, 0.55] }
-    );
-    visObserver.observe(arena);
-
-    let rafId = 0;
-    const step = () => {
-      rafId = window.requestAnimationFrame(step);
-      if (document.hidden || !isVisible) return;
-
-      if (resetPulseRef.current !== lastReset) {
-        lastReset = resetPulseRef.current;
-        triggerGravityDrop(true);
-        spawnBurst(width / 2, 24, '#c2a4ff', 22);
-      }
-
-      if (dropStarted) {
-        dropElapsed += 1;
-        if (!ceilingAdded && tokens.every((tk) => tk.body.position.y > tk.r + 12)) {
-          Matter.Composite.add(engine.world, topWall);
-          ceilingAdded = true;
-        }
-        if (dropElapsed > 125) {
-          engine.gravity.y = Math.max(0, engine.gravity.y * 0.92);
-        }
-      }
-
-      const mode = arenaModeRef.current;
-
-      if (dropStarted && !shouldReduceMotion) {
-        for (let i = 0; i < tokens.length; i++) {
-          const tk = tokens[i];
-          if (tk.cooldown > 0) tk.cooldown -= 1;
-
-          const { x, y } = tk.body.position;
-          if (!tk.bounced && y >= height - tk.r - 10 && tk.body.velocity.y > 1.8) {
-            tk.bounced = true;
-            spawnBurst(x, height - 10, tk.accent, 14);
-          }
-
-          // Floating equilibrium forces once gravity winds down
-          if (dropElapsed > 125) {
-            const cx = width / 2 - x;
-            const cy = height / 2 - y;
-            Matter.Body.applyForce(tk.body, tk.body.position, {
-              x: cx * 0.0000018 + (-cy * 0.0000009),
-              y: cy * 0.0000022 + (cx * 0.0000009),
-            });
-          }
-
-          if (pointer.active) {
-            const dx = pointer.x - x;
-            const dy = pointer.y - y;
-            const dist = Math.hypot(dx, dy);
-
-            if (mode === 'attract' && dist > 8 && dist < 300) {
-              Matter.Body.applyForce(tk.body, tk.body.position, {
-                x: (dx / dist) * 0.0022,
-                y: (dy / dist) * 0.0022,
-              });
-            } else if (mode === 'repel' && dist > 1 && dist < 190) {
-              const mag = ((190 - dist) / 190) * 0.0065;
-              Matter.Body.applyForce(tk.body, tk.body.position, {
-                x: -(dx / dist) * mag,
-                y: -(dy / dist) * mag,
-              });
-            } else if (mode === 'collect') {
-              if (dist > 12 && dist < 180) {
-                const nx = dx / dist;
-                const ny = dy / dist;
-                // Tangential orbit + gentle inward pull
-                Matter.Body.applyForce(tk.body, tk.body.position, {
-                  x: (-ny * 0.0014 + nx * 0.00075),
-                  y: (nx * 0.0014 + ny * 0.00075),
-                });
-              }
-              if (dist < tk.r + 14 && tk.cooldown === 0) {
-                const isQuestTarget = i === targetIndexRef.current;
-                const pts = isQuestTarget ? 25 : 10;
-                tk.cooldown = 36;
-                const esc = Math.random() * Math.PI * 2;
-                Matter.Body.setVelocity(tk.body, {
-                  x: Math.cos(esc) * 5.6,
-                  y: Math.sin(esc) * 5.6,
-                });
-
-                spawnBurst(x, y, tk.accent, isQuestTarget ? 26 : 14);
-                setScore((prev) => prev + pts);
-                setCombo((prev) => (isQuestTarget ? Math.min(prev + 1, 8) : prev));
-                setCaughtIds((prev) => (prev.includes(tk.id) ? prev : [...prev, tk.id]));
-                if (isQuestTarget) {
-                  setTargetIndex((prev) => (prev + 1) % GAME_LANGUAGE_TOKENS.length);
-                }
-                window.clearTimeout(comboResetTimer);
-                comboResetTimer = window.setTimeout(() => setCombo(1), 4000);
-              }
-            }
-          }
-        }
-      }
-
-      Matter.Engine.update(engine, 1000 / 60);
-
-      ctx.clearRect(0, 0, width, height);
-      ctx.save();
-      ctx.strokeStyle = 'rgba(194, 164, 255, 0.08)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(width / 2, height / 2, Math.min(width, height) * 0.36, 0, Math.PI * 2);
-      ctx.stroke();
-
-      if (pointer.active) {
-        const pg = ctx.createRadialGradient(pointer.x, pointer.y, 4, pointer.x, pointer.y, 95);
-        pg.addColorStop(
-          0,
-          mode === 'repel' ? 'rgba(56, 189, 248, 0.25)' : 'rgba(194, 164, 255, 0.22)'
-        );
-        pg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = pg;
-        ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, 95, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Dynamic network links between close physics tokens
-      for (let i = 0; i < tokens.length; i++) {
-        for (let j = i + 1; j < tokens.length; j++) {
-          const ax = tokens[i].body.position.x;
-          const ay = tokens[i].body.position.y;
-          const bx = tokens[j].body.position.x;
-          const by = tokens[j].body.position.y;
-          const d = Math.hypot(bx - ax, by - ay);
-          if (d < 210) {
-            ctx.strokeStyle = `rgba(194, 164, 255, ${(1 - d / 210) * 0.22})`;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(ax, ay);
-            ctx.lineTo(bx, by);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Sync DOM bubbles from Matter bodies
-      for (let i = 0; i < tokens.length; i++) {
-        const tk = tokens[i];
-        const domEl = tokenRefs.current[tk.id];
-        if (domEl) {
-          domEl.style.transform = `translate3d(${tk.body.position.x - tk.r}px, ${tk.body.position.y - tk.r}px, 0)`;
-        }
-      }
-
-      // Burst particles
-      for (let p = particles.length - 1; p >= 0; p--) {
-        const pt = particles[p];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vx *= 0.94;
-        pt.vy *= 0.94;
-        pt.life += 1;
-        ctx.fillStyle = pt.color;
-        ctx.globalAlpha = Math.max(0, 1 - pt.life / pt.maxLife);
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-        ctx.fill();
-        if (pt.life >= pt.maxLife) particles.splice(p, 1);
-      }
-      ctx.globalAlpha = 1;
-      ctx.restore();
-    };
-
-    rafId = window.requestAnimationFrame(step);
-
-    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
-
-    return () => {
-      window.clearTimeout(refreshTimer);
-      window.cancelAnimationFrame(rafId);
-      visObserver.disconnect();
-      window.clearTimeout(comboResetTimer);
-      arena.removeEventListener('pointermove', onPointerMove);
-      arena.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('resize', syncCanvasSize);
-      Matter.Composite.clear(engine.world, false);
-      Matter.Engine.clear(engine);
-    };
-  }, [shouldReduceMotion, skillsTab]);
-
-  const targetLang = GAME_LANGUAGE_TOKENS[targetIndex];
   const visibleGroups =
     bubbleFilter === 'all'
       ? SKILL_GROUPS
@@ -574,34 +504,31 @@ const TechStack = () => {
     <section
       ref={sectionRef}
       id="skills"
-      className="section-container py-16 sm:py-24 space-y-6 overflow-x-clip"
+      className="section-container border-t border-white/[0.08] py-20 sm:py-28 space-y-6 overflow-x-clip"
     >
-      <SpatialChassis tone="cyan" variant="blueprint" innerClassName="space-y-6">
-        {/* Clean Recruiter Header + Mode Switcher */}
+      <SpatialChassis tone="violet" innerClassName="space-y-6">
+        {/* Clean Header + View Tabs */}
         <div
           ref={headerRef}
-          className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-cyan-200/12 pb-5"
+          className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/12 pb-6"
         >
           <div data-assemble="tl">
             <span className="stage-eyebrow">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              05 · Capabilities &amp; Physics Arena
+              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+              07 · Interactive Stack &amp; Matrix
             </span>
-            <h2 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight text-slate-50">
-              Technical <span className="stage-heading-gradient">Skills</span>
+            <h2 className="grad-skills mt-4 text-3xl sm:text-5xl font-extrabold uppercase tracking-[-0.04em]">
+              Technical Skills
             </h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-slate-300/80">
-              Interactive Matter.js physics arena paired with a structured engineering matrix—click any badge for project evidence.
-            </p>
           </div>
 
           <div
             data-assemble="tr"
-            className="flex items-center gap-1.5 rounded-xl border border-cyan-200/15 bg-slate-950/75 p-1 w-fit"
+            className="flex items-center gap-1 rounded-full border border-white/14 bg-black/50 p-1 w-fit"
           >
             {[
-              { id: 'all' as const, label: 'Arena + Matrix' },
-              { id: 'playground' as const, label: 'Physics Arena' },
+              { id: 'all' as const, label: 'Stack + Matrix' },
+              { id: 'playground' as const, label: 'Stack Game' },
               { id: 'matrix' as const, label: 'Matrix Only' },
             ].map((tab) => {
               const active = skillsTab === tab.id;
@@ -611,10 +538,11 @@ const TechStack = () => {
                   type="button"
                   onClick={() => setSkillsTab(tab.id)}
                   data-cursor="disable"
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${active
-                    ? 'bg-gradient-to-r from-[#22d3ee] to-[#34d399] font-bold text-[#050914]'
-                    : 'text-slate-300 hover:text-white'
-                    }`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[10.5px] transition ${
+                    active
+                      ? 'bg-white font-bold text-[#07080a]'
+                      : 'text-zinc-300 hover:text-white'
+                  }`}
                 >
                   {(tab.id === 'all' || tab.id === 'playground') && (
                     <Gamepad2 className="h-3.5 w-3.5" />
@@ -627,131 +555,313 @@ const TechStack = () => {
 
           <motion.div
             style={{ scaleX: dividerScaleX, transformOrigin: 'left center' }}
-            className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-[#22d3ee]/85 via-emerald-400/75 to-indigo-400/50"
+            className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-white/70 via-white/30 to-transparent"
           />
         </div>
 
+        {/* Advance Stack-Type Interactive Game */}
         {(skillsTab === 'all' || skillsTab === 'playground') && (
-          <div className="space-y-3">
+          <div className="space-y-4">
+            {/* Game Controls & Telemetry HUD */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                {ARENA_MODES.map((m) => {
-                  const Icon = m.icon;
-                  const active = arenaMode === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setArenaMode(m.id)}
-                      data-cursor="disable"
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${active
-                        ? 'bg-gradient-to-r from-[#22d3ee] to-[#818cf8] font-bold text-[#050914]'
-                        : 'border border-cyan-200/15 bg-slate-950/75 text-slate-300 hover:border-[#22d3ee]/60 hover:text-white'
-                        }`}
-                    >
-                      <Icon className="h-3 w-3" />
-                      {m.label}
-                    </button>
-                  );
-                })}
+                <button
+                  type="button"
+                  onClick={() => setGameMode('stack')}
+                  data-cursor="disable"
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${
+                    gameMode === 'stack'
+                      ? 'bg-gradient-to-r from-[#22d3ee] to-[#818cf8] font-bold text-[#050914]'
+                      : 'border border-cyan-200/20 bg-slate-950/80 text-slate-200 hover:border-[#22d3ee]/60 hover:text-white'
+                  }`}
+                >
+                  <Layers className="h-3.5 w-3.5" /> Stack Advance Builder
+                </button>
 
                 <button
                   type="button"
-                  onClick={() => {
-                    resetPulseRef.current += 1;
-                  }}
+                  onClick={() => setGameMode('gravity')}
                   data-cursor="disable"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/35 px-3.5 py-1.5 font-mono text-[11px] text-[#38bdf8] transition hover:border-[#38bdf8]"
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-mono text-[11px] transition ${
+                    gameMode === 'gravity'
+                      ? 'bg-gradient-to-r from-[#22d3ee] to-[#818cf8] font-bold text-[#050914]'
+                      : 'border border-cyan-200/20 bg-slate-950/80 text-slate-200 hover:border-[#22d3ee]/60 hover:text-white'
+                  }`}
                 >
-                  <RotateCcw className="h-3 w-3" /> Gravity Drop
+                  <Zap className="h-3.5 w-3.5" /> Gravity Stacker
                 </button>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
-                <span className="text-[#eae5ec]/80">
-                  SCORE <strong className="ml-1 text-[#c2a4ff] text-xs">{score}</strong>
-                </span>
-                <span className="text-[#eae5ec]/80">
-                  COMBO <strong className="ml-1 text-[#38bdf8] text-xs">{combo}x</strong>
-                </span>
-                <span className="text-[#eae5ec]/80">
-                  CAUGHT{' '}
-                  <strong className="ml-1 text-emerald-300 text-xs">
-                    {caughtIds.length}/{GAME_LANGUAGE_TOKENS.length}
-                  </strong>
-                </span>
-                {arenaMode === 'collect' && targetLang && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.05] px-2.5 py-1">
-                    Target: <BrandIcon name={targetLang.label} className="h-3.5 w-3.5" />
-                    <strong className="text-white">{targetLang.label}</strong>
-                  </span>
+                {gameMode === 'stack' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleAutoAssembleMission}
+                      data-cursor="disable"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/35 bg-emerald-400/10 px-3 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-400/20"
+                    >
+                      <Play className="h-3 w-3" /> Auto Stack
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetStack}
+                      data-cursor="disable"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/40 px-3 py-1.5 font-mono text-[11px] text-slate-200 transition hover:border-[#22d3ee]"
+                    >
+                      <RotateCcw className="h-3 w-3" /> Clear
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetPulseRef.current += 1;
+                    }}
+                    data-cursor="disable"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/40 px-3.5 py-1.5 font-mono text-[11px] text-[#38bdf8] transition hover:border-[#38bdf8]"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Re-Drop Tokens
+                  </button>
                 )}
               </div>
+
+              <div className="flex flex-wrap items-center gap-3.5 font-mono text-[11px]">
+                <span className="text-slate-200">
+                  SCORE <strong className="ml-1 text-[#c2a4ff] text-xs">{score}</strong>
+                </span>
+                <span className="text-slate-200">
+                  STREAK <strong className="ml-1 text-[#38bdf8] text-xs">{streak}x</strong>
+                </span>
+                <span className="text-slate-200">
+                  STACK{' '}
+                  <strong className="ml-1 text-emerald-300 text-xs">{syncPct}%</strong>
+                </span>
+              </div>
             </div>
 
-            <div className="min-h-[34px] flex items-center">
-              {hoveredToken && TOKEN_STATS[hoveredToken] ? (
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-[#c2a4ff]/35 bg-black/50 px-3.5 py-1.5 font-mono text-[11px] text-white">
-                  <BrandIcon name={hoveredToken} className="h-3.5 w-3.5" />
-                  <span className="font-semibold text-[#c2a4ff]">{hoveredToken}</span>
-                  <span className="text-white/40">·</span>
-                  <span className="text-emerald-300">{TOKEN_STATS[hoveredToken].proficiency}</span>
-                  <span className="text-white/40">·</span>
-                  <span className="text-[#38bdf8]">{TOKEN_STATS[hoveredToken].role}</span>
+            {gameMode === 'stack' ? (
+              <div className="rounded-2xl border border-cyan-300/25 bg-[radial-gradient(ellipse_at_top_right,rgba(34,211,238,0.12)_0%,rgba(7,12,26,0.98)_70%)] p-4 sm:p-5 space-y-4">
+                {/* Mission Selector & Feedback */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cyan-200/15 pb-3.5">
+                  <div>
+                    <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#67e8f9]">
+                      {currentMission.level}
+                    </span>
+                    <h3 className="text-base sm:text-lg font-bold text-white mt-0.5">
+                      Mission: {currentMission.title}
+                    </h3>
+                    <p className="text-xs text-slate-300">{currentMission.subtitle}</p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {STACK_MISSIONS.map((m, i) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => {
+                          setMissionIdx(i);
+                          setSlots({});
+                          setFeedback(null);
+                        }}
+                        data-cursor="disable"
+                        className={`rounded-lg px-2.5 py-1 font-mono text-[10px] transition ${
+                          missionIdx === i
+                            ? 'border border-[#22d3ee]/70 bg-[#22d3ee]/20 font-bold text-[#67e8f9]'
+                            : 'border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500'
+                        }`}
+                      >
+                        LVL 0{i + 1}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              ) : (
-                <p className="font-mono text-[11px] text-[#eae5ec]/55">
-                  Matter.js Physics Arena · Hover any token for proficiency telemetry or click to view projects
-                </p>
-              )}
-            </div>
 
-            <div
-              ref={arenaRef}
-              className="relative h-[290px] sm:h-[330px] w-full overflow-hidden rounded-2xl border border-cyan-300/15 bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.12)_0%,rgba(6,11,22,0.96)_74%)] select-none"
-            >
-              <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />
+                {/* Live Stack Tower + Module Dock Grid */}
+                <div className="grid gap-4 lg:grid-cols-12 items-start">
+                  {/* Left: 4-Layer Architecture Stack Tower */}
+                  <div className="lg:col-span-6 space-y-2 relative">
+                    {STACK_TIERS.map((tier, tIdx) => {
+                      const placed = slots[tier.id];
+                      const expected = currentMission.required[tier.id];
+                      const placedMeta = placed ? getBrandMeta(placed) : null;
 
-              {GAME_LANGUAGE_TOKENS.map((tk, idx) => {
-                const isTarget = arenaMode === 'collect' && idx === targetIndex;
-                const isCaught = caughtIds.includes(tk.id);
-                return (
+                      return (
+                        <div key={tier.id} className="relative">
+                          {tIdx < STACK_TIERS.length - 1 && (
+                            <div
+                              aria-hidden="true"
+                              className="mx-auto h-2 w-[2px] transition-colors duration-300"
+                              style={{
+                                backgroundColor: placed ? tier.accent : 'rgba(148,163,184,0.22)',
+                                boxShadow: placed ? `0 0 10px ${tier.accent}` : 'none',
+                              }}
+                            />
+                          )}
+
+                          <div
+                            style={{
+                              borderColor: placed ? `${tier.accent}99` : 'rgba(148,163,184,0.24)',
+                              boxShadow: placed ? `0 0 22px -10px ${tier.accent}` : 'none',
+                            }}
+                            className="relative flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 rounded-xl border bg-slate-950/90 px-3.5 py-2.5 transition-all"
+                          >
+                            <div className="min-w-0">
+                              <span
+                                style={{ color: tier.accent }}
+                                className="font-mono text-[9.5px] font-bold tracking-[0.14em] uppercase"
+                              >
+                                {tier.label}
+                              </span>
+                              <p className="text-[11px] text-slate-300 truncate">
+                                {placed ? tier.slotHint : `Target: ${expected}`}
+                              </p>
+                            </div>
+
+                            {placed && placedMeta ? (
+                              <motion.button
+                                type="button"
+                                initial={{ scale: 0.72, y: -14, opacity: 0 }}
+                                animate={{ scale: 1, y: 0, opacity: 1 }}
+                                transition={{ type: 'spring', stiffness: 380, damping: 24 }}
+                                onClick={() => setSelectedSkill(placed)}
+                                className="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold text-white shrink-0"
+                                style={{
+                                  borderColor: `${placedMeta.color}75`,
+                                  backgroundColor: `${placedMeta.color}1c`,
+                                }}
+                              >
+                                <BrandIcon name={placed} className="h-4 w-4 shrink-0" />
+                                <span>{placed}</span>
+                              </motion.button>
+                            ) : (
+                              <span className="rounded-lg border border-dashed border-slate-600/80 px-2.5 py-1 font-mono text-[10px] text-slate-400 shrink-0">
+                                Empty Slot
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Right: Selectable Tech Module Dock */}
+                  <div className="lg:col-span-6 space-y-3">
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-slate-300">
+                      Tap matching tech module to stack layer:
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {STACK_PALETTE.map((mod) => {
+                        const isUsed = slots[mod.tier] === mod.label;
+                        const isShaking = shakeTier === mod.label;
+                        return (
+                          <motion.button
+                            key={mod.label}
+                            type="button"
+                            animate={isShaking ? { x: [-5, 5, -4, 4, 0] } : { x: 0 }}
+                            transition={{ duration: 0.35 }}
+                            onClick={() => handleStackModuleClick(mod)}
+                            disabled={isUsed}
+                            data-cursor="disable"
+                            style={{
+                              borderColor: isUsed ? 'rgba(52,211,153,0.55)' : `${mod.accent}50`,
+                            }}
+                            className={`group flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition ${
+                              isUsed
+                                ? 'bg-emerald-500/12 opacity-60 cursor-default'
+                                : 'bg-slate-900/90 hover:-translate-y-0.5 hover:bg-slate-800/95'
+                            }`}
+                          >
+                            <BrandIcon name={mod.label} className="h-4 w-4 shrink-0" />
+                            <div className="min-w-0">
+                              <p className="truncate text-[11.5px] font-semibold text-white">
+                                {mod.label}
+                              </p>
+                              <p className="truncate font-mono text-[9px] text-slate-300">
+                                {mod.tier}
+                              </p>
+                            </div>
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Feedback & Mission Advance Banner */}
+                    <AnimatePresence mode="wait">
+                      {missionComplete ? (
+                        <motion.div
+                          key="complete"
+                          initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-emerald-400/50 bg-emerald-500/14 p-3"
+                        >
+                          <div className="flex items-center gap-2 text-xs text-emerald-100">
+                            <Sparkles className="h-4 w-4 text-emerald-300 shrink-0" />
+                            <span>
+                              <strong>100% Sync!</strong> Matches{' '}
+                              <span className="text-white font-semibold">
+                                {currentMission.projectMatch.split('(')[0].trim()}
+                              </span>
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleNextMission}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#22d3ee] to-emerald-400 px-3.5 py-1.5 font-mono text-[11px] font-bold text-[#050914] shrink-0"
+                          >
+                            Advance LVL <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        </motion.div>
+                      ) : feedback ? (
+                        <motion.p
+                          key={feedback.text}
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className={`rounded-xl border px-3 py-2 font-mono text-[11px] ${
+                            feedback.ok
+                              ? 'border-cyan-400/35 bg-cyan-400/10 text-[#67e8f9]'
+                              : 'border-amber-400/40 bg-amber-400/12 text-amber-200'
+                          }`}
+                        >
+                          {feedback.text}
+                        </motion.p>
+                      ) : (
+                        <p className="rounded-xl border border-slate-700/70 bg-slate-950/75 px-3 py-2 font-mono text-[10.5px] text-slate-300">
+                          Match each highlighted layer target to unlock next architecture level.
+                        </p>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div
+                ref={arenaRef}
+                className="relative h-[280px] sm:h-[310px] w-full overflow-hidden rounded-2xl border border-cyan-300/25 bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.14)_0%,rgba(6,11,22,0.98)_74%)] select-none"
+              >
+                <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />
+                {GAME_LANGUAGE_TOKENS.map((tk) => (
                   <button
                     key={tk.id}
                     ref={(el) => {
                       tokenRefs.current[tk.id] = el;
                     }}
                     type="button"
-                    onMouseEnter={() => setHoveredToken(tk.label)}
-                    onMouseLeave={() => setHoveredToken(null)}
                     onClick={() => setSelectedSkill(tk.label)}
                     data-cursor="disable"
                     title={`Click to view ${tk.label} projects`}
                     style={{
-                      borderColor: isTarget ? tk.accent : `${tk.accent}66`,
-                      boxShadow: isTarget
-                        ? `0 0 28px ${tk.accent}88, inset 0 1px 0 rgba(255,255,255,0.35)`
-                        : `0 10px 24px -8px rgba(0,0,0,0.8), 0 0 16px -4px ${tk.accent}44`,
+                      borderColor: `${tk.accent}88`,
+                      boxShadow: `0 10px 24px -8px rgba(0,0,0,0.8), 0 0 18px -4px ${tk.accent}55`,
                     }}
-                    className="liquid-glass-pill group absolute top-0 left-0 flex h-[60px] w-[60px] sm:h-[74px] sm:w-[74px] flex-col items-center justify-center gap-1 rounded-full transition-shadow duration-200 hover:z-20 hover:scale-110"
+                    className="liquid-glass-pill group absolute top-0 left-0 flex h-[54px] w-[54px] sm:h-[66px] sm:w-[66px] flex-col items-center justify-center gap-0.5 rounded-full transition-shadow duration-200 hover:z-20 hover:scale-110"
                   >
-                    {isTarget && (
-                      <span
-                        className="pointer-events-none absolute inset-[-5px] rounded-full border-2 border-dashed animate-spin"
-                        style={{ borderColor: tk.accent, animationDuration: '6s' }}
-                      />
-                    )}
-                    <BrandIcon name={tk.label} className="h-5 w-5 sm:h-7 sm:w-7 shrink-0" />
-                    <span className="font-mono text-[9px] sm:text-[10px] font-semibold text-white">
+                    <BrandIcon name={tk.label} className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" />
+                    <span className="font-mono text-[8.5px] sm:text-[9.5px] font-semibold text-white">
                       {tk.label}
                     </span>
-                    {isCaught && (
-                      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0b080c]" />
-                    )}
                   </button>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -773,10 +883,11 @@ const TechStack = () => {
                     type="button"
                     onClick={() => setBubbleFilter(tab.id)}
                     data-cursor="disable"
-                    className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${active
-                      ? 'border border-[#c2a4ff]/60 bg-[#c2a4ff]/15 font-semibold text-[#c2a4ff]'
-                      : 'border border-white/12 bg-white/[0.03] text-[#eae5ec]/75 hover:border-white/25'
-                      }`}
+                    className={`shrink-0 rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${
+                      active
+                        ? 'border border-[#c2a4ff]/65 bg-[#c2a4ff]/20 font-semibold text-[#c2a4ff]'
+                        : 'border border-white/18 bg-white/[0.04] text-slate-200 hover:border-white/35'
+                    }`}
                   >
                     {tab.label}
                   </button>
@@ -786,15 +897,15 @@ const TechStack = () => {
 
             <div className="min-h-[34px] flex items-center">
               {hoveredSkill ? (
-                <div className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-black/45 px-3.5 py-1.5 font-mono text-[11px] text-[#eae5ec]">
+                <div className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-black/55 px-3.5 py-1.5 font-mono text-[11px] text-white">
                   <BrandIcon name={hoveredSkill.label} className="h-3.5 w-3.5" />
                   <span className="font-semibold text-[#c2a4ff]">{hoveredSkill.label}</span>
                   <span className="text-white/40">·</span>
-                  <span className="text-white/75">{hoveredSkill.group}</span>
+                  <span className="text-slate-200">{hoveredSkill.group}</span>
                   <span className="text-[#38bdf8]">(Click for project evidence)</span>
                 </div>
               ) : (
-                <p className="font-mono text-[11px] text-[#eae5ec]/50">
+                <p className="font-mono text-[11px] text-slate-300">
                   Hover any skill pill to inspect its category · Click to view matching project proof
                 </p>
               )}
@@ -802,9 +913,10 @@ const TechStack = () => {
 
             <HeroStageRail
               idPrefix="skills"
-              kicker="HERO // STACK"
+              kicker="STACK // MATRIX"
               triggerKey={bubbleFilter}
-              spineGradient="linear-gradient(180deg, #22d3ee 0%, #818cf8 38%, #34d399 72%, #fbbf24 100%)"
+              motionMode="zoomburst"
+              spineGradient="linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.25) 55%, rgba(255,255,255,0.12) 100%)"
             >
               {visibleGroups.map((group, gIdx) => {
                 const tones: SpatialTone[] = ['cyan', 'indigo', 'emerald', 'amber'];
@@ -819,11 +931,11 @@ const TechStack = () => {
                       showCorners={true}
                       innerClassName="p-5 space-y-4"
                     >
-                      <div className="flex items-center justify-between gap-2 border-b border-cyan-200/10 pb-3">
-                        <p className="font-mono text-xs font-bold uppercase tracking-wider text-slate-50">
+                      <div className="flex items-center justify-between gap-2 border-b border-cyan-200/15 pb-3">
+                        <p className="font-mono text-xs font-bold uppercase tracking-wider text-white">
                           {group.label}
                         </p>
-                        <span className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#67e8f9]">
+                        <span className="rounded-full border border-cyan-400/30 bg-cyan-400/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#67e8f9]">
                           {group.items.length} Skills
                         </span>
                       </div>
@@ -837,7 +949,7 @@ const TechStack = () => {
                               onMouseLeave={() => setHoveredSkill(null)}
                               onClick={() => setSelectedSkill(item)}
                               data-cursor="disable"
-                              className="inline-flex items-center gap-2 rounded-lg border border-slate-700/75 bg-slate-950/85 px-3 py-1.5 text-xs font-medium text-slate-100 transition-[transform,border-color,color,background-color] duration-150 hover:-translate-y-0.5 hover:border-[#22d3ee]/65 hover:text-white"
+                              className="inline-flex items-center gap-2 rounded-lg border border-slate-600/80 bg-slate-950/90 px-3 py-1.5 text-xs font-medium text-slate-100 transition-[transform,border-color,color,background-color] duration-150 hover:-translate-y-0.5 hover:border-[#22d3ee]/75 hover:text-white"
                             >
                               <BrandIcon name={item} className="h-4 w-4 shrink-0" />
                               <span>{item}</span>
@@ -890,7 +1002,7 @@ const TechStack = () => {
                   ))}
                 </div>
               ) : (
-                <p className="space-telemetry-panel px-3.5 py-2.5 text-xs text-slate-300/80">
+                <p className="space-telemetry-panel px-3.5 py-2.5 text-xs text-slate-200">
                   Used across university coursework, backend development workflows, and problem-solving platforms.
                 </p>
               )}
@@ -905,7 +1017,7 @@ const TechStack = () => {
                   {skillProof.certs.map((c) => (
                     <div
                       key={c.id}
-                      className="space-telemetry-panel flex items-center gap-2.5 px-3.5 py-2.5 text-xs text-slate-200"
+                      className="space-telemetry-panel flex items-center gap-2.5 px-3.5 py-2.5 text-xs text-slate-100"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                       <span className="truncate">{c.title}</span>
@@ -932,7 +1044,7 @@ const TechStack = () => {
                   setSelectedSkill(null);
                   window.setTimeout(() => scrollTo('#credentials'), 150);
                 }}
-                className="flex-1 rounded-xl border border-cyan-300/25 bg-slate-900/80 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-[#22d3ee]"
+                className="flex-1 rounded-xl border border-cyan-300/30 bg-slate-900 py-2.5 text-xs font-semibold text-slate-100 transition hover:border-[#22d3ee]"
               >
                 Certifications
               </button>

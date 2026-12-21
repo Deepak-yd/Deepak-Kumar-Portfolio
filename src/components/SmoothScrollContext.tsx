@@ -15,13 +15,14 @@ ScrollTrigger.config({ ignoreMobileResize: true, limitCallbacks: true });
 
 export const PORTFOLIO_SECTIONS = [
   { id: 'landingDiv', label: '00 · HERO', short: 'Hero' },
-  { id: 'about', label: '01 · ABOUT', short: 'About' },
-  { id: 'what-i-do', label: '02 · CRAFT', short: 'What I Do' },
-  { id: 'journey', label: '03 · PATH', short: 'Leadership & Edu' },
-  { id: 'work', label: '04 · WORK', short: 'Projects' },
-  { id: 'skills', label: '05 · STACK', short: 'Skills Game' },
-  { id: 'credentials', label: '06 · CERTS', short: 'Certifications' },
-  { id: 'contact', label: '07 · CONTACT', short: 'Contact' },
+  { id: 'about', label: '01 · INTRO', short: 'Intro' },
+  { id: 'education', label: '02 · EDUCATION', short: 'Education' },
+  { id: 'what-i-do', label: '03 · CRAFT', short: 'What I Can Do' },
+  { id: 'work', label: '04 · WORK', short: 'Selected Work' },
+  { id: 'credentials', label: '05 · CERTS', short: 'Certifications' },
+  { id: 'leadership', label: '06 · LEADERSHIP', short: 'Leadership' },
+  { id: 'skills', label: '07 · STACK', short: 'Skills Game' },
+  { id: 'contact', label: '08 · CONTACT', short: 'Contact' },
 ] as const;
 
 export interface PageTransitionEvent {
@@ -75,9 +76,11 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const transitionClearRef = useRef(0);
   const isAutoScrollingRef = useRef(false);
   const autoScrollUnlockRef = useRef(0);
+  const sectionEnteredAtRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
 
   useEffect(() => {
     activeIdxRef.current = activeSectionIndex;
+    sectionEnteredAtRef.current = performance.now();
   }, [activeSectionIndex]);
 
   const firePageTransition = useCallback((sec: (typeof PORTFOLIO_SECTIONS)[number], dir: 1 | -1) => {
@@ -190,9 +193,45 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const stepSection = useCallback(
     (dir: 1 | -1) => {
       const current = computeClosestSectionIndex();
+      const curEl = document.getElementById(PORTFOLIO_SECTIONS[current].id);
+      const vh = window.innerHeight || 800;
+
+      if (dir > 0 && curEl) {
+        // Check pinned Hero -> Coding Platforms stage before advancing to #about
+        const tl1 = ScrollTrigger.getById('portrait-tl1');
+        if (current === 0 && tl1 && window.scrollY < tl1.end - 40) {
+          const midTarget = Math.min(tl1.end - 12, Math.max(window.scrollY + vh * 0.65, tl1.start + (tl1.end - tl1.start) * 0.52));
+          scrollWithTransition(midTarget, 0);
+          return;
+        }
+
+        // Let lower content of the active section appear completely before advancing to next page
+        const rect = curEl.getBoundingClientRect();
+        if (rect.bottom > vh + 40) {
+          const nextLocalTop = window.scrollY + Math.min(vh * 0.72, rect.bottom - vh + 24);
+          scrollWithTransition(nextLocalTop, 0);
+          return;
+        }
+
+        const revealNodes = curEl.querySelectorAll<HTMLElement>(
+          '[data-assemble], .hps-card, .title, .para'
+        );
+        const hiddenInView: HTMLElement[] = [];
+        revealNodes.forEach((node) => {
+          const r = node.getBoundingClientRect();
+          if (r.top < vh && r.bottom > 0 && parseFloat(window.getComputedStyle(node).opacity) < 0.88) {
+            hiddenInView.push(node);
+          }
+        });
+        if (hiddenInView.length > 0) {
+          gsap.to(hiddenInView, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+          return;
+        }
+      }
+
       goToSection(current + dir, dir);
     },
-    [computeClosestSectionIndex, goToSection]
+    [computeClosestSectionIndex, goToSection, scrollWithTransition]
   );
 
   useEffect(() => {
@@ -202,11 +241,14 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       return;
     }
 
+    const isCoarseOrMobile =
+      window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 1025;
+
     const lenis = new Lenis({
-      lerp: 0.12,
-      smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.15,
+      lerp: isCoarseOrMobile ? 0.14 : 0.085,
+      smoothWheel: !isCoarseOrMobile,
+      syncTouch: false,
+      wheelMultiplier: 0.9,
     });
 
     lenisRef.current = lenis;
@@ -263,14 +305,43 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       return false;
     };
 
-    // Smart Scroll-Hold at TRUE section edges (never intercepts mid-section reading or mid-pin scrubbing)
-    let settleTimer = 0;
+    // Smart Scroll-Hold at TRUE section edges ONLY after ALL active section content has appeared
     let holdTimer = 0;
     let lastDir: 1 | -1 = 1;
     let edgeHoldDelta = 0;
     let lastEdgeWheelAt = 0;
     let keyHoldTimer = 0;
     let keyHeldDir: 1 | -1 | null = null;
+
+    const areVisibleContentsReady = (sectionEl: HTMLElement): boolean => {
+      if (performance.now() - sectionEnteredAtRef.current < 560) {
+        return false;
+      }
+      const vh = window.innerHeight || 800;
+      const revealNodes = sectionEl.querySelectorAll<HTMLElement>(
+        '[data-assemble], .hps-card, .title, .para'
+      );
+      const pending: HTMLElement[] = [];
+      revealNodes.forEach((node) => {
+        const r = node.getBoundingClientRect();
+        if (r.top < vh && r.bottom > 0 && parseFloat(window.getComputedStyle(node).opacity) < 0.88) {
+          pending.push(node);
+        }
+      });
+      if (pending.length > 0) {
+        gsap.to(pending, {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          duration: 0.28,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+        return false;
+      }
+      return true;
+    };
 
     const tryBoundarySwitch = (dir: 1 | -1, immediateHold: boolean) => {
       if (pausedRef.current || isAutoScrollingRef.current || isInsidePinnedScrub()) return;
@@ -286,34 +357,29 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       if (dir > 0) {
         const nextIdx = Math.min(curIdx + 1, PORTFOLIO_SECTIONS.length - 1);
         if (nextIdx === curIdx) return;
+
+        // First guarantee entire section reached bottom AND all visible items finished appearing
+        if (rect.bottom > vh + 28) return;
+        if (!areVisibleContentsReady(curEl)) return;
+
         const nextEl = document.getElementById(PORTFOLIO_SECTIONS[nextIdx].id);
         const nextRect = nextEl?.getBoundingClientRect();
         if (!nextRect) return;
 
-        // Only switch when user is truly crossing into next section OR holding scroll with bottom already in viewport
-        const atBottomEdge = nextRect.top <= vh + 24 && nextRect.top >= vh * 0.25 && rect.top <= -24;
-        const straddlingNext = nextRect.top > vh * 0.14 && nextRect.top < vh * 0.64;
-        if ((immediateHold && atBottomEdge) || (!immediateHold && straddlingNext)) {
+        const atBottomEdge = nextRect.top <= vh + 28 && rect.bottom <= vh + 28;
+        if (immediateHold && atBottomEdge) {
           edgeHoldDelta = 0;
           goToSection(nextIdx, 1);
         }
       } else {
         const prevIdx = Math.max(curIdx - 1, 0);
         if (prevIdx === curIdx) return;
-        const atTopEdge = rect.top >= -24 && rect.top <= vh * 0.45;
-        const straddlingPrev = rect.top > vh * 0.26 && rect.top < vh * 0.78;
-        if ((immediateHold && atTopEdge) || (!immediateHold && straddlingPrev)) {
+        const atTopEdge = rect.top >= -20 && rect.top <= vh * 0.45;
+        if (immediateHold && atTopEdge) {
           edgeHoldDelta = 0;
           goToSection(prevIdx, -1);
         }
       }
-    };
-
-    const scheduleSettle = (dir: 1 | -1) => {
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => {
-        tryBoundarySwitch(dir, false);
-      }, 320);
     };
 
     const handleWheel = (e: WheelEvent) => {
@@ -330,25 +396,26 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       lastDir = dir;
       lastEdgeWheelAt = now;
 
-      // Only accumulate hold impulse when already near a true section boundary
+      // Only accumulate hold impulse once true section boundary is reached & content is revealed
       if (!isInsidePinnedScrub()) {
         const curIdx = computeClosestSectionIndex();
         const curEl = document.getElementById(PORTFOLIO_SECTIONS[curIdx].id);
         const vh = window.innerHeight || 800;
         const rect = curEl?.getBoundingClientRect();
         const nearEdge =
+          curEl &&
           rect &&
-          ((dir > 0 && rect.bottom <= vh + 40 && rect.top <= -20) ||
-            (dir < 0 && rect.top >= -40 && curIdx > 0));
+          ((dir > 0 && rect.bottom <= vh + 28 && rect.top <= -16) ||
+            (dir < 0 && rect.top >= -32 && curIdx > 0));
 
         if (nearEdge) {
           edgeHoldDelta += Math.abs(e.deltaY);
           window.clearTimeout(holdTimer);
-          if (edgeHoldDelta >= 150) {
+          if (edgeHoldDelta >= 170) {
             holdTimer = window.setTimeout(() => {
               tryBoundarySwitch(dir, true);
               edgeHoldDelta = 0;
-            }, 180);
+            }, 220);
           }
         } else {
           edgeHoldDelta = 0;
@@ -356,22 +423,6 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       } else {
         edgeHoldDelta = 0;
       }
-
-      scheduleSettle(dir);
-    };
-
-    let touchStartY = 0;
-    const handleTouchStart = (e: TouchEvent) => {
-      touchStartY = e.touches[0]?.clientY ?? 0;
-    };
-    const handleTouchEnd = (e: TouchEvent) => {
-      if (pausedRef.current || isAutoScrollingRef.current) return;
-      const touchEndY = e.changedTouches[0]?.clientY ?? touchStartY;
-      const diff = touchStartY - touchEndY;
-      if (Math.abs(diff) < 28) return;
-      const dir: 1 | -1 = diff > 0 ? 1 : -1;
-      lastDir = dir;
-      scheduleSettle(dir);
     };
 
     const handleKeyDownHold = (e: KeyboardEvent) => {
@@ -402,11 +453,11 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       window.clearTimeout(keyHoldTimer);
     };
 
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
-    window.addEventListener('keydown', handleKeyDownHold);
-    window.addEventListener('keyup', handleKeyUpHold);
+    if (!isCoarseOrMobile) {
+      window.addEventListener('wheel', handleWheel, { passive: true });
+      window.addEventListener('keydown', handleKeyDownHold);
+      window.addEventListener('keyup', handleKeyUpHold);
+    }
 
     // Intercept local hash links so Lenis glides accurately even past pinned ScrollTriggers
     const handleAnchorClick = (e: MouseEvent) => {
@@ -432,15 +483,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     return () => {
       window.clearTimeout(refreshId);
-      window.clearTimeout(settleTimer);
       window.clearTimeout(holdTimer);
       window.clearTimeout(keyHoldTimer);
       window.clearTimeout(transitionClearRef.current);
       window.clearTimeout(autoScrollUnlockRef.current);
       observer.disconnect();
       window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('keydown', handleKeyDownHold);
       window.removeEventListener('keyup', handleKeyUpHold);
       document.removeEventListener('click', handleAnchorClick);

@@ -51,9 +51,10 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
     const sections = [
       { id: 'sec-top', group: 'Navigation', label: 'Jump to Hero / Landing', hint: '#landingDiv', action: () => scrollTo('#landingDiv') },
       { id: 'sec-about', group: 'Navigation', label: 'Jump to About Me', hint: '#about', action: () => scrollTo('#about') },
+      { id: 'sec-education', group: 'Navigation', label: 'Jump to Education', hint: '#education', action: () => scrollTo('#education') },
       { id: 'sec-what', group: 'Navigation', label: 'Jump to What I Do', hint: '#what-i-do', action: () => scrollTo('#what-i-do') },
-      { id: 'sec-journey', group: 'Navigation', label: 'Jump to Career & Experience', hint: '#journey', action: () => scrollTo('#journey') },
       { id: 'sec-projects', group: 'Navigation', label: 'Jump to My Work / Projects', hint: '#work', action: () => scrollTo('#work') },
+      { id: 'sec-leadership', group: 'Navigation', label: 'Jump to Leadership Experience', hint: '#leadership', action: () => scrollTo('#leadership') },
       { id: 'sec-skills', group: 'Navigation', label: 'Jump to 3D Techstack', hint: '#skills', action: () => scrollTo('#skills') },
       { id: 'sec-credentials', group: 'Navigation', label: 'Jump to Badges & Certifications', hint: '#credentials', action: () => scrollTo('#credentials') },
       { id: 'sec-contact', group: 'Navigation', label: 'Jump to Contact', hint: '#contact', action: () => scrollTo('#contact') },

@@ -1,12 +1,13 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PropsWithChildren, useEffect, useState } from 'react';
 import About from './About';
-import Career from './Career';
 import { CommandPalette } from './CommandPalette';
 import Contact from './Contact';
 import CredentialsSection from './CredentialsSection';
 import Cursor from './Cursor';
+import Education from './Education';
 import Landing from './Landing';
+import Leadership from './Leadership';
 import Navbar from './Navbar';
 import { PageTransitionVeil } from './PageTransitionVeil';
 import SocialIcons from './SocialIcons';
@@ -81,11 +82,12 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <Landing>{!isDesktopView && children}</Landing>
             <About />
             <div className="post-about-stage">
+              <Education />
               <WhatIDo />
-              <Career />
               <Work />
-              <TechStack />
               <CredentialsSection />
+              <Leadership />
+              <TechStack />
               <Contact />
             </div>
           </div>

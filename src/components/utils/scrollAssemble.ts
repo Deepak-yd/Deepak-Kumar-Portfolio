@@ -18,18 +18,18 @@ const OFFSET_MAP: Record<
   AssembleDirection,
   { x: number; y: number; rx: number; ry: number; rz: number; scale: number }
 > = {
-  top: { x: 0, y: -38, rx: 10, ry: 0, rz: 0, scale: 0.9 },
-  bottom: { x: 0, y: 42, rx: -8, ry: 0, rz: 0, scale: 0.9 },
-  left: { x: -54, y: 10, rx: 0, ry: 12, rz: -2, scale: 0.9 },
-  right: { x: 54, y: 10, rx: 0, ry: -12, rz: 2, scale: 0.9 },
-  tl: { x: -48, y: -34, rx: 10, ry: 10, rz: -3, scale: 0.86 },
-  tr: { x: 48, y: -34, rx: 10, ry: -10, rz: 3, scale: 0.86 },
-  bl: { x: -48, y: 36, rx: -8, ry: 10, rz: -2, scale: 0.86 },
-  br: { x: 48, y: 36, rx: -8, ry: -10, rz: 2, scale: 0.86 },
-  depth: { x: 0, y: 28, rx: 14, ry: 0, rz: 0, scale: 0.84 },
+  top: { x: 0, y: -36, rx: 14, ry: 0, rz: 0, scale: 0.9 },
+  bottom: { x: 0, y: 40, rx: -14, ry: 0, rz: 0, scale: 0.9 },
+  left: { x: -24, y: 18, rx: 8, ry: 10, rz: 0, scale: 0.9 },
+  right: { x: 24, y: 18, rx: 8, ry: -10, rz: 0, scale: 0.9 },
+  tl: { x: 0, y: -26, rx: 14, ry: 6, rz: -1.5, scale: 0.88 },
+  tr: { x: 0, y: 26, rx: -14, ry: -6, rz: 1.5, scale: 0.88 },
+  bl: { x: 0, y: 34, rx: -12, ry: 8, rz: 0, scale: 0.88 },
+  br: { x: 0, y: 34, rx: -12, ry: -8, rz: 0, scale: 0.88 },
+  depth: { x: 0, y: 28, rx: 16, ry: 0, rz: 0, scale: 0.84 },
 };
 
-const CYCLIC_DIRS: AssembleDirection[] = ['tl', 'tr', 'bl', 'br', 'left', 'right'];
+const CYCLIC_DIRS: AssembleDirection[] = ['depth', 'bottom', 'top', 'tl', 'tr', 'bl'];
 
 let batchedRefreshTimer = 0;
 
@@ -68,11 +68,8 @@ export function bindScrollAssemble(root: HTMLElement, opts: ScrollAssembleOption
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
   const spread = (opts.spread ?? 1) * (isMobile ? 0.52 : 1);
-  const useScrub = Boolean(opts.continuousScrub && opts.scrub);
-  const baseDelay = opts.delay ?? 0.14;
-  const stepStagger = opts.stagger ?? 0.055;
 
-  if (useScrub) {
+  if (opts.continuousScrub && opts.scrub) {
     nodes.forEach((node, idx) => {
       const raw = node.dataset.assemble as AssembleDirection | '' | undefined;
       const dir: AssembleDirection =
@@ -104,9 +101,9 @@ export function bindScrollAssemble(root: HTMLElement, opts: ScrollAssembleOption
           scrollTrigger: {
             id: `${opts.idPrefix}-${idx}`,
             trigger: triggerEl,
-            start: opts.start ?? (opts.perElement ? 'top 95%' : 'top 92%'),
-            end: opts.end ?? (opts.perElement ? 'top 74%' : 'top 58%'),
-            scrub: opts.scrub ?? 0.38,
+            start: opts.start ?? (opts.perElement ? 'top 97%' : 'top 95%'),
+            end: opts.end ?? (opts.perElement ? 'top 76%' : 'top 66%'),
+            scrub: opts.scrub ?? 0.2,
             refreshPriority: opts.refreshPriority,
             invalidateOnRefresh: true,
           },
@@ -116,15 +113,62 @@ export function bindScrollAssemble(root: HTMLElement, opts: ScrollAssembleOption
     return;
   }
 
-  // Triggered staggered post-transition content reveal: guarantees 100% visibility once arrived
+  // Tightly scrubbed sequence so every card finishes appearing promptly as section enters
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      id: `${opts.idPrefix}-seq`,
+      trigger: opts.trigger ?? root,
+      start: opts.start ?? 'top 96%',
+      end: opts.end ?? 'top 68%',
+      scrub: opts.scrub ?? 0.22,
+      refreshPriority: opts.refreshPriority,
+      invalidateOnRefresh: true,
+    },
+  });
+
   nodes.forEach((node, idx) => {
     const raw = node.dataset.assemble as AssembleDirection | '' | undefined;
     const dir: AssembleDirection =
       raw && raw in OFFSET_MAP ? raw : CYCLIC_DIRS[idx % CYCLIC_DIRS.length];
     const preset = OFFSET_MAP[dir];
-    const triggerEl = opts.perElement ? node : opts.trigger ?? root;
 
-    gsap.fromTo(
+    if (opts.perElement) {
+      gsap.fromTo(
+        node,
+        {
+          x: preset.x * spread,
+          y: preset.y * spread,
+          rotateX: preset.rx,
+          rotateY: preset.ry,
+          rotateZ: preset.rz,
+          scale: preset.scale,
+          opacity: 0.45,
+        },
+        {
+          x: 0,
+          y: 0,
+          rotateX: 0,
+          rotateY: 0,
+          rotateZ: 0,
+          scale: 1,
+          opacity: 1,
+          ease: 'power3.out',
+          transformPerspective: 1000,
+          scrollTrigger: {
+            id: `${opts.idPrefix}-${idx}`,
+            trigger: node,
+            start: 'top 97%',
+            end: 'top 75%',
+            scrub: 0.22,
+            refreshPriority: opts.refreshPriority,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+      return;
+    }
+
+    tl.fromTo(
       node,
       {
         x: preset.x * spread,
@@ -133,7 +177,7 @@ export function bindScrollAssemble(root: HTMLElement, opts: ScrollAssembleOption
         rotateY: preset.ry,
         rotateZ: preset.rz,
         scale: preset.scale,
-        opacity: 0,
+        opacity: 0.45,
       },
       {
         x: 0,
@@ -143,20 +187,11 @@ export function bindScrollAssemble(root: HTMLElement, opts: ScrollAssembleOption
         rotateZ: 0,
         scale: 1,
         opacity: 1,
-        duration: 0.54,
-        delay: opts.perElement ? 0.06 : baseDelay + idx * stepStagger,
+        duration: 0.42,
         ease: 'power3.out',
         transformPerspective: 1000,
-        clearProps: 'transform',
-        scrollTrigger: {
-          id: `${opts.idPrefix}-${idx}`,
-          trigger: triggerEl,
-          start: opts.perElement ? 'top 94%' : opts.start ?? 'top 88%',
-          toggleActions: 'play none none reverse',
-          refreshPriority: opts.refreshPriority,
-          invalidateOnRefresh: true,
-        },
-      }
+      },
+      idx * 0.1
     );
   });
 }

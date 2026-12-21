@@ -1,293 +1,310 @@
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  ArrowUpRight,
-  Bot,
-  CheckCircle2,
-  Cloud,
-  Code2,
-  Server,
-} from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { RoleCapability, WHAT_I_DO_ROLES } from '../data/resume';
-import { BrandIcon } from './BrandIcon';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { SKILL_GROUPS, WHAT_I_DO_ROLES } from '../data/resume';
+import { BrandIcon, getBrandMeta } from './BrandIcon';
 import { useSmoothScroll } from './SmoothScrollContext';
-import { HeroStageRail, HeroStageRow } from './ui/HeroPointerStage';
-import { SpaceModalShell } from './ui/SpaceModalShell';
-import { SpatialTone, SpotlightCard } from './ui/SpatialContainer';
-import { bindScrollAssemble, scheduleScrollRefresh } from './utils/scrollAssemble';
 import './styles/WhatIDo.css';
 
-gsap.registerPlugin(ScrollTrigger);
+interface EngineerLogoNode {
+  id: string;
+  label: string;
+  slug: string;
+  x: number; // in 1000x540 viewBox
+  y: number;
+  path: string; // curved cubic Bezier flowing into ENGINEER.
+  delay: number;
+}
 
-const ROLE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  fullstack: Code2,
-  backend: Server,
-  cloud: Cloud,
-  ai: Bot,
-};
+const ENGINEER_NODES: EngineerLogoNode[] = [
+  // Top Arc (7 logos)
+  { id: 'Java', label: 'Java', slug: 'java', x: 74, y: 118, path: 'M 74 118 C 74 214, 152 146, 194 226', delay: 0.0 },
+  { id: 'C', label: 'C', slug: 'c', x: 214, y: 66, path: 'M 214 66 C 214 158, 274 132, 290 222', delay: 0.08 },
+  { id: 'C++', label: 'C++', slug: 'cpp', x: 356, y: 100, path: 'M 356 100 C 356 168, 386 154, 398 222', delay: 0.14 },
+  { id: 'Python', label: 'Python', slug: 'python', x: 500, y: 58, path: 'M 500 58 C 538 118, 462 152, 500 220', delay: 0.2 },
+  { id: 'JavaScript', label: 'JS', slug: 'js', x: 644, y: 100, path: 'M 644 100 C 644 168, 614 154, 602 222', delay: 0.16 },
+  { id: 'TypeScript', label: 'TS', slug: 'ts', x: 786, y: 66, path: 'M 786 66 C 786 158, 726 132, 710 222', delay: 0.1 },
+  { id: 'AWS', label: 'AWS', slug: 'aws', x: 926, y: 118, path: 'M 926 118 C 926 214, 848 146, 806 226', delay: 0.04 },
 
-const ROLE_TONES: SpatialTone[] = ['cyan', 'indigo', 'emerald', 'violet'];
-const ROLE_ACCENTS = ['#22d3ee', '#818cf8', '#34d399', '#c2a4ff'] as const;
+  // Bottom Arc (7 logos)
+  { id: 'React.js', label: 'React', slug: 'react', x: 74, y: 422, path: 'M 74 422 C 74 326, 152 394, 194 314', delay: 0.06 },
+  { id: 'Spring Boot', label: 'Spring', slug: 'spring', x: 214, y: 474, path: 'M 214 474 C 214 382, 274 408, 290 318', delay: 0.12 },
+  { id: 'PostgreSQL', label: 'PGSQL', slug: 'pgsql', x: 356, y: 440, path: 'M 356 440 C 356 372, 386 386, 398 318', delay: 0.18 },
+  { id: 'MySQL', label: 'MySQL', slug: 'mysql', x: 500, y: 482, path: 'M 500 482 C 462 422, 538 388, 500 320', delay: 0.24 },
+  { id: 'Docker', label: 'Docker', slug: 'docker', x: 644, y: 440, path: 'M 644 440 C 644 372, 614 386, 602 318', delay: 0.18 },
+  { id: 'Linux', label: 'Linux', slug: 'linux', x: 786, y: 474, path: 'M 786 474 C 786 382, 726 408, 710 318', delay: 0.12 },
+  { id: 'Git', label: 'Git', slug: 'git', x: 926, y: 422, path: 'M 926 422 C 926 326, 848 394, 806 314', delay: 0.06 },
+];
+
+interface AccordionRow {
+  id: string;
+  index: string;
+  title: string;
+  summary: string;
+  tags: string[];
+}
+
+const CAPABILITY_ROWS: AccordionRow[] = [
+  ...WHAT_I_DO_ROLES.map((r, i) => ({
+    id: r.id,
+    index: `0${i + 1}`,
+    title: r.title,
+    summary: r.summary,
+    tags: r.tags,
+  })),
+  ...SKILL_GROUPS.filter((g) => g.id === 'db-cloud' || g.id === 'tools').map((g, i) => ({
+    id: g.id,
+    index: `0${WHAT_I_DO_ROLES.length + i + 1}`,
+    title: g.id === 'db-cloud' ? 'Data & Cloud Persistence' : 'Tools & Engineering Workflow',
+    summary: g.summary,
+    tags: g.items,
+  })),
+];
 
 const WhatIDo = () => {
-  const [selectedRole, setSelectedRole] = useState<RoleCapability | null>(null);
-  const [activeFilter, setActiveFilter] = useState<string>('all');
-
-  const sectionRef = useRef<HTMLElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-
+  const [openId, setOpenId] = useState<string | null>(CAPABILITY_ROWS[0].id);
   const shouldReduceMotion = useReducedMotion();
-  const { pauseScroll, resumeScroll, scrollTo } = useSmoothScroll();
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 90%', 'start 36%'],
-  });
-  const dividerScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
-
-  useEffect(() => {
-    if (selectedRole) {
-      pauseScroll();
-    } else {
-      resumeScroll();
-    }
-    return () => resumeScroll();
-  }, [selectedRole, pauseScroll, resumeScroll]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedRole(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || shouldReduceMotion) return;
-
-    const ctx = gsap.context(() => {
-      if (headerRef.current) {
-        bindScrollAssemble(headerRef.current, {
-          idPrefix: 'whatido-head-asm',
-          trigger: section,
-          start: 'top 90%',
-          refreshPriority: 8,
-        });
-      }
-    }, section);
-
-    scheduleScrollRefresh(80);
-
-    return () => {
-      ctx.revert();
-    };
-  }, [activeFilter, shouldReduceMotion]);
-
-  const visibleRoles =
-    activeFilter === 'all'
-      ? WHAT_I_DO_ROLES
-      : WHAT_I_DO_ROLES.filter((r) => r.id === activeFilter);
+  const { scrollTo } = useSmoothScroll();
 
   return (
-    <>
-      <section ref={sectionRef} className="whatIDO stage-grid-bg overflow-x-clip" id="what-i-do">
-        <div className="section-container space-y-6">
-          {/* Clean Executive Header + Domain Filter */}
-          <div ref={headerRef} className="space-y-4">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-              <div data-assemble="tl">
-                <span className="stage-eyebrow">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#22d3ee]" />
-                  02 · Engineering Capabilities
-                </span>
-                <h2 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight text-slate-50">
-                  Engineering <span className="stage-heading-gradient">Focus</span>
-                </h2>
-                <p className="mt-2 text-xs sm:text-sm text-slate-300/80 max-w-2xl">
-                  Core software architecture domains shaped around Computer Science, Distributed Backends &amp; Cloud Infrastructure.
-                </p>
-              </div>
+    <section className="whatIDO" id="what-i-do">
+      {/* Centered Monumental `ENGINEER.` Showcase Band matching reference video 00:07 */}
+      <div className="engineer-band">
+        <div className="engineer-radar" aria-hidden="true">
+          <span className="engineer-ring engineer-ring--sm" />
+          <span className="engineer-ring engineer-ring--md" />
+          <span className="engineer-ring engineer-ring--lg" />
+        </div>
 
-              <div
-                data-assemble="tr"
-                className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1"
-              >
-                {[
-                  { id: 'all', label: 'All Domains (4)' },
-                  ...WHAT_I_DO_ROLES.map((r) => ({
-                    id: r.id,
-                    label: r.shortTitle,
-                  })),
-                ].map((tab) => {
-                  const active = activeFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveFilter(tab.id)}
-                      data-cursor="disable"
-                      className={`relative shrink-0 rounded-xl px-3.5 py-1.5 font-mono text-[11px] transition ${
-                        active
-                          ? 'text-[#050914]'
-                          : 'border border-cyan-200/15 bg-slate-900/70 text-slate-300 hover:border-cyan-300/40 hover:text-white'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="whatido-filter-pill"
-                          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                          className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#818cf8]"
-                        />
-                      )}
-                      <span className={`relative z-10 ${active ? 'font-bold' : ''}`}>
-                        {tab.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <motion.div
-              aria-hidden="true"
-              style={shouldReduceMotion ? undefined : { scaleX: dividerScaleX }}
-              className="h-[1.5px] w-full origin-left rounded-full bg-gradient-to-r from-[#22d3ee] via-[#818cf8] to-transparent"
-            />
-          </div>
-
-          {/* Hero-Linked Vertical Capability Pointer Bus */}
-          <HeroStageRail
-            idPrefix="whatido"
-            kicker="HERO // CRAFT"
-            triggerKey={activeFilter}
-            spineGradient="linear-gradient(180deg, #22d3ee 0%, #818cf8 38%, #34d399 72%, #c2a4ff 100%)"
+        {/* Curved Programming Logo Pointers flowing into `ENGINEER.` (Desktop/Laptop) */}
+        <div className="engineer-network hidden lg:block" aria-hidden="true">
+          <svg
+            viewBox="0 0 1000 540"
+            preserveAspectRatio="none"
+            className="engineer-pointer-svg"
           >
-            {visibleRoles.map((role) => {
-              const Icon = ROLE_ICONS[role.id] || Code2;
-              const roleIndex = WHAT_I_DO_ROLES.findIndex((r) => r.id === role.id);
-              const tone = ROLE_TONES[roleIndex % ROLE_TONES.length];
-              const accent = ROLE_ACCENTS[roleIndex % ROLE_ACCENTS.length];
-
-              return (
-                <HeroStageRow key={role.id} accent={accent}>
-                  <SpotlightCard
-                    tone={tone}
-                    variant="blueprint"
-                    showCorners={true}
-                    onClick={() => setSelectedRole(role)}
-                    className="w-full hover:translate-x-1"
-                    innerClassName="p-5 sm:p-6"
+            <defs>
+              {ENGINEER_NODES.map((node) => {
+                const color = getBrandMeta(node.id).color;
+                return (
+                  <marker
+                    key={`m-${node.slug}`}
+                    id={`eng-arrow-${node.slug}`}
+                    markerWidth="9"
+                    markerHeight="9"
+                    refX="7"
+                    refY="4.5"
+                    orient="auto"
+                    markerUnits="strokeWidth"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <span
-                          style={{
-                            borderColor: `${accent}55`,
-                            color: accent,
-                          }}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border bg-slate-950/90 shadow-[0_0_20px_-6px_rgba(34,211,238,0.35)]"
-                        >
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <div className="min-w-0">
-                          <span
-                            style={{ color: accent }}
-                            className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em]"
-                          >
-                            0{roleIndex + 1} · {role.shortTitle}
-                          </span>
-                          <h3 className="mt-0.5 text-base sm:text-lg font-bold text-slate-50 leading-snug group-hover:text-white transition-colors">
-                            {role.title}
-                          </h3>
-                        </div>
-                      </div>
+                    <path
+                      d="M 1 1 L 7.5 4.5 L 1 8"
+                      fill="none"
+                      stroke={color}
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </marker>
+                );
+              })}
+            </defs>
 
-                      <span className="inline-flex w-fit items-center gap-1 rounded-lg border border-cyan-200/15 bg-slate-950/75 px-2.5 py-1 font-mono text-[10.5px] text-slate-300 group-hover:border-[#22d3ee]/60 group-hover:text-[#67e8f9] transition-colors shrink-0">
-                        <span>Inspect</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
-
-                    <p className="mt-3 text-xs sm:text-sm text-slate-300/85 leading-relaxed">
-                      {role.summary}
-                    </p>
-
-                    <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-cyan-200/10 pt-3">
-                      {role.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/18 bg-slate-950/75 px-2.5 py-1 font-mono text-[10.5px] text-slate-200"
-                        >
-                          <BrandIcon name={tag} className="h-3.5 w-3.5 shrink-0" />
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </SpotlightCard>
-                </HeroStageRow>
+            {ENGINEER_NODES.map((node) => {
+              const color = getBrandMeta(node.id).color;
+              const markerId = `url(#eng-arrow-${node.slug})`;
+              return (
+                <g key={`p-${node.id}`}>
+                  {/* Subtle curved guide track */}
+                  <motion.path
+                    d={node.path}
+                    fill="none"
+                    stroke={color}
+                    strokeOpacity="0.34"
+                    strokeWidth="1.35"
+                    strokeLinecap="round"
+                    markerEnd={markerId}
+                    initial={shouldReduceMotion ? false : { pathLength: 0, opacity: 0 }}
+                    whileInView={{ pathLength: 1, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.95, delay: node.delay, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                  {/* Traveling energy pulse gliding along curve toward ENGINEER. */}
+                  {!shouldReduceMotion && (
+                    <path
+                      d={node.path}
+                      fill="none"
+                      stroke={color}
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeDasharray="16 140"
+                      className="engineer-flow-pulse"
+                      style={{ color, animationDelay: `${node.delay * 2.2}s` }}
+                    />
+                  )}
+                </g>
               );
             })}
-          </HeroStageRail>
-        </div>
-      </section>
+          </svg>
 
-      {/* Space-Tech Role Detail Pop-Up Modal */}
-      <SpaceModalShell
-        open={Boolean(selectedRole)}
-        onClose={() => setSelectedRole(null)}
-        tone="cyan"
-        maxWidthClass="max-w-lg"
-        eyebrow={selectedRole ? `${selectedRole.shortTitle} // SPECIALIZATION` : ''}
-        title={selectedRole?.title ?? ''}
-        closeLabel="Close role popup"
-        leadingIcon={
-          selectedRole ? (() => {
-            const ModalIcon = ROLE_ICONS[selectedRole.id] || Code2;
-            return <ModalIcon className="h-5 w-5 text-[#22d3ee]" />;
-          })() : undefined
-        }
-      >
-        {selectedRole && (
-          <>
-            <div className="space-telemetry-panel flex items-start gap-2.5 px-4 py-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#22d3ee]" />
-              <span>{selectedRole.summary}</span>
-            </div>
-
-            <div>
-              <p className="mb-2.5 font-mono text-[10.5px] uppercase tracking-wider text-[#67e8f9]">
-                Core Stack Telemetry
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {selectedRole.tags.map((tag) => (
+          {ENGINEER_NODES.map((node, idx) => {
+            const color = getBrandMeta(node.id).color;
+            return (
+              <div
+                key={node.id}
+                className="engineer-node-anchor"
+                style={{
+                  left: `${(node.x / 1000) * 100}%`,
+                  top: `${(node.y / 540) * 100}%`,
+                }}
+              >
+                <motion.button
+                  type="button"
+                  onClick={() => scrollTo('#skills')}
+                  data-cursor="disable"
+                  initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.7 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  animate={shouldReduceMotion ? undefined : { y: [0, idx % 2 === 0 ? -7 : 7, 0] }}
+                  transition={{
+                    opacity: { duration: 0.55, delay: node.delay },
+                    scale: { duration: 0.55, delay: node.delay, ease: [0.16, 1, 0.3, 1] },
+                    y: { duration: 4.2 + (idx % 4) * 0.45, repeat: Infinity, ease: 'easeInOut' },
+                  }}
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.12 }}
+                  className="engineer-logo-chip group"
+                  style={{
+                    boxShadow: `inset 0 1px 0 rgba(255,255,255,0.2), 0 14px 32px -12px rgba(0,0,0,0.88), 0 0 22px -10px ${color}88`,
+                  }}
+                >
                   <span
-                    key={tag}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/20 bg-slate-900/85 px-3 py-1.5 font-mono text-xs text-slate-100"
-                  >
-                    <BrandIcon name={tag} className="h-3.5 w-3.5" />
-                    {tag}
+                    aria-hidden="true"
+                    className="engineer-node-dot"
+                    style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }}
+                  />
+                  <BrandIcon name={node.id} className="h-5 w-5" />
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-200 group-hover:text-white">
+                    {node.label}
                   </span>
-                ))}
+                </motion.button>
               </div>
-            </div>
+            );
+          })}
+        </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedRole(null);
-                window.setTimeout(() => scrollTo('#work'), 150);
-              }}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#818cf8] px-5 py-3 text-xs sm:text-sm font-bold text-[#050914] transition hover:brightness-110"
-            >
-              Inspect Related Projects <ArrowUpRight className="h-4 w-4" />
-            </button>
-          </>
-        )}
-      </SpaceModalShell>
-    </>
+        <div className="relative z-10 text-center px-4">
+          {/* Compact Top Logos on Mobile/Tablet */}
+          <div className="mb-6 flex lg:hidden flex-wrap justify-center gap-2">
+            {ENGINEER_NODES.slice(0, 7).map((node) => (
+              <button
+                key={node.id}
+                type="button"
+                onClick={() => scrollTo('#skills')}
+                className="engineer-logo-chip"
+              >
+                <BrandIcon name={node.id} className="h-4 w-4" />
+                <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-zinc-200">
+                  {node.label}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-zinc-500">
+            FULL-STACK · CLOUD · AI
+          </span>
+          <h2 className="engineer-wordmark grad-craft">ENGINEER.</h2>
+
+          {/* Compact Bottom Logos on Mobile/Tablet */}
+          <div className="mt-6 flex lg:hidden flex-wrap justify-center gap-2">
+            {ENGINEER_NODES.slice(7).map((node) => (
+              <button
+                key={node.id}
+                type="button"
+                onClick={() => scrollTo('#skills')}
+                className="engineer-logo-chip"
+              >
+                <BrandIcon name={node.id} className="h-4 w-4" />
+                <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-zinc-200">
+                  {node.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Full-Width Editorial Hairline Accordion List (`WHAT I CAN DO`) matching video 00:08–00:09 */}
+      <div className="section-container craft-list-wrap">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8">
+          <div>
+            <span className="stage-eyebrow">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+              03 · Capabilities
+            </span>
+            <h2 className="craft-heading grad-craft mt-4">
+              WHAT I<br />CAN DO
+            </h2>
+          </div>
+        </div>
+
+        <div className="craft-accordion">
+          {CAPABILITY_ROWS.map((row) => {
+            const isOpen = openId === row.id;
+            return (
+              <div key={row.id} className={`craft-row ${isOpen ? 'is-open' : ''}`}>
+                <button
+                  type="button"
+                  onClick={() => setOpenId(isOpen ? null : row.id)}
+                  aria-expanded={isOpen}
+                  data-cursor="disable"
+                  className="craft-row-trigger"
+                >
+                  <span className="craft-row-index">{row.index}</span>
+                  <span className="craft-row-title">{row.title}</span>
+                  <span className={`craft-row-icon ${isOpen ? 'is-open' : ''}`}>
+                    <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </span>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="craft-row-panel">
+                        <p className="text-sm text-zinc-300 leading-relaxed max-w-2xl">
+                          {row.summary}
+                        </p>
+                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                          {row.tags.map((tag) => (
+                            <span key={tag} className="craft-tag">
+                              <BrandIcon name={tag} className="h-3.5 w-3.5 opacity-85" />
+                              {tag}
+                            </span>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => scrollTo('#work')}
+                            className="ml-auto inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white hover:text-zinc-300"
+                          >
+                            See Builds <ArrowUpRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 };
 
