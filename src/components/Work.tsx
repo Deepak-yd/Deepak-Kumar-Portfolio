@@ -19,7 +19,7 @@ import { SpaceModalShell } from './ui/SpaceModalShell';
 import './styles/Work.css';
 
 type ModalTab = 'overview' | 'role-demo' | 'api-docs';
-type ErpRole = 'Student' | 'Faculty' | 'Admin';
+type ErpRole = 'Student' | 'Faculty' | 'Admin' | 'Admissions' | 'Warden';
 
 const ERP_ROLES: Record<
   ErpRole,
@@ -50,19 +50,41 @@ const ERP_ROLES: Record<
     tokenClaim: 'ROLE_ADMIN · JWT Bearer',
     permissions: ['Admissions & Fee Verification', 'Multi-Stage Approvals', 'Hostel, Library & Ledgers'],
     previewRows: [
-      ['Spring Cloud Gateway + Eureka', 'Service Discovery Healthy'],
+      ['Spring Cloud Gateway + Eureka', 'Service Discovery Example'],
       ['JWT RBAC + Security Filter', 'Role Policies Enforced'],
       ['Admissions & Financial Ledgers', 'Multi-Stage Synced'],
+    ],
+  },
+  Admissions: {
+    scope: 'Admission Applications & Document Review',
+    tokenClaim: 'ROLE_ADMISSION · JWT Bearer',
+    permissions: ['Verify Applications', 'Review Documents', 'Process Enrollment'],
+    previewRows: [
+      ['Application intake', 'Document review'],
+      ['Merit decision', 'Approval workflow'],
+      ['Enrollment', 'Student account setup'],
+    ],
+  },
+  Warden: {
+    scope: 'Hostel Resident & Gate-Pass Operations',
+    tokenClaim: 'ROLE_WARDEN · JWT Bearer',
+    permissions: ['Manage Assigned Residents', 'Room Transfers', 'Gate-Pass Decisions'],
+    previewRows: [
+      ['Resident roster', 'Assigned hostel only'],
+      ['Room transfer', 'Scoped update'],
+      ['Gate-pass requests', 'Approve or reject'],
     ],
   },
 };
 
 const ERP_API_ENDPOINTS = [
-  { method: 'POST', path: '/api/auth/login', desc: 'Authenticate institutional ID & issue signed JWT RBAC token', auth: 'Public' },
-  { method: 'POST', path: '/api/admissions/verify', desc: 'Process admissions intake, fee verification & course approvals', auth: 'ADMIN / ADMISSIONS' },
-  { method: 'POST', path: '/api/exams/{id}/proctor-session', desc: 'Validate schedule, autosave answers & log proctoring checks', auth: 'STUDENT' },
-  { method: 'GET', path: '/api/chats/courses/{courseId}', desc: 'Sync course group channels & institutional ID direct messages', auth: 'STUDENT / FACULTY' },
-  { method: 'PUT', path: '/api/campus/hostel-ledger', desc: 'Update hostel allocations, library records & multi-stage approvals', auth: 'ADMIN / HOSTEL' },
+  { method: 'POST', path: '/api/auth/login', desc: 'Authenticate institutional account and issue JWT', auth: 'Public' },
+  { method: 'POST', path: '/api/admissions/{id}/verify', desc: 'Verify admission documents', auth: 'ADMIN / ADMISSION' },
+  { method: 'POST', path: '/api/academic/registrations/save', desc: 'Save semester course registration', auth: 'STUDENT' },
+  { method: 'POST', path: '/api/academic/quizzes/{id}/start', desc: 'Start a scheduled quiz attempt', auth: 'STUDENT' },
+  { method: 'GET', path: '/api/messages/conversations', desc: 'List authorized course and direct conversations', auth: 'STUDENT / FACULTY' },
+  { method: 'GET', path: '/api/messages/notifications', desc: 'Read message notifications and unread counts', auth: 'STUDENT / FACULTY' },
+  { method: 'PUT', path: '/api/services/hostel/residents/{id}/room', desc: 'Update a resident room within authorized scope', auth: 'ADMIN / WARDEN' },
 ];
 
 const Work = () => {
@@ -207,15 +229,15 @@ const Work = () => {
                         GitHub <ExternalLink className="h-3 w-3" />
                       </a>
                       {idx > 0 &&
-                        (project.liveUrl ? (
+                        ((project.liveUrl || project.previewUrl) ? (
                           <a
-                            href={project.liveUrl}
+                            href={project.liveUrl || project.previewUrl}
                             target="_blank"
                             rel="noreferrer"
                             onClick={(e) => e.stopPropagation()}
                             className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-400/10 px-4 py-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-sky-300 transition hover:border-sky-300 hover:bg-sky-400/20"
                           >
-                            <Globe className="h-3 w-3" /> Live Website
+                            <Globe className="h-3 w-3" /> {project.liveUrl ? 'Live Website' : 'Website Preview'}
                           </a>
                         ) : (
                           <span
@@ -364,8 +386,9 @@ const Work = () => {
 
             {isErpProject && modalTab === 'role-demo' && (
               <div className="space-y-4">
+                <p className="text-xs text-zinc-400">Illustrative role preview with sample data, not a live ERP session.</p>
                 <div className="flex flex-wrap gap-2">
-                  {(['Student', 'Faculty', 'Admin'] as ErpRole[]).map((role) => (
+                  {(['Student', 'Faculty', 'Admin', 'Admissions', 'Warden'] as ErpRole[]).map((role) => (
                     <button
                       key={role}
                       type="button"
@@ -443,14 +466,14 @@ const Work = () => {
                 </a>
                 {activeIndex !== null &&
                   activeIndex > 0 &&
-                  (activeProject.liveUrl ? (
+                  ((activeProject.liveUrl || activeProject.previewUrl) ? (
                     <a
-                      href={activeProject.liveUrl}
+                      href={activeProject.liveUrl || activeProject.previewUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 rounded-full border border-sky-400/45 bg-sky-400/12 px-5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-sky-300 hover:bg-sky-400/20"
                     >
-                      <Globe className="h-3.5 w-3.5" /> Live Website
+                      <Globe className="h-3.5 w-3.5" /> {activeProject.liveUrl ? 'Live Website' : 'Website Preview'}
                     </a>
                   ) : (
                     <span

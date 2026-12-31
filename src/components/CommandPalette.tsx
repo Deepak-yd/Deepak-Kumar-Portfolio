@@ -64,8 +64,8 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
       id: `proj-${p.id}`,
       group: 'Projects & Repos',
       label: p.title,
-      hint: p.liveUrl ? 'Live + Repo' : 'GitHub Repo',
-      action: () => window.open(p.liveUrl || p.githubUrl, '_blank', 'noopener,noreferrer'),
+      hint: p.liveUrl ? 'Live + Repo' : p.previewUrl ? 'Website Preview' : 'GitHub Repo',
+      action: () => window.open(p.liveUrl || p.previewUrl || p.githubUrl, '_blank', 'noopener,noreferrer'),
     }));
 
     const quickActions = [
