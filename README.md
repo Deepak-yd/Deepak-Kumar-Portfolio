@@ -9,6 +9,14 @@ Personal portfolio website built for **Deepak Kumar** (B.Tech CSE at K L Univers
 - **Motion & Scroll:** Framer Motion, GSAP (`ScrollTrigger`), Lenis smooth scrolling
 - **UI & Typography:** Syne, Plus Jakarta Sans, JetBrains Mono
 
+## Featured Projects
+
+| Project | Overview | Source / demo |
+| --- | --- | --- |
+| KLU ERP | Role-based university operations, academic workflows, exam safeguards, course messaging, hostel management, and Spring Cloud services. | [GitHub](https://github.com/Deepak-yd/KLU-ERP) · [Live website](https://klu-erp.vercel.app/) |
+| ProHire | Freelance marketplace connecting projects and proposals to contracts, milestones, delivery, reviews, and chat. | [GitHub](https://github.com/Deepak-yd/Prohire) · [Live website](https://prohire-eight.vercel.app/) |
+| CareerIQ AI | Career intelligence and ML analytics: eligibility, skill gaps, career simulation, Skill ROI, salary insights, and interview practice. | [GitHub](https://github.com/Deepak-yd/CareerIQ) · [Website previews](https://github.com/Deepak-yd/CareerIQ#website-preview) |
+
 ## Local Development
 
 ```bash

@@ -20,7 +20,7 @@ export interface ProjectItem {
   id: string;
   title: string;
   subtitle: string;
-  category: 'IoT & Hardware' | 'Full-Stack' | 'AI & RAG' | 'Recruitment' | 'Quick-Commerce';
+  category: 'IoT & Hardware' | 'Full-Stack' | 'AI & RAG' | 'Freelance Marketplace' | 'Data Science & ML' | 'Quick-Commerce';
   stack: string[];
   problem: string;
   solution: string;
@@ -33,6 +33,7 @@ export interface ProjectItem {
   accentTo: string;
   githubUrl: string;
   liveUrl?: string;
+  previewUrl?: string;
 }
 
 export interface SkillGroup {
@@ -291,38 +292,29 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'college-erp',
     title: 'KLU ERP (University ERP System)',
-    subtitle: 'Full-Stack Role-Based Campus, Academic & Operations Platform',
+    subtitle: 'Full-Stack Campus Management & Academic Workflows',
     category: 'Full-Stack',
     badge: 'Flagship Project',
     isFlagship: true,
-    stack: [
-      'React.js',
-      'Java',
-      'Spring Boot',
-      'PostgreSQL',
-      'Spring Security',
-      'JWT',
-      'Tailwind CSS',
-      'Spring Cloud Gateway',
-      'Netflix Eureka',
-    ],
+    stack: ['React.js', 'Java', 'Spring Boot', 'PostgreSQL', 'Spring Security', 'JWT', 'Tailwind CSS', 'Spring Cloud Gateway', 'Netflix Eureka', 'Docker'],
     problem:
-      'Fragmented campus workflows across admissions, attendance, proctored exams, hostels, finance, and messaging slow down university operations and complicate role governance.',
+      'Disconnected admissions, registration, finance, assessments, and hostel systems make approvals, records, and communication difficult to coordinate.',
     solution:
-      'Engineered a cloud-hosted microservices ERP uniting Spring Cloud API Gateway, Netflix Eureka, JWT-secured Spring Boot services, PostgreSQL, and a Liquid Glass React UI.',
+      'Built a role-based university ERP with linked academic and campus workflows, scoped authorization, a responsive React interface, and Spring Cloud service routing.',
     summary:
-      'Full-stack, role-based university ERP platform digitizing academic, administrative, financial, and campus workflows across Student, Faculty, Admin, Admissions, and Hostel portals. Features JWT RBAC, proctored online exams, course group chats, financial ledgers, and a responsive dark/light Liquid Glass UI powered by Spring Boot microservices, Spring Cloud Gateway, and Netflix Eureka.',
+      'A full-stack university ERP connecting admissions, fee verification, course registration, timetables, attendance, assignments, marks, and hostel operations. Includes five role-specific portals, browser-based exam safeguards, course messaging, and cloud-hosted Java services.',
     highlights: [
-      'Role-based access control (RBAC) and stateless JWT authentication spanning Student, Faculty, Admin, Admissions, and Hostel portals.',
-      'End-to-end admissions, fee verification, course registration, faculty approval, timetable synchronization, attendance, internal marks, and LMS assignments.',
-      'Protected online examinations with scheduled access windows, fullscreen mode, camera/microphone checks, answer autosaving, and violation detection.',
-      'Automatic course-based group chats, institutional ID direct messaging with multimedia attachments, plus hostel, library, and financial ledger workflows.',
-      'Responsive Liquid Glass UI (React, Vite, Tailwind CSS) with dark/light themes backed by PostgreSQL, Spring Cloud Gateway, and Netflix Eureka on Vercel & Render.',
+      'Dedicated Student, Faculty, Admin, Admissions, and Warden portals with JWT authentication and role-scoped access.',
+      'Connects approved registration to timetables and course groups; assignment grading feeds academic results.',
+      'Scheduled online exams with fullscreen, camera and microphone permission checks, draft autosave, and browser-level violation detection.',
+      'Automatically groups enrolled students with assigned faculty; institutional-ID direct chat, multimedia attachments, and near-real-time unread notifications.',
+      'Hostel resident management, room transfers, gate-pass approvals, complaints, library and financial workflows.',
+      'Responsive light and dark themes, Liquid Glass login, and Docker Compose configuration for local service orchestration.',
     ],
     architecture: [
-      'React + Vite + Tailwind CSS Liquid Glass SPA (Vercel) with dark/light themes, exam proctoring & live chat UI',
-      'Spring Cloud API Gateway + Netflix Eureka discovery routing JWT-authenticated Spring Boot microservices (Render)',
-      'PostgreSQL persistence managing admissions, academics, proctored exams, messaging, hostels, library & ledgers',
+      'React + Vite + Tailwind CSS responsive role-specific portals on Vercel',
+      'Spring Cloud Gateway + Netflix Eureka discovery and JWT-secured Spring Boot services on Render',
+      'Relational persistence: PostgreSQL cloud configuration and MySQL local Docker configuration',
     ],
     accentFrom: 'from-violet-500/25',
     accentTo: 'to-cyan-500/20',
@@ -359,30 +351,63 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'prohire',
     title: 'ProHire',
-    subtitle: 'End-to-End Recruitment & Talent-Hiring Platform',
-    category: 'Recruitment',
+    subtitle: 'End-to-End Freelance Project Marketplace',
+    category: 'Freelance Marketplace',
     badge: 'Live Web App',
-    stack: ['Full-Stack', 'React.js', 'Spring Boot', 'PostgreSQL', 'REST APIs'],
+    stack: ['React.js', 'Java', 'Spring Boot', 'PostgreSQL', 'REST APIs', 'Spring Security', 'JWT', 'Vercel', 'Render'],
     problem:
-      'Recruiters and candidates lose visibility across scattered job boards, resume screening spreadsheets, and status threads.',
+      'Clients and freelancers need a single workspace for project discovery, proposals, hiring, deliverables, communication, and feedback.',
     solution:
-      'Unified job postings, candidate tracking, resume screening, and role-based dashboards into one full-stack portal.',
+      'Built a mobile-responsive marketplace connecting client project postings and freelancer proposals to contracts, milestones, delivery approval, and reviews.',
     summary:
-      'End-to-end recruitment and talent-hiring platform streamlining job postings, candidate application tracking, resume screening workflows, and role-based dashboards for recruiters and applicants.',
+      'A deployed freelance project marketplace with client, freelancer, and admin experiences. Covers the project lifecycle from posting and proposals through hiring, contracts, milestone revisions, final delivery, approval, reviews, and chat.',
     highlights: [
-      'Streamlined job postings, candidate application tracking, and structured resume screening workflows.',
-      'Built role-based dashboards tailored for both recruiters and job applicants.',
-      'Integrated Spring Boot REST APIs with PostgreSQL persistence and live React.js deployment.',
+      'Clients post projects, evaluate proposals, and hire freelancers; freelancers discover work and submit bids.',
+      'Contracts track milestones, delivery submissions, revision requests, final approval, and participant reviews.',
+      'Authorized client–freelancer messaging, fixed-price service listings, profiles, and account management.',
+      'Responsive React interface, Spring Boot REST APIs, and PostgreSQL persistence; desktop and mobile workflows tested.',
+      'Live frontend on Vercel and backend on Render; payment and escrow integration remain future work.',
     ],
     architecture: [
-      'React.js dual-persona frontend dashboards for recruiters and applicants',
-      'Spring Boot REST API layer coordinating listings, screenings, and application states',
-      'PostgreSQL database persisting job openings, candidate profiles, and hiring pipelines',
+      'React + Vite marketplace UI on Vercel for clients, freelancers, and administrators',
+      'Spring Boot REST APIs on Render with role and ownership authorization',
+      'Neon PostgreSQL storing profiles, projects, proposals, contracts, milestones, messages, and reviews',
     ],
     accentFrom: 'from-sky-500/25',
     accentTo: 'to-cyan-500/20',
     githubUrl: 'https://github.com/Deepak-yd/Prohire',
     liveUrl: 'https://prohire-eight.vercel.app/',
+  },
+  {
+    id: 'careeriq',
+    title: 'CareerIQ AI',
+    subtitle: 'Career Intelligence, Skill Analytics & Decision Support',
+    category: 'Data Science & ML',
+    badge: 'Advanced Analytics',
+    stack: ['Next.js', 'TypeScript', 'Python', 'FastAPI', 'React.js', 'PostgreSQL', 'SQLAlchemy', 'scikit-learn', 'Recharts', 'Docker'],
+    problem:
+      'Students and professionals struggle to interpret job requirements, eligibility constraints, in-demand skills, and the value of different learning paths.',
+    solution:
+      'Built a career intelligence platform combining structured job data, transparent eligibility rules, skill matching, scenario analysis, and model evaluation.',
+    summary:
+      'A data-driven career planning platform with role-specific workspaces, resume parsing, job eligibility checks, skill-gap roadmaps, salary analytics, career simulation, Skill ROI, and interview practice. Includes a configurable job-feed connector and an evaluated ML baseline.',
+    highlights: [
+      'Resume extraction with user confirmation, transparent academic eligibility checks, job filters, saved applications, and exportable insights.',
+      'Compare skill-learning scenarios, estimate additional matching jobs, rank Skill ROI, and explore role–skill knowledge graphs.',
+      'Analyze salary distributions, market concentration risk, and skill trends; use guided portfolio plans and rubric-based interview practice.',
+      'Python analytics and baseline ML evaluation, versioned model approval, and reference-distribution monitoring.',
+      'Role-scoped Next.js and FastAPI dashboards, relational data, Docker setup, automated tests, and desktop/mobile previews.',
+      'The default demo uses fictional job data; authorized live feeds can be configured separately. Source and setup guide are available on GitHub.',
+    ],
+    architecture: [
+      'Next.js + React + TypeScript responsive interface with Recharts analytics',
+      'Python FastAPI services for resume extraction, eligibility, analytics, and ML evaluation',
+      'SQLAlchemy + SQLite/PostgreSQL persistence, Alembic migrations, and optional authorized Lever job feeds',
+    ],
+    accentFrom: 'from-indigo-500/25',
+    accentTo: 'to-emerald-500/20',
+    githubUrl: 'https://github.com/Deepak-yd/CareerIQ',
+    previewUrl: 'https://github.com/Deepak-yd/CareerIQ#website-preview',
   },
   {
     id: 'zippy',
