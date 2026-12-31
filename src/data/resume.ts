@@ -314,7 +314,8 @@ export const PROJECTS: ProjectItem[] = [
     ],
     accentFrom: 'from-violet-500/25',
     accentTo: 'to-cyan-500/20',
-    githubUrl: 'https://github.com/Deepak-yd/Nexus-Hub',
+    githubUrl: 'https://github.com/Deepak-yd/KLU-ERP',
+    liveUrl: 'https://klu-erp.vercel.app/',
   },
   {
     id: 'docuvault-ai',
