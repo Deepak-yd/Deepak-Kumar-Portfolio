@@ -56,7 +56,7 @@ const ROLE_DETAILS: Record<string, RoleDetails> = {
       'Responsive Tables, Modals & Form Workflows',
     ],
     tools: ['React.js', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Spring Boot', 'HTML5', 'CSS3'],
-    projectLink: 'College ERP & ProHire',
+    projectLink: 'KLU ERP & ProHire',
   },
   backend: {
     whatWeDo: [
@@ -71,7 +71,7 @@ const ROLE_DETAILS: Record<string, RoleDetails> = {
       'Role-Based Endpoints (Admin / Faculty / User)',
     ],
     tools: ['Java', 'Spring Boot', 'Spring Security', 'JWT', 'PostgreSQL', 'MySQL', 'Postman'],
-    projectLink: 'College ERP Management System',
+    projectLink: 'KLU ERP Platform',
   },
   cloud: {
     whatWeDo: [

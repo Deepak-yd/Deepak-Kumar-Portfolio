@@ -5,6 +5,8 @@ import {
   Database,
   FileCode2,
   Globe,
+  Network,
+  Server,
   Terminal,
   Webhook,
 } from 'lucide-react';
@@ -100,6 +102,14 @@ const BRAND_MAP: Record<string, BrandMeta> = {
   'spring boot': {
     color: '#6DB33F',
     render: (cls) => <SiSpringboot className={cls} style={{ color: '#6DB33F' }} />,
+  },
+  'spring cloud gateway': {
+    color: '#6DB33F',
+    render: (cls) => <Network className={cls} style={{ color: '#4ADE80' }} />,
+  },
+  'netflix eureka': {
+    color: '#38BDF8',
+    render: (cls) => <Server className={cls} style={{ color: '#38BDF8' }} />,
   },
   'spring security': {
     color: '#6DB33F',

@@ -26,42 +26,43 @@ const ERP_ROLES: Record<
   { scope: string; tokenClaim: string; permissions: string[]; previewRows: [string, string][] }
 > = {
   Student: {
-    scope: 'Academic Portal · Read & Submit Workflows',
+    scope: 'Academic, Exam, Hostel & Messaging Portal',
     tokenClaim: 'ROLE_STUDENT · JWT Bearer',
-    permissions: ['View Enrolled Courses', 'Track Attendance & Marks', 'Access Notices'],
+    permissions: ['Course Registration & LMS', 'Proctored Online Exams', 'Course Chats & Fee Ledger'],
     previewRows: [
-      ['CS301 · DBMS', 'Attendance 94% · Grade A'],
-      ['CS304 · OS', 'Attendance 91% · Active'],
-      ['CS312 · Full-Stack ERP', 'Module Submitted'],
+      ['CS301 · Timetable & Attendance', 'Synced · 94% Present'],
+      ['Online Exam · Proctored Mode', 'Cam/Mic + Fullscreen Ready'],
+      ['Course Group & Hostel Portal', 'Active · Institutional ID'],
     ],
   },
   Faculty: {
-    scope: 'Course Instruction & Record Management',
+    scope: 'Approvals, Assessments & LMS Operations',
     tokenClaim: 'ROLE_FACULTY · JWT Bearer',
-    permissions: ['Mark Attendance', 'Publish Internal Marks', 'Manage Section Rosters'],
+    permissions: ['Approve Registrations', 'Publish Marks & Attendance', 'Grade LMS & Exams'],
     previewRows: [
-      ['Section A · 64 Students', 'Attendance Logged'],
-      ['Internal Assessments', 'PostgreSQL Updated'],
-      ['Academic Schedule', 'Published via REST API'],
+      ['Section Rosters & Attendance', 'PostgreSQL Synced'],
+      ['Internal Marks & LMS Tasks', 'Evaluated · Published'],
+      ['Course Group Channel', 'Real-Time Messaging Active'],
     ],
   },
   Admin: {
-    scope: 'Full Institutional CRUD & RBAC Control',
+    scope: 'Admissions, Finance, Library & Cloud Gateway',
     tokenClaim: 'ROLE_ADMIN · JWT Bearer',
-    permissions: ['Provision Accounts', 'Assign Faculty Roles', 'Audit Record CRUD Logs'],
+    permissions: ['Admissions & Fee Verification', 'Multi-Stage Approvals', 'Hostel, Library & Ledgers'],
     previewRows: [
-      ['RBAC Security Filter', 'Spring Security Active'],
-      ['PostgreSQL Cluster', 'Schema Validated · CRUD Ready'],
-      ['REST API Gateway', 'All Endpoints Healthy'],
+      ['Spring Cloud Gateway + Eureka', 'Service Discovery Healthy'],
+      ['JWT RBAC + Security Filter', 'Role Policies Enforced'],
+      ['Admissions & Financial Ledgers', 'Multi-Stage Synced'],
     ],
   },
 };
 
 const ERP_API_ENDPOINTS = [
-  { method: 'POST', path: '/api/auth/login', desc: 'Authenticate user & issue signed JWT token', auth: 'Public' },
-  { method: 'GET', path: '/api/students', desc: 'Fetch paginated student profiles & academic records', auth: 'ADMIN / FACULTY' },
-  { method: 'POST', path: '/api/academics/records', desc: 'Create or update student attendance & marks', auth: 'FACULTY' },
-  { method: 'PUT', path: '/api/faculty/{id}', desc: 'Modify faculty assignments and course allocations', auth: 'ADMIN' },
+  { method: 'POST', path: '/api/auth/login', desc: 'Authenticate institutional ID & issue signed JWT RBAC token', auth: 'Public' },
+  { method: 'POST', path: '/api/admissions/verify', desc: 'Process admissions intake, fee verification & course approvals', auth: 'ADMIN / ADMISSIONS' },
+  { method: 'POST', path: '/api/exams/{id}/proctor-session', desc: 'Validate schedule, autosave answers & log proctoring checks', auth: 'STUDENT' },
+  { method: 'GET', path: '/api/chats/courses/{courseId}', desc: 'Sync course group channels & institutional ID direct messages', auth: 'STUDENT / FACULTY' },
+  { method: 'PUT', path: '/api/campus/hostel-ledger', desc: 'Update hostel allocations, library records & multi-stage approvals', auth: 'ADMIN / HOSTEL' },
 ];
 
 const Work = () => {
